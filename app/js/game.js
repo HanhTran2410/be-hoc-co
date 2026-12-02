@@ -120,7 +120,6 @@ export function createLevel(root, ctx) {
 
     if (!getLegalMoves(s).includes(to)) {
       wrong++;
-      sound.soft();
       if (isFriendSquare(s, to)) {
         // Quân bạn (quân trắng đứng yên): không ăn, không đi qua (SPEC v0.4 mục 5.1).
         speech.say('common.friend');

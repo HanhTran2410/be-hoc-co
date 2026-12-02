@@ -36,7 +36,6 @@ export const Sound = {
   unlock() { audio(); },
   click() { tone(660, 0, 0.08, 'triangle', 0.1); },
   move() { tone(520, 0, 0.1); tone(700, 0.06, 0.1); },
-  soft() { tone(440, 0, 0.12, 'sine', 0.08); },
   star() { [784, 988, 1319].forEach((f, i) => tone(f, i * 0.08, 0.16)); },
   capture() { tone(392, 0, 0.12, 'triangle', 0.14); tone(784, 0.08, 0.18); },
   magic() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.07, 0.2, 'sine', 0.16)); },

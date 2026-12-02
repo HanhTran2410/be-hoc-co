@@ -180,3 +180,30 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* Quân bạn (quân trắng đứng yên — SPEC v0.4): lắc nhẹ khi bé chạm vào */
 .sq img.friend.wiggle { animation: wiggle .4s ease; }
+
+/* ---------- Bàn cờ tự co theo khoảng trống thật của #screen (container query) ----------
+   Trình duyệt cũ không hỗ trợ thì dùng --bw tính theo màn hình ở trên. */
+@supports (width: 1cqw) {
+  #screen { container-type: size; }
+  .board { --bw: min(100cqw, 100cqh, 720px); }
+  .board.demo { --bw: min(100cqw, calc(100cqh - 90px), 560px); }
+}
+
+/* ---------- Điện thoại / iPad chia đôi màn hình (dọc, hẹp): Cú + nút gọn thành 2 hàng, bàn cờ sát mép (SPEC mục 8: ô ≥ 44px) ---------- */
+@media (orientation: portrait) and (max-width: 599px) {
+  #screen { padding: 4px 0; }
+  .side { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 8px 0; }
+  .cu { gap: 8px; }
+  .owl { width: 64px; height: 64px; }
+  .bubble { font-size: 16px; min-height: 0; padding: 6px 10px; }
+  .side-actions { max-width: none; flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .side-actions:empty { display: none; }
+  .side-row { flex: 1; gap: 6px; }
+  .side-row .btn { font-size: 17px; padding: 8px 6px; }
+  .hud .chip { font-size: 20px; padding: 4px 10px; }
+  .intro-piece { display: none; }
+  .side-actions > .btn { flex: 1; }
+  .piece-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 8px; }
+  .piece-card img.big { width: min(88px, 55%); }
+  .logo { font-size: 48px; }
+}
