@@ -3,7 +3,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.3.1';
+const VERSION = '0.4.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -24,6 +24,7 @@ const ASSETS = [
   'icons/icon-512.png',
   'icons/icon.svg',
   'js/app.js',
+  'js/board-lessons.js',
   'js/chess-rules.js',
   'js/content.js',
   'js/game.js',

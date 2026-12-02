@@ -7,7 +7,7 @@ export const LINES = {
   'common.welcome': 'Xin chào con! Mình là bạn Cú. Mình cùng học cờ vua nhé!',
   'common.choosePiece': 'Con chọn một quân cờ để học nhé!',
   'common.comingSoon': 'Quân này bạn Cú đang chuẩn bị. Con học quân khác trước nhé!',
-  'common.nextPiece': 'Mình học quân cờ tiếp theo nhé!',
+  'common.nextPiece': 'Mình học bài tiếp theo nhé!',
   'common.allDone': 'Hoan hô! Con đã học xong cả sáu quân cờ! Giờ con bày bàn cờ thật ra chơi thử nhé!',
   'common.tryOther': 'Chưa đúng rồi, mình thử ô khác nhé!',
   'common.lookHint': 'Bạn Cú giúp con nhé! Con nhìn ô đang nhấp nháy này.',
@@ -21,6 +21,7 @@ export const LINES = {
   'common.restart': 'Mình chơi lại nhé!',
   'common.levelDone': 'Hoan hô! Con đã qua màn này!',
   'common.pieceDone': 'Tuyệt vời! Con đã học xong quân cờ này!',
+  'common.lessonDone': 'Tuyệt vời! Con đã học xong bài này!',
   'common.soundOn': 'Đã bật tiếng!',
   'common.challenge': 'Thử thách! Không có chấm xanh. Con tự tìm đường nhé!',
   'praise.1': 'Giỏi quá!',
@@ -28,6 +29,36 @@ export const LINES = {
   'praise.3': 'Con làm đúng rồi!',
   'praise.4': 'Hoan hô!',
   'praise.5': 'Đúng rồi!',
+
+  // Tên quân khi bé chạm vào (bài Bàn cờ — SPEC 6.1)
+  'name.wK': 'Quân Vua trắng.', 'name.wQ': 'Quân Hậu trắng.', 'name.wR': 'Quân Xe trắng.',
+  'name.wB': 'Quân Tượng trắng.', 'name.wN': 'Quân Mã trắng.', 'name.wP': 'Quân Tốt trắng.',
+  'name.bK': 'Quân Vua đen.', 'name.bQ': 'Quân Hậu đen.', 'name.bR': 'Quân Xe đen.',
+  'name.bB': 'Quân Tượng đen.', 'name.bN': 'Quân Mã đen.', 'name.bP': 'Quân Tốt đen.',
+
+  // Bài Bàn cờ (SPEC 6.1)
+  'board.level.1': 'Bàn cờ có sáu mươi tư ô vuông, ô sáng và ô tối nằm xen kẽ. Con chạm vào ô ở góc dưới bên phải nhé!',
+  'board.hint.1': 'Góc dưới bên phải là góc gần tay phải của con nhất đấy.',
+  'board.done.1': 'Đúng rồi! Khi bày bàn cờ, ô ở góc dưới bên phải luôn là ô sáng.',
+  'board.level.2': 'Đây là bàn cờ lúc bắt đầu chơi. Quân trắng ở dưới là của con, quân đen ở trên là của bạn. Quân trắng luôn đi trước. Con chạm vào từng quân cờ để nghe tên nhé!',
+  'board.tapPiece': 'Con chạm vào một quân cờ nhé!',
+  'board.hint.2': 'Còn quân này con chưa chạm. Con chạm thử xem!',
+
+  // Bài Xếp quân (SPEC 6.2)
+  'setup.level.1': 'Mình cùng bày bàn cờ nhé! Quân đen đã xếp sẵn ở trên rồi. Con đặt quân trắng vào đúng chỗ giống như soi gương.',
+  'setup.ask.R': 'Hai quân Xe đứng ở đâu? Con chạm vào ô đó nhé!',
+  'setup.ask.N': 'Giờ đến hai quân Mã.',
+  'setup.ask.B': 'Giờ đến hai quân Tượng.',
+  'setup.ask.Q': 'Giờ đến quân Hậu.',
+  'setup.ask.K': 'Giờ đến quân Vua.',
+  'setup.ask.P': 'Cuối cùng là tám quân Tốt.',
+  'setup.hint.R': 'Quân Xe đứng ở hai góc của bàn cờ.',
+  'setup.hint.N': 'Quân Mã đứng ngay cạnh quân Xe.',
+  'setup.hint.B': 'Quân Tượng đứng ngay cạnh quân Mã.',
+  'setup.hint.Q': 'Hậu trắng đứng ở ô sáng, ô giữa còn trống bên trái.',
+  'setup.hint.K': 'Vua đứng ở ô cuối cùng còn trống trong hàng.',
+  'setup.hint.P': 'Tám quân Tốt đứng cả hàng thứ hai, ngay trước các quân khác.',
+  'setup.done': 'Giỏi quá! Giờ con đã biết bày bàn cờ rồi! Mình chơi một ván với bạn Cú nhé?',
 
   // Xe
   'rook.intro.1': 'Đây là quân Xe.',
@@ -146,6 +177,35 @@ export const LESSONS = [
     ],
   },
 ];
+
+// Bài làm quen bàn cờ (trước quân Xe) và bài xếp quân (sau quân Tốt) — SPEC 6.1, 6.2.
+export const BOARD_LESSON = { id: 'board', kind: 'board', name: 'Bàn cờ', ready: true, levels: [{ say: 'board.level.1' }, { say: 'board.level.2' }] };
+export const SETUP_LESSON = { id: 'setup', kind: 'setup', name: 'Xếp quân', ready: true, levels: [{ say: 'setup.level.1' }] };
+
+/** Thứ tự học trên trang chủ: Bàn cờ → 6 quân → Xếp quân. */
+export const COURSE = [BOARD_LESSON, ...LESSONS, SETUP_LESSON];
+
+/** Bài xếp quân: thứ tự các nhóm và ô đúng của quân trắng (SPEC 6.2). */
+export const SETUP_GROUPS = [
+  { type: 'R', squares: ['a1', 'h1'] },
+  { type: 'N', squares: ['b1', 'g1'] },
+  { type: 'B', squares: ['c1', 'f1'] },
+  { type: 'Q', squares: ['d1'] },
+  { type: 'K', squares: ['e1'] },
+  { type: 'P', squares: ['a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2'], all: true },
+];
+
+/** Thế cờ ban đầu: ô → 'wR', 'bP'… */
+export const START_POSITION = (() => {
+  const back = 'RNBQKBNR';
+  const pos = {};
+  for (let f = 0; f < 8; f++) {
+    const file = 'abcdefgh'[f];
+    pos[file + '1'] = 'w' + back[f]; pos[file + '2'] = 'wP';
+    pos[file + '7'] = 'bP'; pos[file + '8'] = 'b' + back[f];
+  }
+  return pos;
+})();
 
 export const introLines = (lesson) => Object.keys(LINES).filter((k) => k.startsWith(`${lesson.id}.intro.`));
 export const audioFile = (id) => `audio/${id.replace(/\./g, '-')}.mp3`;

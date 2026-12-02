@@ -1,6 +1,6 @@
 // Mốc 3: đủ 6 quân (SPEC mục 6, 10 — AC11, AC16; luật Vua ô nguy hiểm).
 import { test, expect } from '@playwright/test';
-import { LESSONS } from '../../app/js/content.js';
+import { COURSE } from '../../app/js/content.js';
 import { initialState, solve, name } from '../../app/js/chess-rules.js';
 
 test.beforeEach(async ({ page }) => {
@@ -19,49 +19,124 @@ async function openLevel(page, id, n) {
 const tap = (page, sq) => page.click(`#board .sq[data-sq=${sq}]`);
 const line = (page) => page.locator('#bubble');
 
-test('trang chủ: cả 6 quân đều mở', async ({ page }) => {
+test('trang chủ: Bàn cờ → 6 quân → Xếp quân, tất cả đều mở', async ({ page }) => {
   await page.goto('./');
   await page.click('#start');
-  await expect(page.locator('.piece-card')).toHaveCount(6);
+  await expect(page.locator('.piece-card')).toHaveCount(COURSE.length);
+  expect(await page.locator('.piece-card').evaluateAll((els) => els.map((e) => e.dataset.id)))
+    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup']);
   await expect(page.locator('.piece-card.soon')).toHaveCount(0);
 });
 
-test('chơi liên tục cả 24 màn theo lời giải, rồi "học xong cả 6 quân" (AC11)', async ({ page }) => {
-  test.setTimeout(240_000);
+// Lời giải cho một màn: bài Bàn cờ / Xếp quân có sẵn chuỗi chạm; bài quân cờ dùng bộ giải.
+function taps(l, i, lv) {
+  if (l.kind === 'board') return i === 0 ? ['h1'] : ['a1', 'b1', 'c1', 'd1', 'e1', 'a2'];
+  if (l.kind === 'setup') return ['a1', 'h1', 'b1', 'g1', 'c1', 'f1', 'd1', 'e1', 'a2'];
+  return solve(initialState({ ...lv, piece: l.piece })).map(name);
+}
+
+test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → Xếp quân, rồi "học xong hết" (AC11, AC20, AC21)', async ({ page }) => {
+  test.setTimeout(300_000);
   await page.goto('./');
   await page.click('#start');
-  await page.click('.piece-card[data-id=rook]');
-  await page.click('#play');
+  await page.click('.piece-card[data-id=board]');
   let played = 0;
-  for (const [k, l] of LESSONS.entries()) {
+  for (const [k, l] of COURSE.entries()) {
     for (const [i, lv] of l.levels.entries()) {
       await expect(page.locator('#title')).toHaveText(`${l.name} · Màn ${i + 1}/${l.levels.length}`);
-      for (const to of solve(initialState({ ...lv, piece: l.piece }))) {
+      for (const sq of taps(l, i, lv)) {
         await expect(page.locator('#board')).toHaveAttribute('data-level-state', 'playing');
-        await tap(page, name(to));
+        await tap(page, sq);
       }
       await expect(page.locator('.overlay .win-card')).toBeVisible();
       played++;
       const last = i + 1 === l.levels.length;
+      const nextL = COURSE[k + 1];
       const next = page.locator('.overlay [data-a=next]');
       if (!last) await expect(next).toContainText('Màn tiếp');
-      else if (k + 1 < LESSONS.length) await expect(next).toContainText(`Học quân ${LESSONS[k + 1].name}`);
+      else if (nextL) await expect(next).toContainText(`${nextL.kind ? 'Học bài' : 'Học quân'} ${nextL.name}`);
       else {
         await expect(next).toContainText('Về trang chủ');
         await expect(line(page)).toHaveAttribute('data-line', 'common.allDone');
       }
       await page.click('.overlay [data-a=next]');
-      if (last && k + 1 < LESSONS.length) {
-        await expect(page.locator('#title')).toHaveText(`Quân ${LESSONS[k + 1].name}`);
+      if (last && nextL && !nextL.kind) {
+        await expect(page.locator('#title')).toHaveText(`Quân ${nextL.name}`);
         await page.click('#play');
       }
     }
   }
-  expect(played).toBe(24);
+  expect(played).toBe(27);
   await expect(page.locator('#title')).toHaveText('Bé Học Cờ');
-  await expect(page.locator('.piece-card.done')).toHaveCount(6);
+  await expect(page.locator('.piece-card.done')).toHaveCount(COURSE.length);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('beHocCo')).chess);
-  for (const l of LESSONS) expect(saved[l.id].stars).toBe(l.levels.length);
+  for (const l of COURSE) expect(saved[l.id].stars).toBe(l.levels.length);
+});
+
+test('Bàn cờ màn 1: sai thì gợi ý tăng dần, lần 3 nhấp nháy ô h1 (AC20)', async ({ page }) => {
+  await page.goto('./');
+  await page.click('#start');
+  await page.click('.piece-card[data-id=board]');
+  await expect(page.locator('#board img')).toHaveCount(0);
+  await tap(page, 'a1');
+  await expect(line(page)).toHaveAttribute('data-line', 'common.tryOther');
+  await tap(page, 'h8');
+  await expect(line(page)).toHaveAttribute('data-line', 'board.hint.1');
+  await tap(page, 'a8');
+  await expect(page.locator('#board .sq.flash')).toHaveAttribute('data-sq', 'h1');
+  await tap(page, 'h1');
+  await expect(line(page)).toHaveAttribute('data-line', 'board.done.1');
+  await expect(page.locator('.overlay .win-card')).toBeVisible();
+});
+
+test('Bàn cờ màn 2: chạm quân nghe tên (trắng / đen), 6 ô hình sáng dần, chạm ô trống thì Cú nhắc (AC20)', async ({ page }) => {
+  await page.goto('./');
+  await page.click('#start');
+  await page.click('.piece-card[data-id=board]');
+  await tap(page, 'h1');
+  await page.click('.overlay [data-a=next]');
+  await expect(page.locator('#board img')).toHaveCount(32);
+  await tap(page, 'e4');
+  await expect(line(page)).toHaveAttribute('data-line', 'board.tapPiece');
+  await tap(page, 'g8');
+  await expect(line(page)).toHaveAttribute('data-line', 'name.bN');
+  await expect(page.locator('#hud .seen.on')).toHaveCount(1);
+  await tap(page, 'b1');
+  await expect(page.locator('#hud .seen.on')).toHaveCount(1);
+  await tap(page, 'd1');
+  await expect(line(page)).toHaveAttribute('data-line', 'name.wQ');
+  await expect(page.locator('#hud .seen.on')).toHaveCount(2);
+  await expect(page.locator('.overlay')).toHaveCount(0);
+});
+
+test('Xếp quân: đúng thứ tự Xe → Mã → Tượng → Hậu → Vua → Tốt; sai có gợi ý; xong ra đúng thế ban đầu (AC21)', async ({ page }) => {
+  await page.goto('./');
+  await page.click('#start');
+  await page.click('.piece-card[data-id=setup]');
+  await expect(page.locator('#board img[src*="/b"]')).toHaveCount(16);
+  await expect(page.locator('#board img[src*="/w"]')).toHaveCount(0);
+  await expect(page.locator('#board')).toHaveAttribute('data-group', 'R');
+  await tap(page, 'b1'); // Mã chưa tới lượt
+  await expect(line(page)).toHaveAttribute('data-line', 'common.tryOther');
+  await tap(page, 'd4');
+  await expect(line(page)).toHaveAttribute('data-line', 'setup.hint.R');
+  await tap(page, 'e5');
+  await expect(page.locator('#board .sq.flash')).toHaveAttribute('data-sq', /a1|h1/);
+  for (const s of ['a1', 'h1']) await tap(page, s);
+  await expect(page.locator('#board')).toHaveAttribute('data-group', 'N');
+  await expect(line(page)).toHaveAttribute('data-line', 'setup.ask.N');
+  for (const s of ['g1', 'b1', 'f1', 'c1']) await tap(page, s);
+  await tap(page, 'e1'); // Hậu phải ở d1, không phải e1
+  await expect(page.locator('#board')).toHaveAttribute('data-group', 'Q');
+  await tap(page, 'd1');
+  await tap(page, 'e1');
+  await expect(page.locator('#board')).toHaveAttribute('data-group', 'P');
+  await tap(page, 'f2'); // một chạm xếp cả hàng Tốt
+  await expect(page.locator('.overlay .win-card')).toBeVisible();
+  const pos = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#board .sq')].filter((c) => c.querySelector('img'))
+    .map((c) => [c.dataset.sq, c.querySelector('img').getAttribute('src').match(/([wb][KQRBNP]).svg/)[1]])));
+  expect(Object.keys(pos)).toHaveLength(32);
+  expect(pos).toMatchObject({ a1: 'wR', b1: 'wN', c1: 'wB', d1: 'wQ', e1: 'wK', f1: 'wB', g1: 'wN', h1: 'wR', e2: 'wP', d8: 'bQ', e8: 'bK' });
 });
 
 test('Vua 3: ô e3 nguy hiểm — không có chấm xanh, chạm vào thì Cú giải thích, Vua không đi', async ({ page }) => {

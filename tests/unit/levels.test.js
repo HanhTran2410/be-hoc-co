@@ -101,3 +101,16 @@ test('mỗi quân có câu giới thiệu và câu nhắc luật', () => {
     assert.ok(LINES[`${l.id}.howTo`], l.id);
   }
 });
+
+test('Xếp quân: các nhóm phủ đúng 16 ô quân trắng của thế ban đầu, thứ tự Xe → Mã → Tượng → Hậu → Vua → Tốt (SPEC 6.2)', async () => {
+  const { SETUP_GROUPS, START_POSITION, COURSE } = await import('../../app/js/content.js');
+  assert.deepEqual(SETUP_GROUPS.map((g) => g.type), ['R', 'N', 'B', 'Q', 'K', 'P']);
+  const placed = {};
+  for (const g of SETUP_GROUPS) for (const s of g.squares) placed[s] = `w${g.type}`;
+  const whites = Object.fromEntries(Object.entries(START_POSITION).filter(([, p]) => p[0] === 'w'));
+  assert.deepEqual(placed, whites);
+  assert.equal(Object.keys(START_POSITION).length, 32);
+  assert.equal(START_POSITION.d1, 'wQ', 'Hậu trắng đứng ô sáng d1');
+  assert.equal(START_POSITION.d8, 'bQ');
+  assert.deepEqual(COURSE.map((l) => l.id), ['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup']);
+});

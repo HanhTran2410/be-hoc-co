@@ -1,12 +1,13 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.3.1';
+export const APP_VERSION = '0.4.0';
 
-import { LESSONS, LINES, PRAISE, introLines } from './content.js';
+import { COURSE, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
 import * as speech from './speech.js';
 import { Sound } from './sound.js';
 import { createLevel, renderDemo, pieceImg, STAR_SVG } from './game.js';
+import { createBoardLevel, createSetupLevel } from './board-lessons.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -17,7 +18,15 @@ let storage;
 try { storage = window.localStorage; } catch { storage = null; }
 const store = createStore(storage ?? { getItem: () => null, setItem: () => { throw new Error('no storage'); } });
 
-const lessonById = (id) => LESSONS.find((l) => l.id === id);
+const lessonById = (id) => COURSE.find((l) => l.id === id);
+
+/** Hình đại diện của một bài: quân cờ, hoặc bàn cờ nhỏ (bài Bàn cờ), hoặc 3 quân (bài Xếp quân). */
+function lessonIcon(l, cls) {
+  if (l.kind === 'board') return `<span class="mini-board ${cls}" aria-hidden="true">${'<i></i>'.repeat(16)}</span>`;
+  if (l.kind === 'setup') return `<span class="setup-ic ${cls}">${pieceImg('w', 'R')}${pieceImg('w', 'N')}${pieceImg('w', 'B')}</span>`;
+  return pieceImg('w', l.piece, cls);
+}
+const firstUndone = (l) => Math.max(0, l.levels.findIndex((_, i) => !store.isDone(l.id, i)));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 // ---------- Tiếng ----------
@@ -121,12 +130,12 @@ const Screens = {
 
   home() {
     setTitle('Bé Học Cờ');
-    const cards = LESSONS.map((l, i) => {
+    const cards = COURSE.map((l, i) => {
       const n = store.stars(l.id), total = l.levels.length;
       return `
         <button class="piece-card ${l.ready ? '' : 'soon'} ${n === total ? 'done' : ''}" data-id="${l.id}">
           <span class="num">${i + 1}</span>
-          ${pieceImg('w', l.piece, 'big')}
+          ${lessonIcon(l, 'big')}
           <span class="name">${l.name}</span>
           ${l.ready ? starsHtml(n, total) : '<span class="soon-tag">Sắp có</span>'}
         </button>`;
@@ -136,7 +145,9 @@ const Screens = {
       const l = lessonById(b.dataset.id);
       Sound.click();
       if (!l.ready) { speech.say('common.comingSoon'); return; }
-      go('intro', l.id);
+      // Bài Bàn cờ / Xếp quân không có màn giới thiệu quân: vào thẳng màn chơi chưa xong.
+      if (l.kind) go('level', l.id, firstUndone(l));
+      else go('intro', l.id);
     });
     $side.innerHTML = '<button class="btn ghost" id="parents" aria-label="Góc bố mẹ: nhấn giữ 3 giây"><span class="hold-ring"></span>🔒 Góc bố mẹ</button>';
     parentGate($('#parents'));
@@ -181,8 +192,9 @@ const Screens = {
         <button class="btn" id="hint" aria-label="Gợi ý">💡 Gợi ý</button>
         <button class="btn" id="restart" aria-label="Chơi lại">🔄 Chơi lại</button>
       </div>`;
-    const game = createLevel($('#level'), {
-      lesson: l, level, speech, sound: Sound, hud: $('#hud'),
+    const create = l.kind === 'board' ? createBoardLevel : l.kind === 'setup' ? createSetupLevel : createLevel;
+    const game = create($('#level'), {
+      lesson: l, level, index: i, speech, sound: Sound, hud: $('#hud'),
       onWin: () => showWin(l, i),
     });
     current = game;
@@ -192,7 +204,7 @@ const Screens = {
 
   parents() {
     setTitle('Góc bố mẹ');
-    const rows = LESSONS.map((l) => `<tr><td>${pieceImg('w', l.piece, 'tiny')} ${l.name}</td>
+    const rows = COURSE.map((l) => `<tr><td>${lessonIcon(l, 'tiny')} ${l.name}</td>
       <td>${l.ready ? `${store.stars(l.id)}/${l.levels.length} màn` : 'Sắp có'}</td></tr>`).join('');
     const v = speech.voiceInfo();
     const voice = v.files ? `✅ Dùng ${v.files} file giọng đọc có sẵn (chạy cả khi không có mạng).`
@@ -232,8 +244,8 @@ function showWin(l, i) {
   const first = store.complete(l.id, i, l.levels.length);
   // Học xong một quân → gợi ý quân tiếp theo chưa xong (theo thứ tự SPEC mục 6); xong hết → về trang chủ.
   const unfinished = (x) => x.ready && store.stars(x.id) < x.levels.length;
-  const k = LESSONS.indexOf(l);
-  const nextLesson = last ? (LESSONS.slice(k + 1).find(unfinished) ?? LESSONS.find(unfinished)) : null;
+  const k = COURSE.indexOf(l);
+  const nextLesson = last ? (COURSE.slice(k + 1).find(unfinished) ?? COURSE.find(unfinished)) : null;
   const allDone = last && !nextLesson;
   const ov = document.createElement('div');
   ov.className = 'overlay';
@@ -244,7 +256,7 @@ function showWin(l, i) {
       <div class="row">
         <button class="btn" data-a="replay">🔄 Chơi lại</button>
         <button class="btn primary big" data-a="next">${!last ? 'Màn tiếp ▶'
-          : nextLesson ? `Học quân ${nextLesson.name} ${pieceImg('w', nextLesson.piece, 'inline')}` : 'Về trang chủ 🏠'}</button>
+          : nextLesson ? `${nextLesson.kind ? 'Học bài' : 'Học quân'} ${nextLesson.name} ${lessonIcon(nextLesson, 'inline')}` : 'Về trang chủ 🏠'}</button>
       </div>
     </div>`;
   ov.dataset.first = String(first);
@@ -254,13 +266,17 @@ function showWin(l, i) {
     Sound.click();
     if (!last) return replace('level', l.id, i + 1);
     stack = [{ name: 'home', args: [] }];
-    if (nextLesson) { replace('intro', nextLesson.id); return; }
+    if (nextLesson) {
+      if (nextLesson.kind) replace('level', nextLesson.id, firstUndone(nextLesson));
+      else replace('intro', nextLesson.id);
+      return;
+    }
     navLock = false;
     render();
   });
   confetti();
   Sound.win();
-  speech.say(allDone ? 'common.allDone' : last ? ['common.pieceDone', 'common.nextPiece'] : 'common.levelDone');
+  speech.say(allDone ? 'common.allDone' : last ? [l.kind ? 'common.lessonDone' : 'common.pieceDone', 'common.nextPiece'] : 'common.levelDone');
 }
 
 // Góc bố mẹ: nhấn giữ 3 giây → câu hỏi phép nhân chọn 1 trong 4 (SPEC mục 7).

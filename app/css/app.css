@@ -38,7 +38,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .icon-btn { width: 64px; height: 56px; border: 0; border-radius: 16px; background: rgba(255,255,255,.18); color: #fff; font-size: 28px; cursor: pointer; }
 .icon-btn[hidden] { display: block; visibility: hidden; }
 
-#screen { grid-area: main; overflow: auto; padding: var(--gap); display: flex; align-items: center; justify-content: center; min-width: 0; }
+#screen { grid-area: main; overflow: auto; padding: var(--gap); display: flex; min-width: 0; }
+/* Căn giữa bằng margin auto: nội dung cao hơn khung thì bắt đầu từ trên và cuộn được (không bị mất phần trên). */
+#screen > * { margin: auto; }
 .side { grid-area: side; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap); padding-left: 0; min-height: 0; overflow: auto; }
 
 /* ---------- Bạn Cú ---------- */
@@ -214,3 +216,35 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .gate .btn.picked.right { background: var(--primary); border-color: #23893a; color: #fff; box-shadow: 0 4px 0 #1d6f2f; }
 .gate .btn.picked.wrong { background: var(--danger); border-color: #a83232; color: #fff; box-shadow: 0 4px 0 #8a2828; }
 .gate .btn[data-n]:disabled:not(.picked) { opacity: .4; }
+
+/* ---------- Bài Bàn cờ / Xếp quân (SPEC 6.1, 6.2) ---------- */
+.mini-board { display: grid; grid-template-columns: repeat(4, 1fr); aspect-ratio: 1; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(80,40,10,.25); }
+.mini-board i { background: var(--sq-l); }
+.mini-board i:nth-child(8n+2), .mini-board i:nth-child(8n+4), .mini-board i:nth-child(8n+5), .mini-board i:nth-child(8n+7) { background: var(--sq-d); }
+.mini-board.big { width: min(96px, 50%); }
+.mini-board.tiny { display: inline-grid; width: 32px; vertical-align: middle; }
+.mini-board.inline { display: inline-grid; width: 30px; vertical-align: middle; margin-left: 4px; }
+.setup-ic { display: inline-flex; align-items: flex-end; justify-content: center; }
+.setup-ic img { width: 34%; }
+.setup-ic.big { width: min(120px, 62%); }
+.setup-ic.tiny { width: 48px; vertical-align: middle; }
+.setup-ic.inline { width: 54px; vertical-align: middle; margin-left: 4px; }
+.seen-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; }
+.seen { aspect-ratio: 1; border-radius: 14px; border: 3px dashed var(--line); background: #fff; display: flex; align-items: center; justify-content: center; filter: grayscale(1) opacity(.45); }
+.seen.on { border: 3px solid #f2c14e; background: #fff7d6; filter: none; }
+.seen img { width: 86%; height: 86%; }
+.tray { display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px; border-radius: 20px; background: #fff; border: 3px solid #f2c14e; font-size: 26px; }
+.tray img.tray-piece { width: 72px; height: 72px; animation: twinkle 1.6s ease-in-out infinite; }
+/* Trang chủ có 8 thẻ: thẻ thấp hơn để vừa màn hình máy tính bảng */
+.piece-card img.big { width: min(96px, 50%, 11dvh); }
+.piece-card .name { font-size: 22px; }
+.piece-card { padding: 10px 6px 8px; }
+@media (orientation: portrait) and (max-width: 599px) {
+  .seen-grid { grid-template-columns: repeat(6, 40px); }
+  .tray img.tray-piece { width: 48px; height: 48px; }
+}
+@media (max-width: 599px) {
+  .icon-btn { width: 56px; font-size: 24px; }
+  .topbar { gap: 6px; padding: 0 8px; }
+  .topbar .title { font-size: 18px; }
+}
