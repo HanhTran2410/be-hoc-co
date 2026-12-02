@@ -12,8 +12,8 @@ test('tổng cộng 22 màn chơi, 6 quân, đúng thứ tự Xe → Tượng �
   assert.deepEqual(LESSONS.map((l) => l.piece), ['R', 'B', 'Q', 'K', 'N', 'P']);
 });
 
-test('mốc 1: chỉ mở quân Xe', () => {
-  assert.deepEqual(LESSONS.filter((l) => l.ready).map((l) => l.id), ['rook']);
+test('mốc 3: mở đủ 6 quân', () => {
+  assert.deepEqual(LESSONS.filter((l) => l.ready).map((l) => l.id), ['rook', 'bishop', 'queen', 'king', 'knight', 'pawn']);
 });
 
 for (const { lesson, lv, label } of levels) {

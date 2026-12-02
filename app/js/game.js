@@ -11,11 +11,11 @@ export const pieceImg = (color, piece, cls = 'pc') =>
   `<img class="${cls}" src="pieces/${color}${piece}.svg" alt="" draggable="false">`;
 
 // Thời gian (ms). Nhỏ để bé không phải chờ; khoá bàn trong lúc chạy để không nhận chạm nhầm (AC10).
-export const T = { move: 320, win: 700, stuck: 2600, flash: 2400, idle: 15000 };
+export const T = { move: 320, win: 700, promote: 1400, stuck: 2600, flash: 2400, idle: 15000 };
 
-/** Vẽ bàn cờ vào `el`. opts: { state, dots: Set, eats: Set, flash, danger, pop, selected } */
+/** Vẽ bàn cờ vào `el`. opts: { dots: Set, flash, pop, danger, promo } (ô cần tô / chạy hoạt ảnh) */
 export function drawBoard(el, s, opts = {}) {
-  const { dots = new Set(), flash = null, pop = null, danger = null } = opts;
+  const { dots = new Set(), flash = null, pop = null, danger = null, promo = null } = opts;
   let h = '';
   for (let r = 7; r >= 0; r--) {
     for (let f = 0; f < 8; f++) {
@@ -28,6 +28,7 @@ export function drawBoard(el, s, opts = {}) {
       if (i === flash) cls.push('flash');
       if (i === pop) cls.push('pop');
       if (i === danger) cls.push('danger');
+      if (i === promo) cls.push('promote');
       let inner = '';
       if (f === 0) inner += `<span class="coord r">${r + 1}</span>`;
       if (r === 0) inner += `<span class="coord f">${'abcdefgh'[f]}</span>`;
@@ -64,12 +65,12 @@ export function createLevel(root, ctx) {
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   const clearAll = () => { timers.forEach(clearTimeout); timers.clear(); };
 
-  let s, wrong, forceDots, flash, pop, danger, locked, done, idleT;
+  let s, wrong, forceDots, flash, pop, danger, promo, locked, done, idleT;
 
   function reset() {
     clearAll();
     s = initialState({ ...level, piece: lesson.piece });
-    wrong = 0; forceDots = false; flash = null; pop = null; danger = null; locked = false; done = false;
+    wrong = 0; forceDots = false; flash = null; pop = null; danger = null; promo = null; locked = false; done = false;
     draw();
     armIdle();
   }
@@ -77,7 +78,7 @@ export function createLevel(root, ctx) {
   const showDots = () => !level.challenge || wrong >= 2 || forceDots;
 
   function draw() {
-    drawBoard(board, s, { dots: showDots() ? new Set(getLegalMoves(s)) : new Set(), flash, pop, danger });
+    drawBoard(board, s, { dots: showDots() ? new Set(getLegalMoves(s)) : new Set(), flash, pop, danger, promo });
     board.dataset.levelState = done ? 'won' : locked ? 'busy' : 'playing';
     board.dataset.wrong = String(wrong);
     board.dataset.piece = s.piece;
@@ -144,13 +145,20 @@ export function createLevel(root, ctx) {
 
     if (s.stars.size === 0) {
       done = true;
+      if (r.promoted) { promo = to; sound.magic(); speech.say('common.promote'); }
       draw();
-      if (r.promoted) { sound.magic(); speech.say('common.promote'); }
-      later(() => ctx.onWin(), T.win);
+      later(() => ctx.onWin(), r.promoted ? T.promote : T.win);
       return;
     }
-    if (r.promoted) { sound.magic(); speech.say('common.promote'); }
-    else if (r.captured) speech.say('common.capture');
+    if (r.promoted) {
+      // SPEC 5.4: đổi ngay thành Hậu + lấp lánh; khoá bàn trong lúc chạy hoạt ảnh.
+      sound.magic();
+      speech.say('common.promote');
+      promo = to;
+      lock(T.promote, () => { promo = null; pop = null; });
+      return;
+    }
+    if (r.captured) speech.say('common.capture');
     else if (r.gotStar) speech.say(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
 
     if (solve(s) === null) {

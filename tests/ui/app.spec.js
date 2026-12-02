@@ -27,11 +27,6 @@ const line = (page) => page.locator('#bubble');
 
 test('luồng chính: Bắt đầu → Xe → giới thiệu → màn 1 → lấy sao → thắng → màn 2 (AC02, AC03)', async ({ page }) => {
   await start(page);
-  await expect(page.locator('.piece-card[data-id=bishop]')).toHaveClass(/soon/);
-  await page.click('.piece-card[data-id=bishop]');
-  await expect(line(page)).toHaveAttribute('data-line', 'common.comingSoon');
-  await expect(page.locator('#title')).toHaveText('Bé Học Cờ');
-
   await page.click('.piece-card[data-id=rook]');
   await expect(page.locator('#demo .sq.dot')).toHaveCount(14);
   await page.click('#play');

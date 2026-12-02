@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 import { LESSONS, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
@@ -227,6 +227,11 @@ const Screens = {
 function showWin(l, i) {
   const last = i + 1 >= l.levels.length;
   const first = store.complete(l.id, i, l.levels.length);
+  // Học xong một quân → gợi ý quân tiếp theo chưa xong (theo thứ tự SPEC mục 6); xong hết → về trang chủ.
+  const unfinished = (x) => x.ready && store.stars(x.id) < x.levels.length;
+  const k = LESSONS.indexOf(l);
+  const nextLesson = last ? (LESSONS.slice(k + 1).find(unfinished) ?? LESSONS.find(unfinished)) : null;
+  const allDone = last && !nextLesson;
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.innerHTML = `
@@ -235,16 +240,24 @@ function showWin(l, i) {
       <h2>${LINES[pick(PRAISE)]}</h2>
       <div class="row">
         <button class="btn" data-a="replay">🔄 Chơi lại</button>
-        <button class="btn primary big" data-a="next">${last ? 'Học quân khác' : 'Màn tiếp'} ▶</button>
+        <button class="btn primary big" data-a="next">${!last ? 'Màn tiếp ▶'
+          : nextLesson ? `Học quân ${nextLesson.name} ${pieceImg('w', nextLesson.piece, 'inline')}` : 'Về trang chủ 🏠'}</button>
       </div>
     </div>`;
   ov.dataset.first = String(first);
   document.body.appendChild(ov);
   once($('[data-a=replay]', ov), () => { Sound.click(); replace('level', l.id, i); });
-  once($('[data-a=next]', ov), () => { Sound.click(); last ? backTo('home') : replace('level', l.id, i + 1); });
+  once($('[data-a=next]', ov), () => {
+    Sound.click();
+    if (!last) return replace('level', l.id, i + 1);
+    stack = [{ name: 'home', args: [] }];
+    if (nextLesson) { replace('intro', nextLesson.id); return; }
+    navLock = false;
+    render();
+  });
   confetti();
   Sound.win();
-  speech.say(last ? 'common.pieceDone' : 'common.levelDone');
+  speech.say(allDone ? 'common.allDone' : last ? ['common.pieceDone', 'common.nextPiece'] : 'common.levelDone');
 }
 
 // Góc bố mẹ: nhấn giữ 3 giây → câu hỏi phép nhân chọn 1 trong 4 (SPEC mục 7).

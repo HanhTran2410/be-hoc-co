@@ -1,5 +1,8 @@
 // Offline + thư mục con /be-hoc-co/ + bố cục máy tính bảng (SPEC mục 8 — AC08, AC09, AC19).
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const READY = `__ready-${JSON.parse(readFileSync('package.json', 'utf8')).version}`;
 
 // Sau mỗi lần chuyển màn, app bỏ qua chạm trong 250ms (chống chạm đúp — AC10). Test chờ màn sẵn sàng rồi mới bấm.
 test.beforeEach(async ({ page }) => {
@@ -24,10 +27,10 @@ test('chạy dưới /be-hoc-co/: mọi tài nguyên tải được, không 404,
 
 test('sau lần mở đầu, tắt mạng vẫn mở app, chơi và lưu tiến độ được (AC08)', async ({ page, context }) => {
   await page.goto('./');
-  await page.evaluate(async () => {
+  await page.evaluate(async (ready) => {
     await navigator.serviceWorker.ready;
-    for (let i = 0; i < 100 && !(await caches.match('__ready-0.1.0')); i++) await new Promise((r) => setTimeout(r, 100));
-  });
+    for (let i = 0; i < 100 && !(await caches.match(ready)); i++) await new Promise((r) => setTimeout(r, 100));
+  }, READY);
   await page.reload(); // để service worker điều khiển trang
   await context.setOffline(true);
   await page.reload();

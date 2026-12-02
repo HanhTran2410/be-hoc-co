@@ -110,6 +110,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .sq.flash { animation: flash .6s ease-in-out infinite alternate; }
 .sq.danger { background: #f29b9b; }
 .sq.pop img.pc { animation: pop .3s ease; }
+/* Tốt phong cấp thành Hậu (SPEC 5.4): quân Hậu xoay + lớn dần, ô toả sáng vàng */
+.sq.promote { animation: glow .7s ease-in-out 2 alternate; }
+.sq.promote img.pc { animation: promote 1.2s ease; }
+@keyframes glow { from { box-shadow: inset 0 0 0 0 #fff3a0; } to { box-shadow: inset 0 0 18px 10px #ffd84a; } }
+@keyframes promote { 0% { transform: scale(.4) rotate(-180deg); filter: brightness(2); } 70% { transform: scale(1.25) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
 .sq.me img.wiggle { animation: wiggle .4s ease; }
 @keyframes twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1) rotate(6deg); } }
 @keyframes flash { from { box-shadow: inset 0 0 0 0 #ffcf3a; } to { box-shadow: inset 0 0 0 10px #ffcf3a; } }
@@ -136,6 +141,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .win-card h2 { margin: 8px 0 18px; font-size: 34px; }
 .win-star { width: 120px; height: 120px; margin: 0 auto; }
 .win-star svg { width: 100%; height: 100%; }
+.btn img.inline { width: 36px; height: 36px; vertical-align: middle; margin-left: 4px; }
 .row { display: flex; gap: var(--gap); justify-content: center; flex-wrap: wrap; }
 .gate .q { font-size: 40px; margin: 0 0 16px; }
 .gate .btn.ghost { margin-top: 12px; }

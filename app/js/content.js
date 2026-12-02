@@ -6,7 +6,9 @@ export const LINES = {
   // Chung
   'common.welcome': 'Xin chào con! Mình là bạn Cú. Mình cùng học cờ vua nhé!',
   'common.choosePiece': 'Con chọn một quân cờ để học nhé!',
-  'common.comingSoon': 'Quân này bạn Cú đang chuẩn bị. Con học quân Xe trước nhé!',
+  'common.comingSoon': 'Quân này bạn Cú đang chuẩn bị. Con học quân khác trước nhé!',
+  'common.nextPiece': 'Mình học quân cờ tiếp theo nhé!',
+  'common.allDone': 'Hoan hô! Con đã học xong cả sáu quân cờ! Giờ con bày bàn cờ thật ra chơi thử nhé!',
   'common.tryOther': 'Chưa đúng rồi, mình thử ô khác nhé!',
   'common.lookHint': 'Bạn Cú giúp con nhé! Con nhìn ô đang nhấp nháy này.',
   'common.hintDots': 'Các chấm xanh là chỗ quân cờ đi được đấy.',
@@ -84,7 +86,7 @@ export const LINES = {
 
 export const PRAISE = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5'];
 
-// ready: false = chưa mở cho bé chơi (mốc 1 chỉ mở quân Xe — SPEC mục 10).
+// ready: false = chưa mở cho bé chơi ("Sắp có"). Mốc 3: mở đủ 6 quân (SPEC mục 10).
 export const LESSONS = [
   {
     id: 'rook', piece: 'R', name: 'Xe', ready: true,
@@ -96,7 +98,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'bishop', piece: 'B', name: 'Tượng', ready: false,
+    id: 'bishop', piece: 'B', name: 'Tượng', ready: true,
     levels: [
       { start: 'c1', stars: ['h6'], say: 'bishop.level.1' },
       { start: 'c1', stars: ['a3', 'e7'], say: 'bishop.level.2' },
@@ -104,7 +106,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'queen', piece: 'Q', name: 'Hậu', ready: false,
+    id: 'queen', piece: 'Q', name: 'Hậu', ready: true,
     levels: [
       { start: 'd1', stars: ['d7', 'h3'], say: 'queen.level.1' },
       { start: 'd1', stars: ['a4', 'a8', 'h8'], say: 'queen.level.2' },
@@ -112,7 +114,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'king', piece: 'K', name: 'Vua', ready: false,
+    id: 'king', piece: 'K', name: 'Vua', ready: true,
     levels: [
       { start: 'e1', stars: ['e2', 'e3'], say: 'king.level.1' },
       { start: 'e1', stars: ['f2', 'g3', 'h4'], say: 'king.level.2' },
@@ -121,7 +123,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'knight', piece: 'N', name: 'Mã', ready: false,
+    id: 'knight', piece: 'N', name: 'Mã', ready: true,
     levels: [
       { start: 'b1', stars: ['c3'], say: 'knight.level.1' },
       { start: 'b1', stars: ['c3', 'e4'], say: 'knight.level.2' },
@@ -130,7 +132,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'pawn', piece: 'P', name: 'Tốt', ready: false,
+    id: 'pawn', piece: 'P', name: 'Tốt', ready: true,
     levels: [
       { start: 'e3', stars: ['e4', 'e5'], say: 'pawn.level.1' },
       { start: 'd2', stars: ['d4'], say: 'pawn.level.2' },
