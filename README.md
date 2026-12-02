@@ -14,7 +14,7 @@ Mở http://localhost:8080/be-hoc-co/ (giống đường dẫn trên GitHub Page
 ## Test
 
 ```
-npm test          # test unit: luật cờ, 22 màn giải được, lưu tiến độ, đóng gói (không cần cài gì)
+npm test          # test unit: luật cờ, 24 màn giải được, lưu tiến độ, đóng gói (không cần cài gì)
 npm install       # một lần, để có Playwright
 npx playwright test   # test giao diện (cổng 4175)
 ```
