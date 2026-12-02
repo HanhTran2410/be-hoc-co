@@ -186,3 +186,45 @@ test('Xe 4: bạn Tốt trắng chắn đường — chạm vào bạn thì Cú 
   }
   await expect(page.locator('.overlay .win-card')).toBeVisible();
 });
+
+test('nút 🏠: đang chơi dở về thẳng trang chủ, tiến độ màn đã xong vẫn giữ; trang chủ không hiện nút 🏠', async ({ page }) => {
+  await start(page);
+  await expect(page.locator('#btn-home')).toBeHidden();
+  await page.click('.piece-card[data-id=rook]');
+  await expect(page.locator('#btn-home')).toBeVisible();
+  await page.click('#play');
+  await tap(page, 'a6');
+  await page.click('.overlay [data-a=next]');
+  await expect(page.locator('#title')).toHaveText('Xe · Màn 2/5');
+  await page.click('#btn-home');
+  await expect(page.locator('#title')).toHaveText('Bé Học Cờ');
+  await expect(page.locator('#btn-back')).toBeHidden();
+  await expect(page.locator('.piece-card[data-id=rook] .s.on')).toHaveCount(1);
+});
+
+test('cổng bố mẹ: bấm đáp án thì nút đổi màu ngay — sai màu đỏ rồi đóng, đúng màu xanh rồi vào', async ({ page }) => {
+  await start(page);
+  const hold = async () => {
+    const box = await page.locator('#parents').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(3200);
+    await page.mouse.up();
+  };
+  await hold();
+  let gate = page.locator('.overlay');
+  let ans = await gate.getAttribute('data-answer');
+  const wrongBtn = gate.locator(`[data-n]:not([data-n="${ans}"])`).first();
+  await wrongBtn.click();
+  await expect(wrongBtn).toHaveClass(/picked.*wrong|wrong.*picked/);
+  await expect(page.locator('.overlay')).toHaveCount(0);
+  await expect(page.locator('#title')).toHaveText('Bé Học Cờ');
+
+  await hold();
+  gate = page.locator('.overlay');
+  ans = await gate.getAttribute('data-answer');
+  const rightBtn = gate.locator(`[data-n="${ans}"]`);
+  await rightBtn.click();
+  await expect(rightBtn).toHaveClass(/right/);
+  await expect(page.locator('#title')).toHaveText('Góc bố mẹ');
+});

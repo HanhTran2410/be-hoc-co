@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.3.1';
 
 import { LESSONS, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
@@ -10,7 +10,7 @@ import { createLevel, renderDemo, pieceImg, STAR_SVG } from './game.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const $screen = $('#screen'), $title = $('#title'), $back = $('#btn-back'), $soundBtn = $('#btn-sound');
+const $screen = $('#screen'), $title = $('#title'), $back = $('#btn-back'), $home = $('#btn-home'), $soundBtn = $('#btn-sound');
 const $bubble = $('#bubble'), $owl = $('#owl'), $side = $('#side-actions');
 
 let storage;
@@ -56,6 +56,7 @@ function render() {
   $$('.overlay').forEach((o) => o.remove());
   const { name, args } = stack[stack.length - 1];
   $back.hidden = stack.length <= 1;
+  $home.hidden = name === 'home' || name === 'splash';
   document.body.dataset.screen = name;
   $screen.innerHTML = '';
   $side.innerHTML = '';
@@ -69,6 +70,8 @@ function go(name, ...args) { if (navLock) return; stack.push({ name, args }); re
 function replace(name, ...args) { stack.pop(); stack.push({ name, args }); navLock = false; render(); }
 function backTo(name) { while (stack.length > 1 && stack.at(-1).name !== name) stack.pop(); navLock = false; render(); }
 $back.onclick = () => { if (navLock || stack.length <= 1) return; Sound.click(); stack.pop(); render(); };
+// Nút 🏠: về thẳng trang chủ từ bất kỳ màn nào (đang học dở cũng được — tiến độ các màn đã xong vẫn giữ).
+$home.onclick = () => { if (navLock) return; Sound.click(); stack = [{ name: 'home', args: [] }]; render(); };
 const setTitle = (t) => { $title.textContent = t; };
 
 /** Nút chỉ bấm được một lần (chống bé chạm liên tục). */
@@ -291,9 +294,14 @@ function askParent() {
     </div>`;
   ov.dataset.answer = String(ans);
   document.body.appendChild(ov);
+  // Bấm đáp án: nút đổi màu ngay (xanh = đúng, đỏ = sai) để bố mẹ biết đã bấm được, rồi mới vào / đóng.
   $$('[data-n]', ov).forEach((b) => b.onclick = () => {
-    ov.remove();
-    if (+b.dataset.n === ans) go('parents');
+    if (ov.dataset.picked) return;
+    const right = +b.dataset.n === ans;
+    ov.dataset.picked = '1';
+    b.classList.add('picked', right ? 'right' : 'wrong');
+    $$('[data-n]', ov).forEach((x) => { x.disabled = x !== b; });
+    setTimeout(() => { ov.remove(); if (right) { navLock = false; go('parents'); } }, 450);
   });
   $('[data-a=close]', ov).onclick = () => ov.remove();
 }

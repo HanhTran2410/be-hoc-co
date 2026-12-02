@@ -207,3 +207,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .piece-card img.big { width: min(88px, 55%); }
   .logo { font-size: 48px; }
 }
+
+/* Cổng bố mẹ: nút đáp án đổi màu ngay khi bấm (xanh đúng / đỏ sai) */
+.gate .btn[data-n] { min-width: 88px; font-size: 26px; transition: background .15s, color .15s; }
+.gate .btn[data-n]:active { background: #fff1c2; }
+.gate .btn.picked.right { background: var(--primary); border-color: #23893a; color: #fff; box-shadow: 0 4px 0 #1d6f2f; }
+.gate .btn.picked.wrong { background: var(--danger); border-color: #a83232; color: #fff; box-shadow: 0 4px 0 #8a2828; }
+.gate .btn[data-n]:disabled:not(.picked) { opacity: .4; }
