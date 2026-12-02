@@ -177,3 +177,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Quân bạn (quân trắng đứng yên — SPEC v0.4): lắc nhẹ khi bé chạm vào */
+.sq img.friend.wiggle { animation: wiggle .4s ease; }

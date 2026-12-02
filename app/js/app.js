@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 
 import { LESSONS, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';

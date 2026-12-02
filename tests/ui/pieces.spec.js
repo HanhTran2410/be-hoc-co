@@ -26,7 +26,7 @@ test('trang chủ: cả 6 quân đều mở', async ({ page }) => {
   await expect(page.locator('.piece-card.soon')).toHaveCount(0);
 });
 
-test('chơi liên tục cả 22 màn theo lời giải, rồi "học xong cả 6 quân" (AC11)', async ({ page }) => {
+test('chơi liên tục cả 24 màn theo lời giải, rồi "học xong cả 6 quân" (AC11)', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('./');
   await page.click('#start');
@@ -57,7 +57,7 @@ test('chơi liên tục cả 22 màn theo lời giải, rồi "học xong cả 6
       }
     }
   }
-  expect(played).toBe(22);
+  expect(played).toBe(24);
   await expect(page.locator('#title')).toHaveText('Bé Học Cờ');
   await expect(page.locator('.piece-card.done')).toHaveCount(6);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('beHocCo')).chess);
@@ -101,7 +101,7 @@ test('Tốt 3: không ăn thẳng — chỉ có một nước là ăn chéo d3',
   await expect(line(page)).toHaveAttribute('data-line', 'common.tryOther');
 });
 
-test('Mã 3: nhảy qua đầu 3 quân đen', async ({ page }) => {
+test('Mã 3: nhảy qua đầu 4 bạn Tốt trắng', async ({ page }) => {
   await openLevel(page, 'knight', 3);
   await tap(page, 'c3');
   await expect(page.locator('.overlay .win-card')).toBeVisible();

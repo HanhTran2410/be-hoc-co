@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  sq, name, getLegalMoves, getAttackedSquares, isKingSquareSafe, isDangerSquare, applyMove, initialState, solve,
+  sq, name, getLegalMoves, getAttackedSquares, isKingSquareSafe, isDangerSquare, isFriendSquare, applyMove, initialState, solve,
 } from '../../app/js/chess-rules.js';
 
 const mk = (piece, start, enemies = {}, stars = []) => initialState({ piece, start, enemies, stars });
@@ -139,6 +139,43 @@ test('isDangerSquare: chỉ đúng với ô kề Vua bị tấn công', () => {
   assert.equal(isDangerSquare(s, sq('e5')), false, 'ô xa không phải "ô nguy hiểm", chỉ là đi sai');
   assert.equal(isDangerSquare(mk('R', 'e2', { d4: 'P' }), sq('e3')), false);
   assert.equal(isKingSquareSafe(s, sq('d3')), true);
+});
+
+// ---------- Quân bạn (quân trắng đứng yên — SPEC v0.4 mục 5.1) ----------
+const mkF = (piece, start, friends, enemies = {}, stars = []) => initialState({ piece, start, friends, enemies, stars });
+
+test('F1: Xe / Tượng / Hậu dừng TRƯỚC quân bạn — không ăn, không đi qua', () => {
+  const r = mkF('R', 'a1', { a4: 'P' });
+  assert.ok(has(r, 'a3') && !has(r, 'a4') && !has(r, 'a5'));
+  const b = mkF('B', 'c1', { d2: 'P' });
+  assert.deepEqual(moves(b), ['a3', 'b2']);
+  const q = mkF('Q', 'd1', { c2: 'P', d2: 'P', e2: 'P' });
+  assert.deepEqual(moves(q), ['a1', 'b1', 'c1', 'e1', 'f1', 'g1', 'h1']);
+});
+test('F2: Mã nhảy qua quân bạn nhưng không nhảy vào ô có quân bạn', () => {
+  assert.deepEqual(moves(mkF('N', 'b1', { a2: 'P', b2: 'P', c2: 'P', d2: 'P' })), ['a3', 'c3']);
+  assert.deepEqual(moves(mkF('N', 'b1', { c3: 'P' })), ['a3', 'd2']);
+});
+test('F3: Vua không bước vào ô có quân bạn', () => {
+  assert.ok(!has(mkF('K', 'e1', { e2: 'P' }), 'e2'));
+  assert.ok(has(mkF('K', 'e1', { e2: 'P' }), 'd2'));
+});
+test('F4: Tốt bị quân bạn chặn: không đi thẳng, không đi 2 ô qua bạn, không ăn bạn', () => {
+  assert.deepEqual(moves(mkF('P', 'd2', { d3: 'P' })), []);
+  assert.deepEqual(moves(mkF('P', 'd2', { d4: 'P' })), ['d3']);
+  assert.deepEqual(moves(mkF('P', 'd2', { e3: 'P' })), ['d3', 'd4']);
+});
+test('F5: quân bạn chặn đường tấn công của quân đen → Vua đi được ô phía sau', () => {
+  const s = mkF('K', 'e1', { c2: 'P' }, { a2: 'R' });
+  assert.ok(has(s, 'e2'));
+  assert.ok(!has(mkF('K', 'e1', {}, { a2: 'R' }), 'e2'));
+});
+test('F6: ăn quân hay lấy sao không làm quân bạn biến mất; isFriendSquare đúng', () => {
+  const s = mkF('R', 'a1', { c1: 'P' }, { a5: 'P' }, ['a8']);
+  const r = applyMove(s, sq('a5'));
+  assert.equal(r.state.friends.size, 1);
+  assert.equal(isFriendSquare(r.state, sq('c1')), true);
+  assert.equal(isFriendSquare(r.state, sq('a8')), false);
 });
 
 // ---------- Giải màn ----------

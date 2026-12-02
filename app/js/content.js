@@ -14,6 +14,7 @@ export const LINES = {
   'common.hintDots': 'Các chấm xanh là chỗ quân cờ đi được đấy.',
   'common.idle': 'Con chạm vào ô mà quân cờ đi được nhé!',
   'common.capture': 'Ăn quân đen rồi! Giỏi quá!',
+  'common.friend': 'Đó là quân trắng, bạn của mình. Mình không ăn bạn, cũng không đi qua bạn được đâu!',
   'common.danger': 'Ô đó nguy hiểm, quân đen ăn được Vua đấy! Mình đi ô khác nhé.',
   'common.stuck': 'Ồ, quân Tốt không đi lùi được. Mình chơi lại màn này nhé!',
   'common.promote': 'Ồ! Tốt đến cuối bàn cờ đã biến thành Hậu! Hậu rất mạnh đấy!',
@@ -37,6 +38,7 @@ export const LINES = {
   'rook.level.1': 'Con chạm vào ô có ngôi sao để quân Xe đi lấy sao nhé!',
   'rook.level.2': 'Có hai ngôi sao. Con lấy hết nhé!',
   'rook.level.3': 'Có quân đen chắn đường. Quân Xe ăn được quân đen đấy!',
+  'rook.level.4': 'Bạn Tốt trắng đứng chắn đường rồi. Xe không ăn bạn, cũng không đi qua bạn được. Con đi vòng nhé!',
 
   // Tượng
   'bishop.intro.1': 'Đây là quân Tượng.',
@@ -45,6 +47,7 @@ export const LINES = {
   'bishop.howTo': 'Quân Tượng đi chéo, đi xa bao nhiêu cũng được.',
   'bishop.level.1': 'Con giúp Tượng đi chéo lấy ngôi sao nhé!',
   'bishop.level.2': 'Có hai ngôi sao. Tượng đi chéo nhé!',
+  'bishop.level.3': 'Bạn Tốt trắng chắn đường chéo rồi. Con tìm đường chéo khác nhé!',
 
   // Hậu
   'queen.intro.1': 'Đây là quân Hậu, quân mạnh nhất!',
@@ -70,7 +73,7 @@ export const LINES = {
   'knight.howTo': 'Quân Mã nhảy hình chữ L: hai ô rồi rẽ một ô.',
   'knight.level.1': 'Con giúp Mã nhảy chữ L lấy sao nhé!',
   'knight.level.2': 'Mã nhảy hai lần để lấy hai ngôi sao nhé!',
-  'knight.level.3': 'Quân đen đứng chắn kìa. Mã nhảy qua đầu chúng nhé!',
+  'knight.level.3': 'Các bạn Tốt trắng đứng chắn kìa. Mã nhảy qua đầu các bạn nhé!',
 
   // Tốt
   'pawn.intro.1': 'Đây là quân Tốt, nhỏ nhưng rất dũng cảm!',
@@ -94,7 +97,8 @@ export const LESSONS = [
       { start: 'a1', stars: ['a6'], say: 'rook.level.1' },
       { start: 'a1', stars: ['h1', 'h8'], say: 'rook.level.2' },
       { start: 'a1', stars: ['a8'], enemies: { a5: 'P' }, say: 'rook.level.3' },
-      { start: 'a1', stars: ['a8', 'h8', 'h4', 'd4'], challenge: true },
+      { start: 'a1', stars: ['a8'], friends: { a4: 'P' }, say: 'rook.level.4' },
+      { start: 'a1', stars: ['a8', 'h8', 'h4', 'd4'], friends: { e4: 'P' }, challenge: true },
     ],
   },
   {
@@ -102,7 +106,8 @@ export const LESSONS = [
     levels: [
       { start: 'c1', stars: ['h6'], say: 'bishop.level.1' },
       { start: 'c1', stars: ['a3', 'e7'], say: 'bishop.level.2' },
-      { start: 'c1', stars: ['g5', 'd8'], enemies: { e3: 'P' }, challenge: true },
+      { start: 'c1', stars: ['h6'], friends: { d2: 'P' }, say: 'bishop.level.3' },
+      { start: 'c1', stars: ['g5', 'd8'], enemies: { e7: 'P' }, friends: { d2: 'P' }, challenge: true },
     ],
   },
   {
@@ -110,7 +115,7 @@ export const LESSONS = [
     levels: [
       { start: 'd1', stars: ['d7', 'h3'], say: 'queen.level.1' },
       { start: 'd1', stars: ['a4', 'a8', 'h8'], say: 'queen.level.2' },
-      { start: 'd1', stars: ['d8', 'h4'], enemies: { d5: 'N', f6: 'P' }, challenge: true },
+      { start: 'd1', stars: ['d8', 'h4'], enemies: { d5: 'N', f6: 'P' }, friends: { c2: 'P', e2: 'P' }, challenge: true },
     ],
   },
   {
@@ -127,7 +132,7 @@ export const LESSONS = [
     levels: [
       { start: 'b1', stars: ['c3'], say: 'knight.level.1' },
       { start: 'b1', stars: ['c3', 'e4'], say: 'knight.level.2' },
-      { start: 'b1', stars: ['c3'], enemies: { b2: 'P', c2: 'P', d2: 'P' }, say: 'knight.level.3' },
+      { start: 'b1', stars: ['c3'], friends: { a2: 'P', b2: 'P', c2: 'P', d2: 'P' }, say: 'knight.level.3' },
       { start: 'g1', stars: ['d4', 'c6'], enemies: { e2: 'P' }, challenge: true },
     ],
   },

@@ -1,10 +1,16 @@
-# Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.3
+# Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.4
 
-> Trạng thái: **CHỜ DUYỆT v0.3**. Chưa code tiếp cho đến khi chốt spec.
+> Trạng thái: **ĐÃ CHỐT v0.4** (2026-12-02). Đang làm: mốc 1 và mốc 3 đã xong (bản 0.3.0); còn giọng MP3 và mốc 2 (cho bé chơi thử).
 
 ---
 
 ## 0. Lịch sử thay đổi
+
+### v0.4 (bạn đề xuất sau khi xem quân Xe)
+| # | Thay đổi | Lý do |
+|---|---|---|
+| 1 | Thêm **quân bạn**: quân trắng đứng yên, chắn đường như mọi quân khác nhưng **không ăn được**, không đi qua được (trừ Mã nhảy qua). Bé chạm vào quân bạn thì Cú giải thích. Quân bạn cũng chặn đường tấn công của quân đen | Ở v0.3, quân chắn đường luôn là quân đen nên lúc nào cũng ăn được. Bé chưa học được việc bị **chính quân mình** chắn, trong khi trên bàn cờ thật Xe và Tượng bị Tốt của mình chặn ngay từ đầu ván |
+| 2 | Thêm màn **Xe 4** (Tốt trắng a4 chắn đường lên a8) và **Tượng 3** (Tốt trắng d2 chắn đường chéo c1–h6). Thử thách của Xe, Tượng, Hậu có quân bạn. Mã 3 nhảy qua 4 Tốt trắng như đầu ván thật. Tổng cộng **24 màn chơi** | |
 
 ### v0.3 (theo review v0.2)
 | # | Thay đổi | Lý do |
@@ -73,7 +79,7 @@ Rubik được dời sang v2 (xem mục 10).
 ## 4. Tính năng
 
 ### 4.1. MVP
-**A. Cờ vua – "Lấy ngôi sao"**: 6 quân, mỗi quân 1 màn giới thiệu, tổng cộng **22 màn chơi** (chi tiết ở mục 6).
+**A. Cờ vua – "Lấy ngôi sao"**: 6 quân, mỗi quân 1 màn giới thiệu, tổng cộng **24 màn chơi** (chi tiết ở mục 6).
 
 **B. Chung**
 - Màn chào có nút ▶ Bắt đầu (cần 1 lần chạm để trình duyệt cho phát âm thanh).
@@ -104,7 +110,8 @@ Rubik được dời sang v2 (xem mục 10).
 | Câu hỏi | Quy định |
 |---|---|
 | Bàn cờ | 8x8. Quân trắng của bé ở phía dưới. Có ghi chữ a–h và số 1–8 cỡ nhỏ ở mép bàn |
-| Quân của bé | Mỗi màn chỉ có **1 quân trắng** |
+| Quân của bé | Mỗi màn bé điều khiển **1 quân trắng** (ô của nó có nền vàng) |
+| Quân bạn (từ v0.4) | Một số màn có thêm **quân trắng đứng yên** gọi là "bạn". Bé không điều khiển được. Quân bạn chắn đường, **không ăn được**, không đi qua được (trừ Mã nhảy qua). Bé chạm vào quân bạn thì tính là một lần đi sai, và Cú nói: "Đó là quân trắng, bạn của mình. Mình không ăn bạn, cũng không đi qua bạn được đâu!" |
 | Quân đen | **Đứng yên**, không bao giờ di chuyển. Không bao giờ có **Vua đen** |
 | Mục tiêu | **Lấy hết ngôi sao.** Ngôi sao cố định, không di chuyển |
 | Lấy sao | Quân phải **dừng đúng ô có sao**. Đi ngang qua ô có sao thì không lấy được |
@@ -129,7 +136,7 @@ Rubik được dời sang v2 (xem mục 10).
 | **Mã** ♘ | Nhảy hình chữ L (2 ô theo một hướng rồi rẽ 1 ô). Nhảy qua được mọi quân |
 | **Tốt** ♙ | Đi thẳng lên 1 ô nếu ô đó trống. **Chỉ khi đang ở hàng 2** mới được đi 2 ô (cả 2 ô phải trống). Ăn chéo lên phía trước 1 ô. Không ăn thẳng, không đi lùi. Lên đến hàng 8 thì **tự biến thành Hậu** (thứ tự xử lý ở mục 5.4) |
 
-Mỗi màn chỉ có 1 quân trắng, nên không có trường hợp "đi vào ô có quân trắng". Bộ luật trong code vẫn chặn trường hợp này để dùng được cho v2.
+Không quân nào được đi vào ô có quân bạn: Xe, Tượng, Hậu dừng ngay trước quân bạn; Mã không nhảy vào ô có quân bạn; Vua không bước vào; Tốt không đi thẳng hay đi 2 ô qua quân bạn, và không ăn quân bạn.
 
 ### 5.3. Cách tính ô bị quân đen tấn công (dùng cho luật Vua)
 | Quân đen | Các ô nó tấn công |
@@ -140,6 +147,8 @@ Mỗi màn chỉ có 1 quân trắng, nên không có trường hợp "đi vào 
 | Mã | 8 ô hình chữ L. Quân khác đứng giữa không cản được |
 | Tốt | 2 ô chéo **phía dưới** (hướng về quân trắng). Ô thẳng phía trước Tốt **không** bị tấn công |
 | Vua đen | Không có trong MVP |
+
+Quân bạn (quân trắng đứng yên) **chặn** đường tấn công của Xe, Tượng, Hậu đen, giống như mọi quân khác.
 
 Hai trường hợp đặc biệt:
 - **Khi tính có cho Vua trắng đi tới một ô hay không**, phải coi như Vua trắng không có trên bàn. Lý do: nếu Xe đen đang nhắm theo cột e vào Vua ở e2, thì ô e1 phía sau Vua cũng nguy hiểm, Vua không được lùi về đó.
@@ -155,7 +164,8 @@ Ngay khi Tốt đến hàng 8:
 Trong lúc chạy hoạt ảnh, bàn cờ bị khoá, bé chạm vào không có tác dụng (xem AC10).
 
 ### 5.5. Bộ luật trong code (`chess-rules.js`, hàm thuần, không đụng đến giao diện)
-- `getLegalMoves(board, from)`: các ô quân trắng **được đi tới**. Với Vua thì đã loại các ô nguy hiểm.
+- `getLegalMoves(state)`: các ô quân của bé **được đi tới**. Đã loại ô có quân bạn; với Vua thì đã loại thêm các ô nguy hiểm.
+- `isFriendSquare(state, sq)`: ô có quân bạn không, để Cú giải thích khi bé chạm vào.
 - `getAttackedSquares(board, ignoreSquare?)`: các ô **bị quân đen tấn công**. Tham số `ignoreSquare` là ô coi như trống khi tính, dùng cho ô của Vua và ô quân đen sắp bị ăn.
 - Hai hàm này phải tách riêng. Lý do: với Tốt, ô nó đi tới (thẳng lên) và ô nó tấn công (chéo) là khác nhau.
 - `solveLevel(level)`: tìm một chuỗi nước đi lấy hết sao, có xét phong cấp và xét việc quân đen biến mất sau khi bị ăn. Hàm này dùng cho test (AC12) và cho gợi ý bậc 3.
@@ -172,6 +182,8 @@ Trong lúc chạy hoạt ảnh, bàn cờ bị khoá, bé chạm vào không có
 | K6 | Vua lùi theo đúng đường Xe đen đang nhắm vào | Không được |
 | K7 | Vua ăn quân đen không được bảo vệ | Được |
 | K8 | Vua ăn quân đen đang được quân đen khác bảo vệ | Không được |
+
+**Test bắt buộc cho quân bạn (v0.4):** F1 Xe/Tượng/Hậu dừng trước quân bạn · F2 Mã nhảy qua nhưng không nhảy vào ô quân bạn · F3 Vua không bước vào ô quân bạn · F4 Tốt bị quân bạn chặn, không ăn quân bạn · F5 quân bạn chặn đường tấn công của quân đen nên Vua đi được ô phía sau · F6 ăn quân, lấy sao không làm mất quân bạn.
 
 Các quân khác cũng có test riêng:
 - Xe, Tượng, Hậu: không đi xuyên quân chặn, ăn được quân chặn, không đi ra ngoài bàn.
@@ -202,32 +214,34 @@ Mỗi quân có:
 
 Toạ độ ghi theo ký hiệu cờ vua: a1 là góc dưới bên trái, phía quân trắng.
 
-| Quân | Màn | Quân trắng | Sao ⭐ | Quân đen | Bé học được gì |
+| Quân | Màn | Quân của bé | Sao ⭐ | Quân đen / **quân bạn** (trắng) | Bé học được gì |
 |---|---|---|---|---|---|
 | Xe | 1 | a1 | a6 | — | Đi dọc |
 | | 2 | a1 | h1, h8 | — | Đi ngang, rồi đi dọc |
 | | 3 | a1 | a8 | Tốt a5 | Không đi xuyên qua quân khác → ăn quân chắn đường hoặc đi vòng (a1→b1→b8→a8). Cú gợi ý cách ăn quân |
-| | 4 🏆 | a1 | a8, h8, h4, d4 | — | Tự tìm đường |
+| | 4 | a1 | a8 | **bạn: Tốt a4** | Quân của mình chắn đường: không ăn bạn, không đi qua bạn → đi vòng a1→b1→b8→a8 |
+| | 5 🏆 | a1 | a8, h8, h4, d4 | **bạn: Tốt e4** | Tự tìm đường. Từ h4 sang d4 bị bạn e4 chắn |
 | Tượng | 1 | c1 | h6 | — | Đi chéo |
 | | 2 | c1 | a3, e7 | — | Đổi hướng chéo |
-| | 3 🏆 | c1 | g5, d8 | Tốt e3 | Ăn quân chắn đường hoặc đi vòng (c1→d2→a5→d8→g5) |
+| | 3 | c1 | h6 | **bạn: Tốt d2** | Tốt của mình chắn đường chéo c1–h6 (như đầu ván thật) → đi đường chéo khác c1→b2→g7→h6 |
+| | 4 🏆 | c1 | g5, d8 | Tốt e7; **bạn: Tốt d2** | Tự tìm đường: c1→a3, ăn e7, rồi d8, g5 |
 | Hậu | 1 | d1 | d7, h3 | — | Đi thẳng, rồi đi chéo |
 | | 2 | d1 | a4, a8, h8 | — | Kết hợp các hướng |
-| | 3 🏆 | d1 | d8, h4 | Mã d5, Tốt f6 | Ăn quân hoặc đi vòng |
+| | 3 🏆 | d1 | d8, h4 | Mã d5, Tốt f6; **bạn: Tốt c2, e2** | Hai đường chéo bị bạn chắn; ăn quân hoặc đi vòng |
 | Vua | 1 | e1 | e2, e3 | — | Đi từng bước |
 | | 2 | e1 | f2, g3, h4 | — | Đi chéo từng bước |
 | | 3 | e1 | e5 | Tốt d4 | **Ô nguy hiểm.** Ô e3 nằm ngay trên đường thẳng lên sao nhưng bị Tốt d4 tấn công, nên không có chấm xanh. Bé chạm vào e3 thì Cú nói "Ô đó nguy hiểm…". Phải đi vòng qua d3 hoặc f3 |
 | | 4 🏆 | e1 | e6 | Tốt d4, Mã e4 | Tự tránh các ô nguy hiểm: e3, c3 (Tốt tấn công); d2, f2, d6, f6 (Mã tấn công). Được phép ăn Mã vì không có quân nào bảo vệ nó |
 | Mã | 1 | b1 | c3 | — | Nhảy chữ L |
 | | 2 | b1 | c3, e4 | — | Nhảy 2 lần |
-| | 3 | b1 | c3 | Tốt b2, c2, d2 | Nhảy qua đầu quân khác |
+| | 3 | b1 | c3 | **bạn: Tốt a2, b2, c2, d2** | Nhảy qua đầu các bạn (như đầu ván thật); không nhảy vào d2 vì có bạn đứng |
 | | 4 🏆 | g1 | d4, c6 | Tốt e2 | Tự tìm đường |
 | Tốt | 1 | e3 | e4, e5 | — | Đi thẳng 1 ô (không ở hàng 2 nên không đi 2 ô) |
 | | 2 | d2 | d4 | — | Nước đầu tiên được đi 2 ô |
 | | 3 | c2 | d5 | Tốt c3, d3 | Không ăn thẳng (c3 chặn đường), phải ăn chéo d3 |
 | | 4 | e6 | e8, a4 | — | Lên hàng 8 biến thành Hậu, rồi đi như Hậu lấy sao a4 |
 
-**Tổng số màn chơi:** Xe 4 + Tượng 3 + Hậu 3 + Vua 4 + Mã 4 + Tốt 4 = **22 màn**, cộng thêm 6 màn giới thiệu.
+**Tổng số màn chơi:** Xe 5 + Tượng 4 + Hậu 3 + Vua 4 + Mã 4 + Tốt 4 = **24 màn**, cộng thêm 6 màn giới thiệu.
 
 **Màn giới thiệu Vua** có thêm câu: "Vua không được đi vào ô mà quân đen ăn được. Đó là ô nguy hiểm!"
 
@@ -375,7 +389,7 @@ be-hoc-co/
 | AC08 | Sau lần mở đầu tiên, tắt mạng vẫn vào bài, chơi, nghe giọng và lưu tiến độ được | Must |
 | AC09 | Trên các máy tính bảng ở mục 8 (cả màn hình dọc và ngang): ô cờ ≥ 64px, không phải cuộn trang, bàn cờ không bị méo khi xoay máy | Must |
 | AC10 | **Chạm loạn** (chạm 10 lần trong 2 giây, chạm khi đang chuyển màn, bấm "Chơi lại" khi đang chạy hoạt ảnh): không treo, không chuyển nhầm màn, không ghi sai tiến độ | Must |
-| AC11 | Chơi liên tục cả 22 màn chơi (và 6 màn giới thiệu) không lỗi | Must |
+| AC11 | Chơi liên tục cả 24 màn chơi (và 6 màn giới thiệu) không lỗi | Must |
 | AC12 | `npm test` đạt. Với mỗi màn, `solveLevel` tìm được một chuỗi nước đi lấy hết sao, trong đó mọi nước đi lấy từ `getLegalMoves`. Bàn cờ được cập nhật đúng sau mỗi lần ăn quân và sau khi phong cấp | Must |
 | AC13 | Xoá tiến độ trong Góc bố mẹ có hỏi xác nhận | Should |
 | AC14 | Đăng lên GitHub Pages với link công khai | Must |
@@ -390,10 +404,10 @@ be-hoc-co/
 ## 10. Kế hoạch theo mốc
 | Mốc | Nội dung | Điều kiện để qua mốc |
 |---|---|---|
-| 0 | Chốt spec v0.3 | Bạn duyệt |
+| 0 | Chốt spec v0.3, rồi v0.4 (quân bạn) | ✅ Bạn đã duyệt |
 | 1 | **Dựng repo:** `git init`, cấu trúc `app/`, `deploy.yml`, tạo repo GitHub `be-hoc-co`, bật GitHub Pages. **Bộ luật của cả 6 quân** (`chess-rules.js`, `solveLevel`) cùng toàn bộ test unit, làm ngay từ đầu. **Kiểm tra giấy phép TTS** trước khi commit MP3. **Làm trọn quân Xe:** màn chào, trang chủ, bàn 8x8, 4 màn Xe, gợi ý tăng dần, script tạo MP3 + MP3 cho các câu của Xe, lưu tiến độ, PWA cơ bản | AC02–AC08, AC10, AC12 (với 4 màn Xe), AC15, AC17–AC19 |
 | 2 | Cho 2–3 bé chơi thử mốc 1. Quan sát bé có hiểu lời Cú không, hay chạm sai ở đâu, tốc độ đọc có hợp không | AC01, AC02 với bé thật |
-| 3 | Thêm 5 quân còn lại (22 màn chơi), Góc bố mẹ, tạo MP3 cho toàn bộ câu thoại | Toàn bộ test unit + UI đạt |
+| 3 | Thêm 5 quân còn lại (24 màn chơi), Góc bố mẹ, tạo MP3 cho toàn bộ câu thoại | Toàn bộ test unit + UI đạt. ✅ Đã mở đủ 6 quân (0.2.0) và thêm quân bạn (0.3.0); còn MP3 |
 | 4 | QA trên máy thật (iPad, iPad mini, Android tablet, máy tính): offline, xoay màn hình, âm thanh, lưu tiến độ | AC01–AC19 |
 | 5 | Công bố link cho nhóm phụ huynh | Phát hành |
 | 6 | Phiên bản 2 | Sau khi có phản hồi |

@@ -1,6 +1,6 @@
 // Bàn cờ 8x8 + trò "Lấy ngôi sao" (SPEC mục 5): sao, ăn quân, gợi ý tăng dần, khoá khi bé chạm loạn.
 
-import { name, initialState, getLegalMoves, applyMove, isDangerSquare, solve, sq } from './chess-rules.js';
+import { name, initialState, getLegalMoves, applyMove, isDangerSquare, isFriendSquare, solve, sq } from './chess-rules.js';
 import { PRAISE } from './content.js';
 
 export const STAR_SVG = `<svg class="star" viewBox="0 0 100 100" aria-hidden="true">
@@ -34,6 +34,8 @@ export function drawBoard(el, s, opts = {}) {
       if (r === 0) inner += `<span class="coord f">${'abcdefgh'[f]}</span>`;
       if (star) inner += STAR_SVG;
       if (enemy) inner += pieceImg('b', enemy);
+      const friend = s.friends?.get(i);
+      if (friend) inner += pieceImg('w', friend, 'pc friend');
       if (i === s.pos) inner += pieceImg('w', s.piece);
       h += `<button type="button" class="${cls.join(' ')}" data-sq="${name(i)}" aria-label="${name(i)}">${inner}</button>`;
     }
@@ -119,6 +121,14 @@ export function createLevel(root, ctx) {
     if (!getLegalMoves(s).includes(to)) {
       wrong++;
       sound.soft();
+      if (isFriendSquare(s, to)) {
+        // Quân bạn (quân trắng đứng yên): không ăn, không đi qua (SPEC v0.4 mục 5.1).
+        speech.say('common.friend');
+        if (wrong >= 2) forceDots = true;
+        draw();
+        board.querySelector(`.sq[data-sq=${name(to)}] img.friend`)?.classList.add('wiggle');
+        return;
+      }
       if (isDangerSquare(s, to)) {
         danger = to;
         later(() => { danger = null; draw(); }, 1200);
