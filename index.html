@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bé Học Cờ</title>
+  <meta name="description" content="Dạy bé 5-6 tuổi chơi cờ vua và làm quen Rubik bằng tiếng Việt">
+  <meta name="theme-color" content="#ff8c42">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="btn-back" class="icon-btn hidden" aria-label="Quay lại">⬅️</button>
+    <div class="title" id="title"></div>
+    <button id="btn-sound" class="icon-btn" aria-label="Bật/tắt tiếng">🔊</button>
+  </header>
+
+  <main id="app" class="screen"></main>
+
+  <div class="mascot">
+    <div class="bubble" id="bubble"></div>
+    <button class="owl" id="owl" aria-label="Nghe lại">🦉</button>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/chess-game.js"></script>
+  <script src="js/rubik-game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
