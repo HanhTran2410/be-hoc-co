@@ -1,10 +1,18 @@
-# Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.4
+# Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.5
 
-> Trạng thái: **ĐÃ CHỐT v0.4** (2026-12-02). Đang làm: mốc 1 và mốc 3 đã xong (bản 0.3.0); còn giọng MP3 và mốc 2 (cho bé chơi thử).
+> Trạng thái: **ĐÃ CHỐT v0.5** (2026-12-02). Đã xong: mốc 1, mốc 3 (bản 0.3.1). Đang làm: bài Bàn cờ, Xếp quân, Chơi với Cú (mục 6.1–6.3). Còn: giọng MP3, mốc 2 (cho bé chơi thử).
 
 ---
 
 ## 0. Lịch sử thay đổi
+
+### v0.5 (bạn đề xuất sau khi xem bản 0.3)
+| # | Thay đổi | Lý do |
+|---|---|---|
+| 1 | Thêm bài **"Bàn cờ"** (mục 6.1) học trước quân Xe: ô sáng / ô tối, góc dưới bên phải là ô sáng, xem đủ 32 quân và chạm để nghe tên | Bé cần nhìn tổng quan bàn cờ trước khi học từng quân |
+| 2 | Thêm bài **"Xếp quân"** (mục 6.2) học sau quân Tốt | Lúc đó bé đã biết tên cả 6 quân nên xếp được |
+| 3 | Thêm **"Chơi với Cú"** (mục 6.3): ván cờ vua đầy đủ luật với máy chơi rất dễ. Chuyển từ v3 lên | Học xong bé chưa có chỗ chơi thật |
+| 4 | Nút 🏠 về trang chủ ở mọi màn; nút đáp án ở cổng bố mẹ đổi màu khi bấm (bản 0.3.1) | Góp ý giao diện |
 
 ### v0.4 (bạn đề xuất sau khi xem quân Xe)
 | # | Thay đổi | Lý do |
@@ -81,6 +89,10 @@ Rubik được dời sang v2 (xem mục 10).
 ### 4.1. MVP
 **A. Cờ vua – "Lấy ngôi sao"**: 6 quân, mỗi quân 1 màn giới thiệu, tổng cộng **24 màn chơi** (chi tiết ở mục 6).
 
+**A2. Bài "Bàn cờ"** (trước quân Xe, mục 6.1) và **bài "Xếp quân"** (sau quân Tốt, mục 6.2).
+
+**A3. Chơi với Cú** (mục 6.3): ván cờ vua đầy đủ luật, Cú là máy chơi rất dễ.
+
 **B. Chung**
 - Màn chào có nút ▶ Bắt đầu (cần 1 lần chạm để trình duyệt cho phát âm thanh).
 - Bạn Cú 🦉 có bong bóng thoại. Chạm vào Cú để nghe lại câu vừa nói.
@@ -90,7 +102,8 @@ Rubik được dời sang v2 (xem mục 10).
 - Cài lên màn hình chính như app (PWA). **Chơi được khi không có mạng**, kể cả phần giọng đọc.
 
 ### 4.2. Phiên bản 2
-- **Làm quen bàn cờ:** tên hàng và cột, cách xếp quân ban đầu.
+- Tên hàng và cột (a–h, 1–8).
+- Chọn quân khi phong cấp; Cú chơi nhiều mức (dễ / vừa).
 - **Rubik – học màu và quan sát:** nhận biết 6 màu, tô mặt Rubik giống mẫu. Dùng mặt 2D, không cần khối 3D xoay được.
 - Mini game: "Chỉ có Tốt", "Ô nào đang bị tấn công?".
 - Câu đố "Chiếu hết trong 1 nước" ở mức dễ.
@@ -98,7 +111,6 @@ Rubik được dời sang v2 (xem mục 10).
 - Nhiều hồ sơ bé dùng chung một máy.
 
 ### 4.3. Phiên bản 3
-- Chơi với máy ở mức rất dễ.
 - Rubik 2x2: hướng dẫn từng bước để bé làm theo trên khối Rubik thật.
 - Huy hiệu, sticker, "bằng khen" in ra được.
 
@@ -251,16 +263,75 @@ Mọi màn phải được kiểm tra tự động trước khi phát hành:
 - Không có sao nằm trên ô bị tấn công trong các màn Vua.
 - Tốt chỉ đi 2 ô khi đứng ở hàng 2.
 
-Câu thoại của từng quân (giới thiệu, nhắc khi sai, khen) nằm trong `js/data.js`. Muốn sửa nội dung chỉ cần sửa file đó.
+Câu thoại của từng quân (giới thiệu, nhắc khi sai, khen) nằm trong `app/js/content.js`. Muốn sửa nội dung chỉ cần sửa file đó.
+
+### 6.1. Bài "Bàn cờ" — làm quen tổng quan (v0.5, học TRƯỚC quân Xe)
+Thẻ đầu tiên trên trang chủ, đứng trước 6 quân. Có 2 màn, mỗi màn 1 sao.
+
+| Màn | Bàn cờ | Bé làm gì | Cú nói |
+|---|---|---|---|
+| 1. Ô sáng, ô tối | Bàn trống 8x8 | Chạm vào ô ở **góc dưới bên phải** (h1) | "Bàn cờ có 64 ô vuông, ô sáng và ô tối nằm xen kẽ." → "Con chạm vào ô ở góc dưới bên phải nhé!" → đúng: "Đúng rồi! Khi bày bàn cờ, ô góc dưới bên phải luôn là ô sáng." |
+| 2. Hai đội quân | Đủ 32 quân ở vị trí ban đầu | Chạm vào quân cờ để nghe tên. Bên cạnh có 6 ô hình (Xe, Mã, Tượng, Hậu, Vua, Tốt), sáng lên khi bé đã chạm đúng loại đó (quân trắng hay đen đều được). Chạm đủ 6 loại là xong màn | "Đây là bàn cờ lúc bắt đầu chơi. Quân trắng ở dưới là của con, quân đen ở trên là của bạn. Quân trắng luôn đi trước." Chạm quân: "Quân Mã trắng." / "Quân Hậu đen."… |
+
+- Màn 1 đi sai thì dùng gợi ý tăng dần như mục 5.6 (lần 3 nhấp nháy ô h1).
+- Màn 2 không có "sai": chạm ô trống thì Cú nhắc "Con chạm vào một quân cờ nhé!".
+
+### 6.2. Bài "Xếp quân" — bày bàn cờ (v0.5, học SAU quân Tốt)
+Thẻ đứng sau 6 quân. 1 màn, 1 sao.
+
+- Quân đen đã xếp sẵn ở phía trên làm mẫu (như soi gương). Quân trắng nằm trong **khay** bên cạnh bàn.
+- Cú gọi lần lượt từng nhóm: **2 Xe → 2 Mã → 2 Tượng → Hậu → Vua → 8 Tốt**. Khay chỉ hiện quân đang cần xếp (to, nhấp nhẹ). Bé chỉ cần **chạm vào ô đúng trên bàn**, quân tự đi vào ô đó.
+- Ô đúng là ô còn trống của nhóm đó: Xe a1 / h1, Mã b1 / g1, Tượng c1 / f1, Hậu d1, Vua e1. Riêng Tốt: chạm một ô bất kỳ ở hàng 2 thì cả 8 Tốt xếp vào (đỡ phải chạm 8 lần).
+- Câu gợi ý theo nhóm: Xe "đứng ở hai góc"; Mã "đứng cạnh Xe"; Tượng "đứng cạnh Mã"; Hậu "**Hậu trắng đứng ô sáng**, ô ở giữa còn lại bên trái"; Vua "ô cuối cùng còn trống"; Tốt "cả hàng thứ hai, đứng trước các quân".
+- Đi sai: gợi ý tăng dần như mục 5.6 (lần 2 nói câu gợi ý của nhóm, lần 3 nhấp nháy một ô đúng).
+- Xếp xong: Cú khen + "Giờ con đã biết bày bàn cờ rồi! Mình chơi một ván với Cú nhé?"
+
+### 6.3. Chơi với Cú — ván cờ vua đầy đủ (v0.5)
+Thẻ "Chơi với Cú" trên trang chủ, luôn mở. Nếu bé chưa học xong 6 quân, Cú vẫn cho chơi nhưng nói: "Con học xong các quân cờ thì chơi sẽ dễ hơn đấy!".
+
+**Luật:** đúng luật cờ vua chuẩn: chiếu, không được đi nước làm Vua mình bị chiếu, **chiếu hết**, **hết nước đi = hoà**, **nhập thành**, **bắt tốt qua đường**, **phong cấp**. Hoà khi chỉ còn hai Vua (hoặc Vua + một Mã / một Tượng). Không xét hoà do lặp 3 lần hay luật 50 nước (ván của bé ngắn; có nút "Ván mới").
+- Phong cấp: tự động thành **Hậu** (như bài Tốt). Chọn quân khác để v2.
+
+**Thao tác:**
+- Bé cầm quân trắng, đi trước. Chạm quân của mình → chấm xanh các ô đi được → chạm ô đích. Chạm quân khác của mình để đổi quân. Chạm ô không đi được thì quân lắc nhẹ, không có âm báo lỗi.
+- Nước vừa đi (của bé và của Cú) được tô nhạt hai ô đi / đến để bé thấy Cú vừa đi gì.
+- Bị chiếu: ô Vua tô đỏ, Cú nói "Chiếu! Con phải cứu Vua nhé." Lúc đó chỉ những nước cứu Vua mới có chấm xanh.
+- Nút: **↩ Đi lại** (lùi một lượt: nước của Cú và nước của bé), **💡 Gợi ý** (nhấp nháy quân nên đi và ô nên đến), **🔄 Ván mới** (hỏi lại một lần).
+
+**Cú (máy) chơi rất dễ** — cố tình đi yếu để bé có cơ hội thắng:
+- Mỗi nước, Cú chọn ngẫu nhiên trong các nước hợp lệ. Có ~40% khả năng Cú ăn quân giá trị cao nhất đang ăn được.
+- Cú chỉ đi nước chiếu hết với khả năng ~30% (để ván vẫn có lúc kết thúc).
+- Cú suy nghĩ 0,6–1 giây (có hoạt ảnh Cú nghiêng đầu) rồi mới đi. Các con số này nằm trong code, chỉnh được sau khi cho bé chơi thử.
+- Gợi ý cho bé dùng cách tính tốt hơn: xét 2 nước (nước của bé + nước Cú đáp lại tốt nhất), chọn nước được nhiều quân nhất.
+
+**Kết thúc ván:**
+- Bé chiếu hết: pháo hoa, "Con thắng rồi! Giỏi quá!", +1 ván thắng.
+- Cú chiếu hết: "Cú thắng ván này rồi. Mình chơi ván mới nhé!" — không buồn, không trừ gì.
+- Hoà: "Hoà rồi! Hai bạn đều giỏi."
+- Góc bố mẹ hiện số ván đã chơi / thắng / hoà.
+- Ván đang chơi dở được lưu lại (localStorage); mở lại app thì chơi tiếp được.
+
+**Bộ luật đầy đủ** nằm ở file riêng `chess-full.js` (hàm thuần), không đụng tới bộ luật "Lấy ngôi sao". Kiểm tra bằng **perft** (đếm số nước đi theo độ sâu, kết quả chuẩn đã được công nhận):
+
+| Thế cờ | Độ sâu 1 | 2 | 3 |
+|---|---|---|---|
+| Vị trí ban đầu | 20 | 400 | 8 902 |
+| "Kiwipete" (nhiều nhập thành, qua đường, phong cấp) | 48 | 2 039 | 97 862 |
+| Thế 3 (tàn cuộc nhiều chiếu, qua đường) | 14 | 191 | 2 812 |
+
+Cùng các test riêng: chiếu hết (ví dụ thế chiếu hết nhanh 4 nước "Scholar's mate"), hết nước = hoà, không nhập thành khi bị chiếu / đi qua ô bị tấn công, bắt tốt qua đường chỉ ngay nước sau, không đi nước để Vua bị chiếu.
 
 ---
 
 ## 7. Luồng màn hình
 ```
 Màn chào (▶ Bắt đầu)
-   └─ Trang chủ: [Cờ Vua]  (🔒 Góc bố mẹ — nhấn giữ 3 giây)
-        ├─ Danh sách 6 quân, mỗi quân có ⭐ tiến độ. Quân chưa học bị làm mờ nhưng vẫn chạm vào được
-        │     └─ Giới thiệu quân → Màn 1 → … → 🏆 Học xong quân → về danh sách
+   └─ Trang chủ (🔒 Góc bố mẹ — nhấn giữ 3 giây; 🏠 ở mọi màn để về đây)
+        ├─ [Bàn cờ] → Màn 1 ô sáng/tối → Màn 2 hai đội quân
+        ├─ 6 quân, mỗi quân có ⭐ tiến độ
+        │     └─ Giới thiệu quân → Màn 1 → … → 🏆 Học xong quân → "Học quân tiếp theo"
+        ├─ [Xếp quân] → bày quân trắng vào đúng chỗ
+        ├─ [Chơi với Cú] → ván cờ đầy đủ, ván dở được lưu
         └─ Góc bố mẹ: phép nhân (ví dụ "7 × 8 = ?", chọn 1 trong 4 đáp án)
               → tiến độ · gợi ý chơi cùng con · bật/tắt tiếng · xoá tiến độ (hỏi xác nhận 2 lần)
 ```
@@ -398,6 +469,11 @@ be-hoc-co/
 | AC17 | Không bao giờ có hai câu thoại phát cùng lúc | Must |
 | AC18 | Câu thoại nào cũng có file MP3 trong manifest, và mọi file trong manifest đều tồn tại | Must |
 | AC19 | App chạy đúng dưới thư mục con `/be-hoc-co/`, kể cả khi offline | Must |
+| AC20 | Bài Bàn cờ: chạm h1 qua màn 1; chạm đủ 6 loại quân qua màn 2 (mục 6.1) | Must |
+| AC21 | Bài Xếp quân: xếp đúng thứ tự Xe → Mã → Tượng → Hậu → Vua → Tốt, sai có gợi ý tăng dần, xếp xong ra đúng thế ban đầu (mục 6.2) | Must |
+| AC22 | Bộ luật đầy đủ đạt perft ở bảng mục 6.3 và các test chiếu hết / hoà / nhập thành / qua đường / phong cấp | Must |
+| AC23 | Chơi với Cú: chỉ có chấm xanh ở nước hợp lệ; bị chiếu thì Vua tô đỏ; Cú đi trong 1,5 giây; Đi lại, Gợi ý, Ván mới hoạt động | Must |
+| AC24 | Ván với Cú kết thúc đúng (bé thắng / Cú thắng / hoà) và ván dở được lưu, mở lại chơi tiếp được | Must |
 
 ---
 
@@ -408,6 +484,8 @@ be-hoc-co/
 | 1 | **Dựng repo:** `git init`, cấu trúc `app/`, `deploy.yml`, tạo repo GitHub `be-hoc-co`, bật GitHub Pages. **Bộ luật của cả 6 quân** (`chess-rules.js`, `solveLevel`) cùng toàn bộ test unit, làm ngay từ đầu. **Kiểm tra giấy phép TTS** trước khi commit MP3. **Làm trọn quân Xe:** màn chào, trang chủ, bàn 8x8, 4 màn Xe, gợi ý tăng dần, script tạo MP3 + MP3 cho các câu của Xe, lưu tiến độ, PWA cơ bản | AC02–AC08, AC10, AC12 (với 4 màn Xe), AC15, AC17–AC19 |
 | 2 | Cho 2–3 bé chơi thử mốc 1. Quan sát bé có hiểu lời Cú không, hay chạm sai ở đâu, tốc độ đọc có hợp không | AC01, AC02 với bé thật |
 | 3 | Thêm 5 quân còn lại (24 màn chơi), Góc bố mẹ, tạo MP3 cho toàn bộ câu thoại | Toàn bộ test unit + UI đạt. ✅ Đã mở đủ 6 quân (0.2.0) và thêm quân bạn (0.3.0); còn MP3 |
+| 3b | Bài Bàn cờ + bài Xếp quân (mục 6.1, 6.2) | AC20, AC21 |
+| 3c | Bộ luật đầy đủ + Chơi với Cú (mục 6.3) | AC22–AC24 |
 | 4 | QA trên máy thật (iPad, iPad mini, Android tablet, máy tính): offline, xoay màn hình, âm thanh, lưu tiến độ | AC01–AC19 |
 | 5 | Công bố link cho nhóm phụ huynh | Phát hành |
 | 6 | Phiên bản 2 | Sau khi có phản hồi |
