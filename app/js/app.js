@@ -1,0 +1,302 @@
+// Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
+// Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
+export const APP_VERSION = '0.1.0';
+
+import { LESSONS, LINES, PRAISE, introLines } from './content.js';
+import { createStore } from './storage.js';
+import * as speech from './speech.js';
+import { Sound } from './sound.js';
+import { createLevel, renderDemo, pieceImg, STAR_SVG } from './game.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const $screen = $('#screen'), $title = $('#title'), $back = $('#btn-back'), $soundBtn = $('#btn-sound');
+const $bubble = $('#bubble'), $owl = $('#owl'), $side = $('#side-actions');
+
+let storage;
+try { storage = window.localStorage; } catch { storage = null; }
+const store = createStore(storage ?? { getItem: () => null, setItem: () => { throw new Error('no storage'); } });
+
+const lessonById = (id) => LESSONS.find((l) => l.id === id);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// ---------- Tiếng ----------
+function applySound() {
+  Sound.setEnabled(store.sound);
+  speech.setEnabled(store.sound);
+  $soundBtn.textContent = store.sound ? '🔊' : '🔇';
+  $soundBtn.setAttribute('aria-pressed', String(store.sound));
+}
+$soundBtn.onclick = () => {
+  store.sound = !store.sound;
+  applySound();
+  if (store.sound) { Sound.click(); speech.say('common.soundOn'); }
+};
+applySound();
+
+speech.setOnLine((text, id) => {
+  $bubble.textContent = text;
+  $bubble.dataset.line = id;
+  $bubble.classList.add('show');
+  $owl.classList.remove('talk');
+  void $owl.offsetWidth;
+  $owl.classList.add('talk');
+});
+$owl.onclick = () => { Sound.click(); speech.repeat(); };
+
+// ---------- Điều hướng ----------
+let stack = [];
+let current = null; // màn chơi đang mở (để hủy hẹn giờ khi rời màn)
+let navLock = false; // chặn chạm liên tiếp lúc chuyển màn (AC10)
+
+function render() {
+  current?.destroy?.();
+  current = null;
+  speech.stop();
+  $$('.overlay').forEach((o) => o.remove());
+  const { name, args } = stack[stack.length - 1];
+  $back.hidden = stack.length <= 1;
+  document.body.dataset.screen = name;
+  $screen.innerHTML = '';
+  $side.innerHTML = '';
+  $bubble.classList.remove('show');
+  Screens[name](...args);
+  navLock = true;
+  document.body.dataset.ready = 'false';
+  setTimeout(() => { navLock = false; document.body.dataset.ready = 'true'; }, 250);
+}
+function go(name, ...args) { if (navLock) return; stack.push({ name, args }); render(); }
+function replace(name, ...args) { stack.pop(); stack.push({ name, args }); navLock = false; render(); }
+function backTo(name) { while (stack.length > 1 && stack.at(-1).name !== name) stack.pop(); navLock = false; render(); }
+$back.onclick = () => { if (navLock || stack.length <= 1) return; Sound.click(); stack.pop(); render(); };
+const setTitle = (t) => { $title.textContent = t; };
+
+/** Nút chỉ bấm được một lần (chống bé chạm liên tục). */
+function once(el, fn) {
+  el.addEventListener('click', () => { if (el.disabled) return; el.disabled = true; fn(); });
+}
+
+function starsHtml(n, total) {
+  return `<span class="stars" aria-label="${n}/${total} sao">${Array.from({ length: total }, (_, i) =>
+    `<span class="s ${i < n ? 'on' : ''}">${STAR_SVG}</span>`).join('')}</span>`;
+}
+
+function confetti() {
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement('span');
+    s.innerHTML = STAR_SVG;
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 0.6 + 's';
+    s.style.width = s.style.height = 18 + Math.random() * 22 + 'px';
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 3500);
+}
+
+// ---------- Các màn hình ----------
+const Screens = {
+  splash() {
+    setTitle('');
+    $screen.innerHTML = `
+      <div class="splash">
+        <h1 class="logo">Bé Học Cờ</h1>
+        <p class="sub">Học cách đi quân cờ vua cùng bạn Cú</p>
+        <button class="btn huge primary" id="start">▶ Bắt đầu</button>
+      </div>`;
+    // Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên → cần nút Bắt đầu.
+    once($('#start'), () => {
+      Sound.unlock();
+      Sound.click();
+      stack = [{ name: 'home', args: [] }];
+      render();
+      speech.say(['common.welcome', 'common.choosePiece']);
+    });
+  },
+
+  home() {
+    setTitle('Bé Học Cờ');
+    const cards = LESSONS.map((l, i) => {
+      const n = store.stars(l.id), total = l.levels.length;
+      return `
+        <button class="piece-card ${l.ready ? '' : 'soon'} ${n === total ? 'done' : ''}" data-id="${l.id}">
+          <span class="num">${i + 1}</span>
+          ${pieceImg('w', l.piece, 'big')}
+          <span class="name">${l.name}</span>
+          ${l.ready ? starsHtml(n, total) : '<span class="soon-tag">Sắp có</span>'}
+        </button>`;
+    }).join('');
+    $screen.innerHTML = `<div class="piece-grid">${cards}</div>`;
+    $$('.piece-card').forEach((b) => b.onclick = () => {
+      const l = lessonById(b.dataset.id);
+      Sound.click();
+      if (!l.ready) { speech.say('common.comingSoon'); return; }
+      go('intro', l.id);
+    });
+    $side.innerHTML = '<button class="btn ghost" id="parents" aria-label="Góc bố mẹ: nhấn giữ 3 giây"><span class="hold-ring"></span>🔒 Góc bố mẹ</button>';
+    parentGate($('#parents'));
+  },
+
+  intro(id) {
+    const l = lessonById(id);
+    setTitle(`Quân ${l.name}`);
+    const lv = l.levels.map((_, i) => {
+      const d = store.isDone(id, i);
+      return `<button class="lvl ${d ? 'done' : ''}" data-i="${i}" aria-label="Màn ${i + 1}">${d ? STAR_SVG : i + 1}</button>`;
+    }).join('');
+    $screen.innerHTML = `
+      <div class="intro">
+        <div class="board-wrap"><div id="demo"></div></div>
+        <div class="level-pick">${lv}</div>
+      </div>`;
+    renderDemo($('#demo'), l);
+    $side.innerHTML = `
+      <div class="intro-piece">${pieceImg('w', l.piece, 'huge')}</div>
+      <button class="btn primary big" id="play">▶ Chơi thôi!</button>
+      <button class="btn" id="listen">🔊 Nghe lại</button>`;
+    const speak = () => speech.say(introLines(l));
+    $('#listen').onclick = () => { Sound.click(); speak(); };
+    $('#play').onclick = () => {
+      Sound.click();
+      const next = l.levels.findIndex((_, i) => !store.isDone(id, i));
+      go('level', id, next < 0 ? 0 : next);
+    };
+    $$('.lvl').forEach((b) => b.onclick = () => { Sound.click(); go('level', id, +b.dataset.i); });
+    speak();
+  },
+
+  level(id, i) {
+    const l = lessonById(id);
+    const level = l.levels[i];
+    setTitle(`${l.name} · Màn ${i + 1}/${l.levels.length}`);
+    $screen.innerHTML = '<div class="board-wrap" id="level"></div>';
+    $side.innerHTML = `
+      <div class="hud" id="hud"></div>
+      <div class="side-row">
+        <button class="btn" id="hint" aria-label="Gợi ý">💡 Gợi ý</button>
+        <button class="btn" id="restart" aria-label="Chơi lại">🔄 Chơi lại</button>
+      </div>`;
+    const game = createLevel($('#level'), {
+      lesson: l, level, speech, sound: Sound, hud: $('#hud'),
+      onWin: () => showWin(l, i),
+    });
+    current = game;
+    $('#hint').onclick = () => { Sound.click(); game.hint(); };
+    $('#restart').onclick = () => { Sound.click(); game.restart(); };
+  },
+
+  parents() {
+    setTitle('Góc bố mẹ');
+    const rows = LESSONS.map((l) => `<tr><td>${pieceImg('w', l.piece, 'tiny')} ${l.name}</td>
+      <td>${l.ready ? `${store.stars(l.id)}/${l.levels.length} màn` : 'Sắp có'}</td></tr>`).join('');
+    const v = speech.voiceInfo();
+    const voice = v.files ? `✅ Dùng ${v.files} file giọng đọc có sẵn (chạy cả khi không có mạng).`
+      : v.ttsVoice ? `⚠️ Chưa có file giọng đọc, đang dùng giọng của trình duyệt: <b>${v.ttsVoice}</b>.`
+        : '⚠️ Chưa có file giọng đọc và máy không có giọng tiếng Việt: bạn Cú chỉ hiện chữ.';
+    $screen.innerHTML = `
+      <div class="parents">
+        <section><h3>⭐ Tiến độ của bé</h3><table class="progress">${rows}</table>
+          ${store.checkWritable() ? '' : '<p class="warn" id="no-save">⚠️ Máy này không lưu được tiến độ (có thể đang ở chế độ ẩn danh).</p>'}
+        </section>
+        <section><h3>📶 Chơi không cần mạng</h3><p id="offline-status">Đang kiểm tra…</p></section>
+        <section><h3>🔊 Giọng bạn Cú</h3><p>${voice}</p></section>
+        <section><h3>👨‍👩‍👧 Gợi ý chơi cùng con</h3><ul>
+          <li>Mỗi ngày khoảng 10 phút là đủ. Dừng khi bé còn đang vui.</li>
+          <li>Vài buổi đầu ngồi cạnh bé, khen khi bé làm đúng. Đừng chỉ hộ ngay, bạn Cú sẽ gợi ý dần.</li>
+          <li>Học xong một quân, bày bàn cờ thật cho bé cầm quân đó đi thử.</li>
+          <li>Đây là trò luyện cách đi quân, chưa phải một ván cờ vua đầy đủ.</li>
+        </ul></section>
+        <section><h3>♻️ Xoá tiến độ</h3><button class="btn danger" id="reset">Xoá toàn bộ sao của 6 quân cờ</button></section>
+        <section class="credits"><h3>ℹ️ Thông tin</h3>
+          <p>Bé Học Cờ ${APP_VERSION} — miễn phí, không quảng cáo, không tài khoản, không gửi dữ liệu đi đâu. Tiến độ chỉ lưu trên máy này.</p>
+          <p>Hình quân cờ: bộ "cburnett" của Colin M.L. Burnett, giấy phép GPLv2 trở lên. Ứng dụng phát hành theo giấy phép GPL-2.0-or-later.</p>
+        </section>
+      </div>`;
+    $('#reset').onclick = () => {
+      if (!confirm('Xoá toàn bộ sao bé đã đạt được ở 6 quân cờ? Cài đặt âm thanh được giữ lại.')) return;
+      if (!confirm('Chắc chắn xoá? Không lấy lại được đâu.')) return;
+      store.resetProgress();
+      render();
+    };
+    checkOffline($('#offline-status'));
+  },
+};
+
+function showWin(l, i) {
+  const last = i + 1 >= l.levels.length;
+  const first = store.complete(l.id, i, l.levels.length);
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `
+    <div class="win-card" role="dialog" aria-label="Hoàn thành">
+      <div class="win-star">${STAR_SVG}</div>
+      <h2>${LINES[pick(PRAISE)]}</h2>
+      <div class="row">
+        <button class="btn" data-a="replay">🔄 Chơi lại</button>
+        <button class="btn primary big" data-a="next">${last ? 'Học quân khác' : 'Màn tiếp'} ▶</button>
+      </div>
+    </div>`;
+  ov.dataset.first = String(first);
+  document.body.appendChild(ov);
+  once($('[data-a=replay]', ov), () => { Sound.click(); replace('level', l.id, i); });
+  once($('[data-a=next]', ov), () => { Sound.click(); last ? backTo('home') : replace('level', l.id, i + 1); });
+  confetti();
+  Sound.win();
+  speech.say(last ? 'common.pieceDone' : 'common.levelDone');
+}
+
+// Góc bố mẹ: nhấn giữ 3 giây → câu hỏi phép nhân chọn 1 trong 4 (SPEC mục 7).
+const HOLD_MS = 3000;
+function parentGate(btn) {
+  let t = null;
+  const cancel = () => { clearTimeout(t); t = null; btn.classList.remove('holding'); };
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    btn.classList.add('holding');
+    t = setTimeout(() => { cancel(); askParent(); }, HOLD_MS);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, cancel));
+  btn.addEventListener('click', () => { if (!t) speech.say('common.choosePiece'); });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+function askParent() {
+  const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
+  const ans = a * b;
+  const wrongs = [ans - a, ans + b, ans + 10, ans - 10].sort(() => Math.random() - 0.5).slice(0, 3);
+  const list = [ans, ...wrongs].sort(() => Math.random() - 0.5);
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `
+    <div class="win-card gate" role="dialog" aria-label="Dành cho bố mẹ">
+      <h2>Dành cho bố mẹ</h2>
+      <p class="q">${a} × ${b} = ?</p>
+      <div class="row">${list.map((n) => `<button class="btn" data-n="${n}">${n}</button>`).join('')}</div>
+      <button class="btn ghost" data-a="close">Đóng</button>
+    </div>`;
+  ov.dataset.answer = String(ans);
+  document.body.appendChild(ov);
+  $$('[data-n]', ov).forEach((b) => b.onclick = () => {
+    ov.remove();
+    if (+b.dataset.n === ans) go('parents');
+  });
+  $('[data-a=close]', ov).onclick = () => ov.remove();
+}
+
+async function checkOffline(el) {
+  if (!('serviceWorker' in navigator) || !('caches' in window)) { el.textContent = '❌ Trình duyệt này không hỗ trợ chơi offline.'; return; }
+  try {
+    const ok = await caches.match(`__ready-${APP_VERSION}`);
+    el.textContent = ok ? '✅ Đã sẵn sàng chơi không cần mạng.' : '⏳ Đang tải để chơi không cần mạng… Hãy mở app khi có mạng thêm một lúc.';
+  } catch { el.textContent = '❌ Không kiểm tra được.'; }
+}
+
+// ---------- Khởi động ----------
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+speech.loadManifest();
+stack = [{ name: 'splash', args: [] }];
+render();

@@ -1,0 +1,17 @@
+{
+  "name": "be-hoc-co",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-2.0-or-later",
+  "description": "PWA dạy bé 5–6 tuổi cách đi quân cờ vua cùng bạn Cú. Xem SPEC.md.",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:ui": "playwright test",
+    "serve": "node scripts/serve.mjs 8080",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.0"
+  }
+}

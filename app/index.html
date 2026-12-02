@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bé Học Cờ</title>
+  <meta name="description" content="Bé 5–6 tuổi học cách đi quân cờ vua cùng bạn Cú. Miễn phí, không quảng cáo, chơi được khi không có mạng.">
+  <meta name="theme-color" content="#8a5a3b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body data-screen="splash">
+  <header class="topbar">
+    <button id="btn-back" class="icon-btn" aria-label="Quay lại" hidden>⬅</button>
+    <div class="title" id="title"></div>
+    <button id="btn-sound" class="icon-btn" aria-label="Bật/tắt tiếng">🔊</button>
+  </header>
+
+  <main id="screen"></main>
+
+  <aside class="side">
+    <div class="cu">
+      <button class="owl" id="owl" aria-label="Bạn Cú — chạm để nghe lại">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <ellipse cx="60" cy="112" rx="34" ry="5" fill="rgba(80,40,10,.15)"/>
+          <path d="M24,44 C24,20 40,10 60,10 C80,10 96,20 96,44 L96,84 C96,102 80,110 60,110 C40,110 24,102 24,84 Z" fill="#b07a4f" stroke="#6b4426" stroke-width="4"/>
+          <path d="M30,14 L40,30 L26,32 Z M90,14 L80,30 L94,32 Z" fill="#b07a4f" stroke="#6b4426" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="84" rx="24" ry="22" fill="#f3dcb6"/>
+          <path d="M48,78 q4,4 8,0 M56,88 q4,4 8,0 M64,78 q4,4 8,0" fill="none" stroke="#d6b080" stroke-width="3" stroke-linecap="round"/>
+          <g class="wing-l"><path d="M24,56 C12,66 12,84 24,94 Z" fill="#9a6640" stroke="#6b4426" stroke-width="4" stroke-linejoin="round"/></g>
+          <g class="wing-r"><path d="M96,56 C108,66 108,84 96,94 Z" fill="#9a6640" stroke="#6b4426" stroke-width="4" stroke-linejoin="round"/></g>
+          <circle cx="43" cy="46" r="17" fill="#fff" stroke="#6b4426" stroke-width="4"/>
+          <circle cx="77" cy="46" r="17" fill="#fff" stroke="#6b4426" stroke-width="4"/>
+          <g class="eyes"><circle cx="45" cy="47" r="8" fill="#2b1a10"/><circle cx="79" cy="47" r="8" fill="#2b1a10"/>
+            <circle cx="48" cy="44" r="3" fill="#fff"/><circle cx="82" cy="44" r="3" fill="#fff"/></g>
+          <path d="M54,58 L66,58 L60,70 Z" fill="#f4a024" stroke="#b06a10" stroke-width="3" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="bubble" id="bubble" aria-live="polite"></div>
+    </div>
+    <div class="side-actions" id="side-actions"></div>
+  </aside>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
