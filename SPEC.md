@@ -61,7 +61,7 @@
 
 **Thông điệp:** "Mỗi ngày 10 phút, bé tự học cờ cùng bạn Cú."
 
-**Phạm vi MVP:** bé học **cách đi của 6 quân cờ** trên bàn 8x8 thật. MVP chưa có: chiếu, chiếu hết, nhập thành, bắt tốt qua đường, chơi cả ván.
+**Phạm vi MVP:** bé làm quen bàn cờ, học **cách đi của 6 quân cờ** trên bàn 8x8 thật (các màn "Lấy ngôi sao" không có chiếu, nhập thành, qua đường), học xếp quân, rồi **chơi ván cờ đầy đủ luật với bạn Cú** (từ v0.5).
 
 Rubik được dời sang v2 (xem mục 10).
 
@@ -390,14 +390,15 @@ Màn chào (▶ Bắt đầu)
 ```json
 {
   "version": 1,
-  "chess": { "rook": { "stars": 3, "levelsDone": [true, true, true, false] } },
-  "settings": { "sound": true }
+  "chess": { "rook": { "stars": 3, "levelsDone": [true, true, true, false, false] }, "board": { … }, "setup": { … } },
+  "settings": { "sound": true, "voice": "device" },
+  "play": { "game": { "history": ["<FEN>", …], "last": { "from": 12, "to": 28 } }, "stats": { "played": 0, "won": 0, "lost": 0, "drawn": 0 } }
 }
 ```
 - Khi `version` thay đổi thì chuyển dữ liệu cũ sang định dạng mới.
 - Dữ liệu JSON hỏng thì đặt lại về mặc định, không để app bị treo.
 - Trình duyệt không cho ghi (chế độ ẩn danh, bộ nhớ đầy): bé vẫn chơi bình thường. Góc bố mẹ hiện dòng "Máy này không lưu được tiến độ".
-- Xoá tiến độ: hộp xác nhận ghi rõ sẽ xoá những gì ("Xoá toàn bộ sao của 6 quân cờ"), cài đặt âm thanh được giữ lại.
+- Xoá tiến độ: hộp xác nhận ghi rõ sẽ xoá những gì (sao, ván dở, số ván với Cú), cài đặt âm thanh và giọng được giữ lại.
 
 **PWA / offline** (theo cách `kid-english` đã làm):
 - Service worker cache toàn bộ HTML, CSS, JS, icon và **toàn bộ MP3**. Tên cache là `be-hoc-co-<version>`.
@@ -502,7 +503,7 @@ be-hoc-co/
 | 3 | Thêm 5 quân còn lại (24 màn chơi), Góc bố mẹ, tạo MP3 cho toàn bộ câu thoại | Toàn bộ test unit + UI đạt. ✅ Đã mở đủ 6 quân (0.2.0) và thêm quân bạn (0.3.0); còn MP3 |
 | 3b | Bài Bàn cờ + bài Xếp quân (mục 6.1, 6.2) | AC20, AC21. ✅ Bản 0.4.0 |
 | 3c | Bộ luật đầy đủ + Chơi với Cú (mục 6.3) | AC22–AC24. ✅ Bản 0.5.0 |
-| 4 | QA trên máy thật (iPad, iPad mini, Android tablet, máy tính): offline, xoay màn hình, âm thanh, lưu tiến độ | AC01–AC19 |
+| 4 | QA trên máy thật (iPad, iPad mini, Android tablet, máy tính): offline, xoay màn hình, âm thanh (giọng máy + MP3), lưu tiến độ, chơi với Cú | AC01–AC24 |
 | 5 | Công bố link cho nhóm phụ huynh | Phát hành |
 | 6 | Phiên bản 2 | Sau khi có phản hồi |
 
@@ -526,4 +527,4 @@ Ghi chú về code nháp hiện có (bàn 5x5/6x6, có cả Rubik):
 | Giọng nói | ✅ (2026-12-03) **Giọng tiếng Việt của máy là mặc định**; MP3 **Piper** (`vais1000`, CC BY 4.0) là dự phòng và là lựa chọn "Giọng Cú có sẵn" ở Góc bố mẹ. Không dùng `edge-tts` (không có giấy phép phát lại) |
 | Google Play | **Chưa làm.** PWA là đủ |
 
-Nếu bạn muốn đổi dòng nào trong bảng trên thì báo mình trước khi bắt đầu mốc 1.
+Muốn đổi dòng nào trong bảng trên thì cập nhật spec (thêm một mục ở phần 0. Lịch sử thay đổi) trước khi code.
