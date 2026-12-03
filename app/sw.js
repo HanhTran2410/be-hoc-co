@@ -36,6 +36,7 @@ const ASSETS = [
   'js/rubik/rubik-lessons.js',
   'js/rubik/rubik-model.js',
   'js/rubik/rubik-paint.js',
+  'js/rubik/rubik-solver.js',
   'js/rubik/rubik-view.js',
   'js/sound.js',
   'js/speech.js',

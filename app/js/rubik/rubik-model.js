@@ -133,3 +133,41 @@ export function shortestSolution(cube, maxDepth = 5, allowed = KID_MOVES) {
   }
   return null;
 }
+
+// ---------- Quay cả khối, nước đôi, chuỗi ký hiệu (SPEC-rubik-tang 6.1) ----------
+// Quay cả khối theo ký hiệu chuẩn: x như R, y như U, z như F — quay cả 54 ô (ô giữa đổi chỗ theo).
+export const WHOLE = {
+  x: { axis: 0, q: -1 }, "x'": { axis: 0, q: 1 },
+  y: { axis: 1, q: -1 }, "y'": { axis: 1, q: 1 },
+  z: { axis: 2, q: -1 }, "z'": { axis: 2, q: 1 },
+};
+export const isWhole = (t) => Boolean(WHOLE[t.replace('2', '')]);
+
+/** Một ký hiệu: nước xoay tầng (U, R'…), nước đôi (U2, R2), quay cả khối (y, x', y2…). */
+export function turn(cube, t) {
+  if (t.endsWith('2')) { const b = t.slice(0, -1); return turn(turn(cube, b), b); }
+  const w = WHOLE[t];
+  if (w) {
+    const r = rotation(w.axis, w.q);
+    return cube.map((s) => ({ p: applyM(r, s.p), n: applyM(r, s.n), c: s.c }));
+  }
+  return move(cube, t);
+}
+export const tokens = (s) => (Array.isArray(s) ? s : String(s ?? '').trim().split(/\s+/).filter(Boolean));
+export const applyAlg = (cube, s) => tokens(s).reduce(turn, cube);
+const invertTok = (t) => (t.endsWith('2') ? t : inverse(t));
+/** Đảo CẢ chuỗi: đảo thứ tự và đảo từng nước. */
+export const invertAlg = (s) => tokens(s).slice().reverse().map(invertTok).join(' ');
+/** Số lần bấm nút: U2 = bấm U hai lần. */
+export const presses = (s) => tokens(s).flatMap((t) => (t.endsWith('2') ? [t.slice(0, -1), t.slice(0, -1)] : [t]));
+
+/** Khoá nhanh của khối (vị trí + hướng của từng ô) — dùng khi tìm kiếm. */
+export function stateKey(cube) {
+  let k = '';
+  for (const s of cube) {
+    const p = (s.p[0] + 1) * 9 + (s.p[1] + 1) * 3 + (s.p[2] + 1);
+    const n = s.n[0] ? (s.n[0] > 0 ? 0 : 1) : s.n[1] ? (s.n[1] > 0 ? 2 : 3) : (s.n[2] > 0 ? 4 : 5);
+    k += String.fromCharCode(48 + p * 6 + n);
+  }
+  return k;
+}

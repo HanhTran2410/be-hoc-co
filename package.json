@@ -9,7 +9,8 @@
     "test": "node --test \"tests/unit/*.test.js\"",
     "test:ui": "playwright test",
     "serve": "node scripts/serve.mjs 8080",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "test:rubik-full": "node scripts/rubik-full.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0"
