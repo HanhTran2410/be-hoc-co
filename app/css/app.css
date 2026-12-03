@@ -290,3 +290,78 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .chip.level { font-size: 18px; }
 .chip.level.medium { border-color: #b07a4f; background: #fff3e2; }
 @media (max-width: 599px) { .promo-pick img { width: 52px; height: 52px; } .promo-pick { font-size: 16px; } .level-btn { min-width: 130px; } }
+
+/* ---------- Rubik (SPEC-rubik 6.4: kiểu C "Giấy phẳng", CSS 3D) ---------- */
+.home { display: flex; flex-direction: column; gap: var(--gap); width: min(100%, 720px); }
+.home .piece-grid { width: 100%; }
+.home-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.home-tab { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 3px solid var(--line); border-radius: 20px; background: #fff; font: inherit; font-size: 22px; font-weight: 800; color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 var(--line); }
+.home-tab.on { border-color: var(--brand); background: #fff1d6; box-shadow: 0 4px 0 #c9a27f; }
+.home-tab .tab-ic { width: 40px; height: 40px; }
+.cube-ic { display: inline-block; aspect-ratio: 1; }
+.cube-ic svg { width: 100%; height: 100%; display: block; }
+.cube-ic.big { width: min(96px, 50%, 11dvh); }
+.cube-ic.tiny { width: 32px; vertical-align: middle; }
+.cube-ic.inline { width: 32px; vertical-align: middle; margin-left: 4px; }
+
+.rk-wrap { position: relative; width: var(--bw); height: var(--bw); flex: none; border-radius: 22px; background: #fdf3e1; box-shadow: inset 0 0 0 3px var(--line); }
+.rk-view { position: absolute; inset: 64px; }
+.rk-stage .rk-scene { position: absolute; inset: 0; perspective: 900px; display: flex; align-items: center; justify-content: center; }
+.rk-cube { position: relative; width: 0; height: 0; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,.7,.3,1); }
+.rk-cubie { position: absolute; width: var(--rk); height: var(--rk); left: calc(var(--rk) / -2); top: calc(var(--rk) / -2); transform-style: preserve-3d; }
+.rk-cubie.rk-anim { transition: transform .32s cubic-bezier(.3,.6,.3,1); }
+.rk-cubie > i { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 6px; }
+.rk-cubie > i.rk-body { background: #2b2b2b; }
+.rk-cubie > i.rk-st { background: var(--c); box-shadow: inset 0 0 0 4px #2b2b2b; border-radius: 9px; cursor: pointer; }
+.rk-cubie > i.rk-st::after { content: ""; position: absolute; inset: 4px; border-radius: 7px; background: linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%); pointer-events: none; }
+.rk-cubie > i.rk-st[data-color="W"] { box-shadow: inset 0 0 0 4px #2b2b2b, inset 0 0 0 6px #c9c9c9; }
+.rk-cubie.rk-turning > i.rk-st { box-shadow: inset 0 0 0 4px #2b2b2b, inset 0 0 0 8px #ffd84a; }
+.rk-cubie > i.rk-st.hl { box-shadow: inset 0 0 0 4px #2b2b2b, inset 0 0 0 9px #ffd84a; }
+.rk-cubie > i.rk-st.flash { animation: rk-flash .5s ease-in-out infinite alternate; }
+@keyframes rk-flash { from { filter: brightness(1); } to { filter: brightness(1.45) drop-shadow(0 0 6px #ffd84a); } }
+.rk-arrow { position: absolute; z-index: 2; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--line); background: #fff; font-size: 26px; color: var(--brand); cursor: pointer; box-shadow: 0 4px 0 var(--line); display: flex; align-items: center; justify-content: center; }
+.rk-arrow.up { top: 4px; left: calc(50% - 32px); }
+.rk-arrow.down { bottom: 4px; left: calc(50% - 32px); }
+.rk-arrow.left { left: 4px; top: calc(50% - 32px); }
+.rk-arrow.right { right: 4px; top: calc(50% - 32px); }
+.rk-arrow.flash { animation: flash .6s ease-in-out infinite alternate; border-color: #ffcf3a; }
+.rk-wrap.no-view .rk-arrow { display: none; }
+.rk-sw { display: inline-block; width: 44px; height: 44px; border-radius: 12px; background: var(--c); box-shadow: inset 0 0 0 3px #2b2b2b; }
+.rk-sw.big { width: 64px; height: 64px; border-radius: 16px; }
+.rk-seen { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; }
+.rk-seen .rk-sw { width: 100%; height: auto; aspect-ratio: 1; filter: grayscale(.9) opacity(.35); }
+.rk-seen .rk-sw.on { filter: none; }
+.rk-target, .rk-pair, .rk-ask { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 24px; }
+.rk-link { font-size: 34px; color: var(--brand); }
+.rk-q { display: inline-flex; width: 64px; height: 64px; border-radius: 16px; border: 3px dashed var(--brand); align-items: center; justify-content: center; font-size: 34px; color: var(--brand); }
+.rk-quiz { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.rk-choices, .rk-palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.rk-choice { min-height: 64px; border: 3px solid var(--line); border-radius: 18px; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 var(--line); padding: 6px; }
+.rk-choice.right { border-color: var(--primary); background: #eefaf0; }
+.rk-choice.wrong { opacity: .55; }
+.rk-choice.flash { animation: flash .6s ease-in-out infinite alternate; }
+.rk-count { color: var(--muted); }
+.rk-centerdot { display: inline-grid; grid-template-columns: repeat(3, 18px); gap: 3px; width: 64px; height: 64px; }
+@media (prefers-reduced-motion: reduce) { .rk-cube, .rk-cubie.rk-anim { transition: none; } }
+@media (orientation: portrait) and (max-width: 599px) {
+  .rk-view { inset: 56px; }
+  .rk-arrow { width: 56px; height: 56px; font-size: 22px; }
+  .rk-arrow.up, .rk-arrow.down { left: calc(50% - 28px); }
+  .rk-arrow.left, .rk-arrow.right { top: calc(50% - 28px); }
+  .home-tab { font-size: 19px; }
+  body[data-screen="level"] .rk-palette, body[data-screen="level"] .rk-choices { grid-template-columns: repeat(6, 1fr); }
+}
+
+@media (orientation: portrait) and (max-width: 599px) {
+  /* Bài Rubik trên điện thoại: phần HUD (ô màu, câu đố, bảng màu) xuống một hàng riêng */
+  .side-actions:has(.rk-seen, .rk-quiz, .rk-palette, .rk-target, .rk-pair) { flex-wrap: wrap; }
+  .side-actions:has(.rk-seen, .rk-quiz, .rk-palette, .rk-target, .rk-pair) #hud { flex-basis: 100%; }
+  .rk-quiz { flex-direction: row; justify-content: space-between; }
+  .rk-quiz .rk-choices { width: auto; grid-template-columns: repeat(3, 56px); }
+  .rk-quiz .rk-choice { min-height: 56px; }
+  .rk-sw.big { width: 52px; height: 52px; }
+  .rk-q { width: 52px; height: 52px; }
+}
+@media (orientation: portrait) and (max-width: 599px) {
+  .rk-seen { grid-template-columns: repeat(6, 36px); justify-content: center; }
+}

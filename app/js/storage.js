@@ -7,7 +7,7 @@ export const DATA_VERSION = 1;
 export const CU_LEVELS = ['easy', 'medium'];
 const noStats = () => ({ played: 0, won: 0, lost: 0, drawn: 0 });
 const noLevelStats = () => ({ easy: noStats(), medium: noStats() });
-export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true, voice: 'device', cuLevel: 'easy' }, play: { game: null, stats: noLevelStats() } });
+export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true, voice: 'device', cuLevel: 'easy', tab: 'chess' }, play: { game: null, stats: noLevelStats() } });
 
 /** Chuẩn hoá dữ liệu đọc được (mọi phiên bản cũ / hỏng) về đúng định dạng hiện tại. */
 export function migrate(raw) {
@@ -24,6 +24,7 @@ export function migrate(raw) {
   if (raw.settings && typeof raw.settings.sound === 'boolean') d.settings.sound = raw.settings.sound;
   if (raw.settings && ['device', 'files'].includes(raw.settings.voice)) d.settings.voice = raw.settings.voice;
   if (raw.settings && CU_LEVELS.includes(raw.settings.cuLevel)) d.settings.cuLevel = raw.settings.cuLevel;
+  if (raw.settings && ['chess', 'rubik'].includes(raw.settings.tab)) d.settings.tab = raw.settings.tab;
   // Chơi với Cú (SPEC 6.3): ván dở = danh sách thế cờ (FEN) + nước vừa đi; số ván thắng / thua / hoà.
   const g = raw.play?.game;
   if (g && Array.isArray(g.history) && g.history.length > 0 && g.history.every((x) => typeof x === 'string')) {
@@ -96,6 +97,9 @@ export function createStore(storage) {
       data.play.game = null;
       save();
     },
+    /** Tab trang chủ đang chọn: 'chess' | 'rubik' (SPEC-rubik RA01). */
+    get tab() { return data.settings.tab; },
+    set tab(v) { data.settings.tab = v === 'rubik' ? 'rubik' : 'chess'; save(); },
     /** Mức Cú lần trước bé chọn (SPEC v0.7). */
     get cuLevel() { return data.settings.cuLevel; },
     set cuLevel(v) { data.settings.cuLevel = CU_LEVELS.includes(v) ? v : 'easy'; save(); },

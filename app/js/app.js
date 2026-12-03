@@ -1,14 +1,15 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.8.0';
 
-import { COURSE, LINES, PRAISE, introLines } from './content.js';
+import { COURSE, RUBIK_COURSE, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
 import * as speech from './speech.js';
 import { Sound } from './sound.js';
 import { createLevel, renderDemo, pieceImg, STAR_SVG } from './game.js';
 import { createBoardLevel, createSetupLevel } from './board-lessons.js';
 import { createPlay } from './play.js';
+import { createRubikLevel } from './rubik/rubik-lessons.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -19,10 +20,31 @@ let storage;
 try { storage = window.localStorage; } catch { storage = null; }
 const store = createStore(storage ?? { getItem: () => null, setItem: () => { throw new Error('no storage'); } });
 
-const lessonById = (id) => COURSE.find((l) => l.id === id);
+const ALL_LESSONS = [...COURSE, ...RUBIK_COURSE];
+const lessonById = (id) => ALL_LESSONS.find((l) => l.id === id);
+const courseOf = (l) => (l.kind === 'rubik' ? RUBIK_COURSE : COURSE);
+
+/** Hình khối Rubik nhỏ (3 mặt trắng, xanh lá, đỏ) cho thẻ bài Rubik. */
+const CUBE_ICON = (() => {
+  // Chiếu chéo: mặt trên (trắng), mặt trước (xanh lá), mặt phải (đỏ), mỗi mặt 3 × 3 ô.
+  const faces = [
+    { o: [50, 8], a: [38, 20], b: [-38, 20], c: '#fff' },
+    { o: [12, 28], a: [38, 20], b: [0, 44], c: '#2a9d3f' },
+    { o: [50, 48], a: [38, -20], b: [0, 44], c: '#e63946' },
+  ];
+  let tiles = '';
+  for (const { o, a, b, c } of faces) {
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      const p = (u, v) => `${(o[0] + (a[0] * u + b[0] * v) / 3).toFixed(1)},${(o[1] + (a[1] * u + b[1] * v) / 3).toFixed(1)}`;
+      tiles += `<polygon points="${p(i, j)} ${p(i + 1, j)} ${p(i + 1, j + 1)} ${p(i, j + 1)}" fill="${c}" stroke="#2b2b2b" stroke-width="2.6" stroke-linejoin="round"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,8 88,28 88,72 50,92 12,72 12,28" fill="#2b2b2b" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>${tiles}</svg>`;
+})();
 
 /** Hình đại diện của một bài: quân cờ, hoặc bàn cờ nhỏ (bài Bàn cờ), hoặc 3 quân (bài Xếp quân). */
 function lessonIcon(l, cls) {
+  if (l.kind === 'rubik') return `<span class="cube-ic ${cls}">${CUBE_ICON}</span>`;
   if (l.kind === 'board') return `<span class="mini-board ${cls}" aria-hidden="true">${'<i></i>'.repeat(16)}</span>`;
   if (l.kind === 'setup') return `<span class="setup-ic ${cls}">${pieceImg('w', 'R')}${pieceImg('w', 'N')}${pieceImg('w', 'B')}</span>`;
   return pieceImg('w', l.piece, cls);
@@ -133,7 +155,9 @@ const Screens = {
 
   home() {
     setTitle('Bé Học Cờ');
-    const cards = COURSE.map((l, i) => {
+    const tab = store.tab;
+    const course = tab === 'rubik' ? RUBIK_COURSE : COURSE;
+    const cards = course.map((l, i) => {
       const n = store.stars(l.id), total = l.levels.length;
       return `
         <button class="piece-card ${l.ready ? '' : 'soon'} ${n === total ? 'done' : ''}" data-id="${l.id}">
@@ -150,8 +174,21 @@ const Screens = {
           <span class="name">Chơi với Cú</span>
           <span class="soon-tag">${store.game ? 'Chơi tiếp ván dở' : wins ? `Thắng ${wins} ván` : 'Ván cờ thật'}</span>
         </button>`;
-    $screen.innerHTML = `<div class="piece-grid">${cards}${playCard}</div>`;
-    $('.play-card').onclick = () => { Sound.click(); go('play'); };
+    const tabs = `
+      <div class="home-tabs" role="tablist">
+        <button type="button" role="tab" class="home-tab ${tab === 'chess' ? 'on' : ''}" data-tab="chess" aria-selected="${tab === 'chess'}">${pieceImg('w', 'N', 'tab-ic')} Cờ vua</button>
+        <button type="button" role="tab" class="home-tab ${tab === 'rubik' ? 'on' : ''}" data-tab="rubik" aria-selected="${tab === 'rubik'}"><span class="cube-ic tab-ic">${CUBE_ICON}</span> Rubik</button>
+      </div>`;
+    $screen.innerHTML = `<div class="home">${tabs}<div class="piece-grid" data-tab="${tab}">${cards}${tab === 'chess' ? playCard : ''}</div></div>`;
+    $$('.home-tab').forEach((b) => b.onclick = () => {
+      if (b.dataset.tab === store.tab) return;
+      Sound.click();
+      store.tab = b.dataset.tab;
+      navLock = false;
+      render();
+      speech.say(store.tab === 'rubik' ? 'rubik.chooseLesson' : 'common.choosePiece');
+    });
+    if ($('.play-card')) $('.play-card').onclick = () => { Sound.click(); go('play'); };
     $$('.piece-card:not(.play-card)').forEach((b) => b.onclick = () => {
       const l = lessonById(b.dataset.id);
       Sound.click();
@@ -203,7 +240,7 @@ const Screens = {
         <button class="btn" id="hint" aria-label="Gợi ý">💡 Gợi ý</button>
         <button class="btn" id="restart" aria-label="Chơi lại">🔄 Chơi lại</button>
       </div>`;
-    const create = l.kind === 'board' ? createBoardLevel : l.kind === 'setup' ? createSetupLevel : createLevel;
+    const create = l.kind === 'board' ? createBoardLevel : l.kind === 'setup' ? createSetupLevel : l.kind === 'rubik' ? createRubikLevel : createLevel;
     const game = create($('#level'), {
       lesson: l, level, index: i, speech, sound: Sound, hud: $('#hud'),
       onWin: () => showWin(l, i),
@@ -236,7 +273,7 @@ const Screens = {
 
   parents() {
     setTitle('Góc bố mẹ');
-    const rows = COURSE.map((l) => `<tr><td>${lessonIcon(l, 'tiny')} ${l.name}</td>
+    const rows = ALL_LESSONS.map((l) => `<tr><td>${lessonIcon(l, 'tiny')} ${l.name}</td>
       <td>${l.ready ? `${store.stars(l.id)}/${l.levels.length} màn` : 'Sắp có'}</td></tr>`).join('');
     const v = speech.voiceInfo();
     const device = v.deviceVoice
@@ -291,8 +328,10 @@ function showWin(l, i) {
   const first = store.complete(l.id, i, l.levels.length);
   // Học xong một quân → gợi ý quân tiếp theo chưa xong (theo thứ tự SPEC mục 6); xong hết → về trang chủ.
   const unfinished = (x) => x.ready && store.stars(x.id) < x.levels.length;
-  const k = COURSE.indexOf(l);
-  const nextLesson = last ? (COURSE.slice(k + 1).find(unfinished) ?? COURSE.find(unfinished)) : null;
+  const course = courseOf(l);
+  const k = course.indexOf(l);
+  const nextLesson = last ? (course.slice(k + 1).find(unfinished) ?? course.find(unfinished)) : null;
+  const rubik = l.kind === 'rubik';
   const allDone = last && !nextLesson;
   const ov = document.createElement('div');
   ov.className = 'overlay';
@@ -303,7 +342,7 @@ function showWin(l, i) {
       <div class="row">
         <button class="btn" data-a="replay">🔄 Chơi lại</button>
         <button class="btn primary big" data-a="next">${!last ? 'Màn tiếp ▶'
-          : nextLesson ? `${nextLesson.kind ? 'Học bài' : 'Học quân'} ${nextLesson.name} ${lessonIcon(nextLesson, 'inline')}` : `Chơi với Cú ${pieceImg('w', 'K', 'inline')}`}</button>
+          : nextLesson ? `${nextLesson.kind ? 'Học bài' : 'Học quân'} ${nextLesson.name} ${lessonIcon(nextLesson, 'inline')}` : rubik ? 'Về trang chủ 🏠' : `Chơi với Cú ${pieceImg('w', 'K', 'inline')}`}</button>
       </div>
     </div>`;
   ov.dataset.first = String(first);
@@ -313,6 +352,7 @@ function showWin(l, i) {
     Sound.click();
     if (!last) return replace('level', l.id, i + 1);
     // Sang bài tiếp theo: ngăn xếp = [trang chủ, bài mới] để nút ⬅ quay về trang chủ.
+    if (!nextLesson && rubik) { stack = [{ name: 'home', args: [] }]; navLock = false; render(); return; }
     const to = !nextLesson ? { name: 'play', args: [] } // học xong hết → chơi với Cú (SPEC 6.3)
       : nextLesson.kind ? { name: 'level', args: [nextLesson.id, firstUndone(nextLesson)] }
         : { name: 'intro', args: [nextLesson.id] };
@@ -322,7 +362,7 @@ function showWin(l, i) {
   });
   confetti();
   Sound.win();
-  speech.say(allDone ? 'common.allDone' : last ? [l.kind ? 'common.lessonDone' : 'common.pieceDone', 'common.nextPiece'] : 'common.levelDone');
+  speech.say(allDone ? (rubik ? 'rubik.allDone' : 'common.allDone') : last ? [l.kind ? 'common.lessonDone' : 'common.pieceDone', 'common.nextPiece'] : 'common.levelDone');
 }
 
 /** Kết thúc ván với Cú (SPEC 6.3): thắng có pháo hoa; thua / hoà nói nhẹ nhàng, không trừ gì. */

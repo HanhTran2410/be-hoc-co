@@ -2,7 +2,12 @@
 // Mỗi câu thoại có một mã; file MP3 tương ứng nằm ở app/audio/<mã, dấu chấm đổi thành gạch ngang>.mp3 (SPEC mục 8).
 // Toạ độ ghi theo ký hiệu cờ vua: a1 là góc dưới bên trái, phía quân trắng.
 
+import { RUBIK_LINES, RUBIK_COURSE } from './rubik/rubik-content.js';
+
+export { RUBIK_COURSE };
+
 export const LINES = {
+  ...RUBIK_LINES,
   // Chung
   'common.welcome': 'Xin chào con! Mình là bạn Cú. Mình cùng học cờ vua nhé!',
   'common.choosePiece': 'Con chọn một quân cờ để học nhé!',
