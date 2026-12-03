@@ -118,7 +118,7 @@ Rubik được dời sang v2 (xem mục 10).
 ### 4.2. Phiên bản 2
 - Tên hàng và cột (a–h, 1–8).
 - Cú mức "khó".
-- **Rubik:** đặc tả riêng ở [SPEC-rubik.md](SPEC-rubik.md) (v0.2, chờ duyệt): màu, mặt đối diện, ô giữa, tô mặt giống mẫu, xoay tầng. Giải Rubik 2x2 với khối thật sẽ là spec riêng sau.
+- **Rubik:** đặc tả riêng ở [SPEC-rubik.md](SPEC-rubik.md) (v0.3, chờ duyệt; đã chọn khối CSS 3D "Giấy phẳng"): màu, mặt đối diện, ô giữa, tô mặt giống mẫu, xoay tầng. Giải Rubik 2x2 với khối thật sẽ là spec riêng sau.
 - Mini game: "Chỉ có Tốt", "Ô nào đang bị tấn công?".
 - Câu đố "Chiếu hết trong 1 nước" ở mức dễ.
 - Hẹn giờ chơi (ví dụ sau 15 phút Cú nói "Mình nghỉ mắt nhé!").

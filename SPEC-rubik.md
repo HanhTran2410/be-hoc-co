@@ -1,11 +1,16 @@
-# Bé Học Rubik — Đặc tả (Spec) v0.2
+# Bé Học Rubik — Đặc tả (Spec) v0.3
 
-> Trạng thái: **CHỜ DUYỆT v0.2**. Chưa code cho đến khi chốt.
+> Trạng thái: **CHỜ DUYỆT v0.3**. Đã chọn kiểu khối (C. Giấy phẳng). Chưa code cho đến khi chốt các câu còn lại ở mục 9.
 > Đây là phần mở rộng của app **Bé Học Cờ** (spec chính: [SPEC.md](SPEC.md), v0.7). Mọi nguyên tắc chung ở SPEC.md (bạn Cú, giọng đọc, chạm không kéo, nút ≥ 64px, không có "thua", offline, Góc bố mẹ, lưu trên máy) áp dụng nguyên cho phần Rubik. File này chỉ ghi những gì **riêng** cho Rubik.
 
 ---
 
 ## 0. Lịch sử thay đổi
+
+### v0.3 (2026-12-03)
+| # | Thay đổi | Lý do |
+|---|---|---|
+| 1 | **Chọn kiểu khối C "Giấy phẳng"**: khối dựng bằng CSS 3D, không dùng thư viện (mục 6.4) | Bạn chọn sau khi bấm thử 3 kiểu trên trang xem thử (A. Kẹo dẻo, B. Khối thật — cả hai dùng three.js / WebGL; C. Giấy phẳng — CSS 3D). C nhẹ nhất, chạy cả máy cũ, hợp phong cách bàn cờ hiện tại |
 
 ### v0.2 (theo review v0.1)
 | # | Thay đổi | Lý do |
@@ -177,7 +182,7 @@ Không thuộc spec này. Sẽ viết `SPEC-rubik-2x2.md` sau khi bé chơi th�
 ```
 app/js/rubik/
 ├─ rubik-model.js     # mô hình khối (6.1), không phụ thuộc giao diện — test bằng node --test
-├─ rubik-view.js      # vẽ khối CSS 3D; hướng nhìn (view) giữ riêng; hoạt ảnh xoay khối / xoay tầng
+├─ rubik-view.js      # vẽ khối CSS 3D (kiểu C, mục 6.4); hướng nhìn (view) giữ riêng; hoạt ảnh xoay khối / xoay tầng
 ├─ rubik-lessons.js   # điều khiển từng màn R1–R5 (nhận chạm, kiểm tra đúng sai, gợi ý)
 ├─ rubik-paint.js     # bài R4 tô mặt giống mẫu (viết lại từ bản nháp cũ)
 └─ rubik-content.js   # danh sách bài, màn, câu thoại (có mã câu)
@@ -204,6 +209,16 @@ app/js/rubik/
 | M12 | Xáo khối không bao giờ ra khối đã giải, không có hai nước liền nhau triệt tiêu nhau |
 
 M3 và M4 kiểm tra vài chuỗi cụ thể đã biết kết quả; M9 và M11 kiểm tra chiều xoay và tính hợp lệ tổng quát.
+
+### 6.4. Kiểu khối đã chọn: C. Giấy phẳng (CSS 3D)
+- **Không dùng thư viện** (không three.js, không WebGL). Khối gồm 27 viên, mỗi viên là một phần tử có 6 mặt; mặt hướng ra ngoài là ô màu, mặt trong màu thân khối.
+- **Thân khối** màu than `#2b2b2b`. **Ô màu** bo góc khoảng 9px, viền thân 4px quanh mỗi ô, có lớp sáng chéo nhẹ ở góc trên trái (gradient trắng 35% → trong suốt) để ô trông như được chiếu sáng.
+- **Góc nhìn ban đầu:** `perspective: 900px`, khối nghiêng `rotateX(-28deg) rotateY(-38deg)`, thấy 3 mặt trên, trước, phải. Nền khung khối màu kem nhạt `#fdf3e1`.
+- **Xoay khối (hướng nhìn):** quay 90° mỗi lần bấm, 0,45 giây, đường cong êm (`cubic-bezier(.3,.7,.3,1)`). Lật lên / xuống (▲ ▼) cùng cách.
+- **Xoay tầng:** các viên của tầng quay 90° trong 0,32 giây (`cubic-bezier(.3,.6,.3,1)`) quanh tâm khối; xong thì mô hình (6.1) tính trạng thái mới và vẽ lại các viên ở vị trí mới (không để sai số cộng dồn). Tầng đang quay có viền sáng.
+- **Kích thước:** cạnh mỗi viên khoảng 17% bề ngang khung; khối tự co theo màn hình (máy tính bảng ngang / dọc, điện thoại).
+- Chế độ giảm chuyển động: bỏ hoạt ảnh, đổi ngay.
+- Đã thử trên trang xem thử: chiều xoay của hình vẽ khớp mô hình (sau "Tầng trên quay sang trái", hàng trên mặt trước thành màu đỏ).
 
 ---
 
@@ -246,3 +261,4 @@ M3 và M4 kiểm tra vài chuỗi cụ thể đã biết kết quả; M9 và M11
 | 2 | Xoay khối bằng nút mũi tên hay vuốt? | **Chỉ nút mũi tên** ở bản này (bé 5 tuổi vuốt 3D hay xoay nhầm); thêm vuốt sau nếu cần |
 | 3 | Màu theo bảng chuẩn quốc tế (trắng trên, xanh lá trước, đỏ phải)? | **Có**, vì khối Rubik bán ở Việt Nam hầu hết theo bảng màu này |
 | 4 | Có muốn làm phần giải 2x2 (spec riêng) sau khi bé chơi thử không? | Quyết định sau mốc R-3 |
+| 5 | Kiểu khối 3D | ✅ **Đã chọn C. Giấy phẳng** (CSS 3D, không thư viện) — 2026-12-03 |
