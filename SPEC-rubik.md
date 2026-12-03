@@ -1,23 +1,37 @@
-# Bé Học Rubik — Đặc tả (Spec) v0.1
+# Bé Học Rubik — Đặc tả (Spec) v0.2
 
-> Trạng thái: **BẢN NHÁP chờ duyệt**. Chưa code cho đến khi chốt.
+> Trạng thái: **CHỜ DUYỆT v0.2**. Chưa code cho đến khi chốt.
 > Đây là phần mở rộng của app **Bé Học Cờ** (spec chính: [SPEC.md](SPEC.md), v0.7). Mọi nguyên tắc chung ở SPEC.md (bạn Cú, giọng đọc, chạm không kéo, nút ≥ 64px, không có "thua", offline, Góc bố mẹ, lưu trên máy) áp dụng nguyên cho phần Rubik. File này chỉ ghi những gì **riêng** cho Rubik.
+
+---
+
+## 0. Lịch sử thay đổi
+
+### v0.2 (theo review v0.1)
+| # | Thay đổi | Lý do |
+|---|---|---|
+| 1 | **Bỏ R6 (giải 2x2) khỏi spec này.** Phần giải 2x2 sẽ có spec riêng (`SPEC-rubik-2x2.md`) với thuật toán, trạng thái đầu vào / đầu ra từng bước và test trên các thế khối thật | Review đúng: v0.1 chưa nói đủ điều kiện đầu vào, cách nhận biết góc đúng chỗ / đúng hướng, và bước 3 chưa có công thức. Đây là cả một tính năng riêng |
+| 2 | **Mô hình khối theo toạ độ 3D** (mục 6.1): mỗi ô màu có vị trí và hướng trong không gian; xoay tầng = quay các ô của tầng đó 90°. Khối luôn là khối Rubik có thật | Tránh trạng thái "không thể có" khi đổi màu từng mặt riêng lẻ |
+| 3 | **Tách hướng nhìn và trạng thái khối** (mục 3.2): xoay cả khối chỉ đổi hướng nhìn, không đổi khối. **Ở bài R5 không xoay hướng nhìn**, nên tầng trên luôn ở trên, mặt phải luôn bên phải | Tránh lẫn lộn "U là tầng trên màn hình hay tầng trắng" |
+| 4 | Định nghĩa chính xác 4 kiểu xoay (mục 3.3) | Để logic, giao diện, kiểm thử hiểu như nhau |
+| 5 | R1: xoay khối không giới hạn, gợi ý bằng mũi tên xoay nhấp nháy. R2: hình nhỏ hai mặt đối diện nối bằng mũi tên. R3: sửa lời thoại ô giữa. R4: nói rõ tô lại, làm lại, gợi ý, khi hoàn thành. R5: định nghĩa "nước", BFS, Lùi một nước | Review mục P1 |
+| 6 | Thêm test M8–M12 (mục 6.3), thêm RA11–RA12 (thử với bé) | Review mục 4, P1.6 |
+| 7 | Code Rubik nằm trong thư mục riêng `app/js/rubik/`, mô hình khối không phụ thuộc giao diện | Review mục 4 |
+
+**Góp ý chưa làm theo (và lý do):**
+- *Nút bật/tắt tiếng riêng cho Rubik:* không cần, nút 🔊 trên thanh trên cùng đã dùng chung cho cả app.
+- *Module tiến độ riêng `rubik-progress.js`:* không cần, `storage.js` đã lưu từng màn của mọi bài (mảng `levelsDone`), Rubik dùng chung.
+- *Thẻ "Sắp có" không cho bấm:* giữ như phần cờ (bé chạm thì Cú nói "Quân này bạn Cú đang chuẩn bị"), không tạo lối vào bài chưa có. Ở v0.2 không còn thẻ R6.
+- *M9, M10:* trùng với M6 (số ô mỗi màu) và M1 (xoay 4 lần), không thêm.
+- *RA13, RA14:* trùng với RA08 (nút ≥ 64px) và RA09 (chạm loạn); gộp lại.
 
 ---
 
 ## 1. Ý tưởng
 
-Bé 5–6 tuổi **làm quen khối Rubik** từng bước nhỏ: biết 6 màu, biết mặt nào đối diện mặt nào, biết ô giữa đứng yên, biết nhìn kỹ và tô giống mẫu, rồi biết **xoay một tầng** và **xoay ngược lại để đưa về như cũ**.
+Bé 5–6 tuổi **làm quen khối Rubik** từng bước nhỏ trên màn hình: biết 6 màu, biết mặt nào đối diện mặt nào, biết ô giữa cho biết màu của mặt, biết nhìn kỹ và tô giống mẫu, rồi biết **xoay một tầng** và **xoay ngược lại để đưa về như cũ**.
 
-Đến khi bé quen tay (khoảng 6 tuổi trở lên), giai đoạn 2 hướng dẫn bé **giải Rubik 2x2 bằng khối thật**, có bạn Cú làm mẫu trên màn hình.
-
-**Vì sao không dạy giải Rubik 3x3 ngay?**
-
-| | Bé 5–6 tuổi |
-|---|---|
-| Nhận màu, nhìn mẫu, xoay một tầng | ✅ Làm được, vui |
-| Giải 3x3 (7 bước, nhiều công thức) | ❌ Thường hợp từ 7–8 tuổi |
-| Giải 2x2 (khoảng 3 bước, 2 công thức ngắn) | ⚠️ Làm được nếu có người lớn ngồi cùng → để giai đoạn 2 |
+Không dạy giải Rubik ở spec này. Giải 3x3 thường hợp từ 7–8 tuổi; giải 2x2 (với khối thật, có bố mẹ cùng làm) sẽ là spec riêng sau khi bé chơi thử phần này.
 
 **Thông điệp:** "Bé chơi Rubik cùng bạn Cú: nhìn màu, xoay một tầng, đưa về như cũ."
 
@@ -25,73 +39,86 @@ Bé 5–6 tuổi **làm quen khối Rubik** từng bước nhỏ: biết 6 màu,
 
 ## 2. Phạm vi
 
-| Giai đoạn | Nội dung | Ghi chú |
-|---|---|---|
-| **1 (làm trước)** | 5 bài trên màn hình: R1 Màu Rubik, R2 Mặt đối diện, R3 Ô giữa, R4 Tô mặt giống mẫu, R5 Xoay tầng | Không cần khối thật |
-| **2 (sau khi bé chơi thử giai đoạn 1)** | R6 Giải Rubik 2x2 cùng Cú, bé làm theo trên **khối 2x2 thật** | Bố mẹ cần mua khối 2x2 (khoảng 30–60 nghìn đồng) |
-| Không làm | Giải 3x3, đo thời gian, xoay bằng cử chỉ phức tạp, camera nhận màu khối thật | |
+| Có | Không có (ở spec này) |
+|---|---|
+| 5 bài trên màn hình: R1 Màu Rubik, R2 Mặt đối diện, R3 Ô giữa, R4 Tô mặt giống mẫu, R5 Xoay tầng. Chỉ khối 3x3. Không cần khối thật | Giải 2x2 hay 3x3, đo thời gian, xoay 180°, xoay tầng giữa, vuốt để xoay tầng, camera nhận màu khối thật |
 
 ---
 
 ## 3. Quy ước chung
 
-### 3.1. Màu và vị trí (theo bảng màu chuẩn quốc tế)
-| Mặt | Màu | Đối diện với |
+### 3.1. Màu và tư thế ban đầu (bảng màu chuẩn quốc tế)
+| Mặt (theo khối) | Màu | Đối diện với |
 |---|---|---|
-| Trên | ⬜ Trắng | 🟨 Vàng |
-| Trước | 🟩 Xanh lá | 🟦 Xanh dương |
-| Phải | 🟥 Đỏ | 🟧 Cam |
+| Trên | ⬜ Trắng | 🟨 Vàng (dưới) |
+| Trước | 🟩 Xanh lá | 🟦 Xanh dương (sau) |
+| Phải | 🟥 Đỏ | 🟧 Cam (trái) |
 
-- Khi bắt đầu mỗi màn, khối được cầm theo cùng một tư thế: **trắng ở trên, xanh lá ở trước, đỏ bên phải**.
+- Mỗi màn bắt đầu với khối ở **tư thế chuẩn**: trắng trên, xanh lá trước, đỏ phải. Hướng nhìn ban đầu: chéo từ trên xuống, thấy 3 mặt trên, trước, phải.
 - Tên màu Cú đọc: "màu trắng", "màu vàng", "màu đỏ", "màu cam", "màu xanh dương", "màu xanh lá".
 - Mẹo cho bé: **"Trắng – Vàng, Đỏ – Cam, Xanh – Xanh"** là 3 cặp đối diện.
-- Màu dùng đúng mã màu ở bản nháp cũ (`app/js/legacy/rubik-game.js`), riêng màu trắng có viền xám để thấy rõ trên nền sáng.
+- Màu dùng mã màu ở bản nháp cũ (`app/js/legacy/rubik-game.js`); ô trắng có viền xám để thấy rõ trên nền sáng.
 
-### 3.2. Khối Rubik trên màn hình
-- Vẽ **khối 3D bằng CSS** (không dùng thư viện ngoài, chạy offline). Nhìn chéo từ trên xuống, thấy 3 mặt: trên, trước, phải.
-- **Xoay cả khối để nhìn mặt khác:** 4 nút mũi tên to quanh khối (◀ ▶ ▲ ▼). Bé không cần vuốt. Có thể vuốt cũng được, nhưng nút là cách chính.
-- **Xoay một tầng** (từ bài R5): mũi tên cong to đặt ngay cạnh tầng đó, có hoạt ảnh tầng quay khoảng 0,3 giây. Trong lúc quay, các nút bị khoá (như AC10 của SPEC chính).
-- Giai đoạn 1 chỉ dùng **4 kiểu xoay tầng**. Đây cũng chính là 4 kiểu cần cho công thức giải 2x2 ở giai đoạn 2:
+### 3.2. Hướng nhìn và trạng thái khối là hai thứ riêng
+| | Là gì | Đổi khi nào | Ảnh hưởng tới khối? |
+|---|---|---|---|
+| **Trạng thái khối** (`cube`) | Màu của từng ô trên khối | Chỉ khi **xoay một tầng** (bé bấm mũi tên cong, hoặc Cú xáo khối) | Có |
+| **Hướng nhìn** (`view`) | Góc nhìn khối trên màn hình (quay ngang, lật dọc) | Khi bé bấm **nút xoay khối ◀ ▶ ▲ ▼** (mỗi lần quay 90°), hoặc Cú xoay cho bé xem | **Không**, khối giữ nguyên |
 
-| Tên bé nghe | Ký hiệu (chỉ trong code) |
-|---|---|
-| "Tầng trên quay sang trái" | U |
-| "Tầng trên quay sang phải" | U' |
-| "Mặt phải quay lên" | R |
-| "Mặt phải quay xuống" | R' |
+- Nút ◀ ▶ quay khối quanh trục đứng; ▲ ▼ lật khối quanh trục ngang. Có hoạt ảnh khoảng 0,4 giây. Bé xoay **không giới hạn số lần**.
+- **Ở bài R5 (xoay tầng) không có nút xoay khối:** khối luôn ở hướng nhìn ban đầu, nên "tầng trên" trên màn hình luôn là tầng có ô giữa trắng, "mặt phải" luôn là mặt có ô giữa đỏ.
+- Ở R1–R3, bé xoay hướng nhìn nhưng **không xoay tầng**; chỉ Cú xoay tầng khi xáo khối, và lúc đó khối được đưa về hướng nhìn ban đầu trước.
+- Tên các mặt trong code (U, F, R, D, B, L) luôn theo **khối** (theo ô giữa), không theo màn hình.
 
-- Bé **không học ký hiệu chữ cái** (U, R…). Cú chỉ nói bằng lời và chỉ bằng mũi tên.
-- Phần Rubik dùng cùng giọng và nhân vật Cú. Không dùng logo hay hình ảnh thương hiệu Rubik's; chữ "Rubik" chỉ dùng để gọi tên đồ chơi.
+### 3.3. Bốn kiểu xoay tầng (chỉ dùng ở R3 lúc Cú xáo khối, và R5)
+Mỗi kiểu xoay là **một nước = quay 90°**. Không có xoay 180° (bé muốn quay 180° thì bấm 2 lần = 2 nước).
 
-### 3.3. Phản hồi
-Giống SPEC chính mục 5.6: không âm báo lỗi; sai lần 1 Cú nhắc nhẹ; sai lần 2 Cú nhắc lại luật; sai lần 3 trở đi nhấp nháy chỗ đúng; 15 giây không chạm thì Cú nhắc.
+| Tên bé nghe | Mã | Định nghĩa chính xác | Nhìn thấy trên màn hình (hướng nhìn ban đầu) |
+|---|---|---|---|
+| "Tầng trên quay sang trái" | `U` | Tầng trên quay 90° **theo chiều kim đồng hồ khi nhìn từ trên xuống** | Hàng trên của mặt trước (xanh lá) chạy sang **trái**, sang mặt cam |
+| "Tầng trên quay sang phải" | `U'` | Ngược lại với `U` | Hàng trên của mặt trước chạy sang **phải**, sang mặt đỏ |
+| "Mặt phải quay lên" | `R` | Tầng phải quay 90° **theo chiều kim đồng hồ khi nhìn từ bên phải vào** | Cột phải của mặt trước chạy **lên trên**, sang mặt trắng |
+| "Mặt phải quay xuống" | `R'` | Ngược lại với `R` | Cột phải của mặt trước chạy **xuống dưới**, sang mặt vàng |
+
+Đây là quy ước ký hiệu chuẩn của cộng đồng Rubik (WCA). `U` và `U'` là hai nước khác nhau; `R` và `R'` cũng vậy.
+
+- Mũi tên cong to đặt sát tầng đó: hai mũi tên ở cạnh tầng trên (◀ trái, ▶ phải), hai mũi tên ở cạnh mặt phải (▲ lên, ▼ xuống). Mỗi nút ≥ 64px.
+- Hoạt ảnh tầng quay khoảng 0,3 giây. Trong lúc quay, mọi nút bị khoá: chạm thêm không quay chồng (RA09).
+- Chế độ giảm chuyển động (reduced motion) của máy: bỏ hoạt ảnh, khối đổi trạng thái ngay.
+- Bé **không học ký hiệu chữ cái**. Cú chỉ nói bằng lời và chỉ bằng mũi tên.
+
+### 3.4. Phản hồi và gợi ý
+Giống SPEC chính mục 5.6: không âm báo lỗi; sai lần 1 Cú nhắc nhẹ; sai lần 2 Cú nhắc lại cách làm; sai lần 3 trở đi nhấp nháy chỗ đúng; 15 giây không chạm thì Cú nhắc. Có nút 💡 Gợi ý ở mọi màn. Chạm vào Cú thì nghe lại câu vừa nói.
+
+### 3.5. Thương hiệu
+Không dùng logo hay hình ảnh thương hiệu Rubik's; chữ "Rubik" chỉ dùng để gọi tên đồ chơi.
 
 ---
 
-## 4. Nội dung bài học (giai đoạn 1)
+## 4. Nội dung bài học
 
-Trên trang chủ có thêm một hàng chọn ở trên cùng: **♟ Cờ vua | 🧊 Rubik**. Chọn 🧊 Rubik thì hiện các thẻ R1 → R5 (và R6 "Sắp có"). Mỗi thẻ có ⭐ tiến độ như các bài cờ.
+Trên trang chủ có hàng chọn ở trên cùng: **♟ Cờ vua | 🧊 Rubik**. Chọn 🧊 Rubik thì hiện 5 thẻ R1 → R5, mỗi thẻ có ⭐ tiến độ như các bài cờ. App nhớ tab đang chọn.
 
 ### R1. Màu Rubik (2 màn)
 | Màn | Bé làm gì | Cú nói | Xong khi |
 |---|---|---|---|
-| 1. Sáu màu | Khối đã giải tự xoay chậm. Bé dùng nút ◀ ▶ ▲ ▼ để xoay và **chạm vào từng mặt** để nghe tên màu. Bên cạnh có 6 ô màu, sáng lên khi bé đã chạm màu đó | "Đây là khối Rubik. Rubik có sáu mặt, mỗi mặt một màu. Con chạm vào từng mặt để nghe tên màu nhé!" | Chạm đủ 6 màu |
-| 2. Tìm màu | Cú gọi lần lượt 6 màu theo thứ tự ngẫu nhiên: "Con chạm vào mặt **màu cam** nhé!". Mặt đó có thể đang bị khuất, nên bé phải xoay khối để tìm | "Mặt màu cam đang trốn ở đằng sau. Con xoay khối để tìm nhé!" (khi mặt bị khuất và bé chạm sai 2 lần) | Tìm đúng 6 màu |
+| 1. Sáu màu | Khối đã giải. Bé xoay khối bằng ◀ ▶ ▲ ▼ và **chạm vào một mặt** để nghe tên màu. Bên cạnh có 6 ô màu, sáng lên khi bé đã chạm màu đó | "Đây là khối Rubik. Rubik có sáu mặt, mỗi mặt một màu. Con chạm vào từng mặt để nghe tên màu nhé! Muốn xem mặt khác thì con bấm mũi tên." | Đã chạm đủ 6 màu |
+| 2. Tìm màu | Cú gọi lần lượt 6 màu, thứ tự ngẫu nhiên: "Con chạm vào mặt **màu cam** nhé!". Mặt đó có thể đang ở phía sau | Mặt đang bị khuất mà bé chạm sai 2 lần: "Mặt màu cam đang trốn ở đằng sau. Con bấm mũi tên để xoay khối nhé!" và **nút xoay khối đúng hướng nhấp nháy** | Tìm đúng 6 màu |
 
 ### R2. Mặt đối diện (2 màn)
 | Màn | Bé làm gì | Xong khi |
 |---|---|---|
-| 1. Ba cặp bạn | Cú giới thiệu 3 cặp: khối xoay để thấy mặt trắng ở trên rồi lật lên cho thấy mặt vàng ở dưới, và tương tự với hai cặp kia. Sau mỗi cặp, bé chạm vào mặt "bạn đối diện" trên khối | Chạm đúng 3 cặp |
-| 2. Đố vui | Cú chỉ một màu (ô màu to): "Mặt nào nằm đối diện mặt **màu đỏ**?". Bé chọn 1 trong 3 ô màu (đáp án đúng + 2 màu khác, **không có** chính màu đỏ). Sau khi bé chọn, khối xoay cho bé thấy hai mặt đó nằm đối nhau | Đúng 6 câu (mỗi màu 1 câu) |
+| 1. Ba cặp bạn | Với mỗi cặp: bên cạnh khối hiện **hình nhỏ hai mặt** (ví dụ ô trắng ở trên, ô vàng ở dưới) **nối bằng mũi tên hai đầu**. Cú: "Trắng ở trên, vàng ở dưới. Hai mặt này là bạn đối diện." Khối lật chậm cho bé thấy mặt vàng nằm ở phía bên kia. Rồi bé chạm vào mặt vàng trên khối | Đã làm đủ 3 cặp |
+| 2. Đố vui | Cú chỉ một màu (ô màu to): "Mặt nào là bạn đối diện của **màu đỏ**?". Bé chọn 1 trong 3 ô màu (đáp án đúng + 2 màu khác, không có chính màu đỏ). Chọn xong, khối xoay cho thấy hai mặt nằm đối nhau | Đúng 6 câu (mỗi màu 1 câu) |
 
-### R3. Ô giữa đứng yên (2 màn)
+### R3. Ô giữa (2 màn)
 | Màn | Bé làm gì | Xong khi |
 |---|---|---|
-| 1. Ô giữa | Khối đã giải. Cú xoay vài tầng cho khối rối (bé xem hoạt ảnh), rồi nói: "Con thấy không? Các ô khác chạy lung tung, nhưng **ô giữa không bao giờ đổi chỗ**." Bé chạm vào **ô giữa** của mặt trước, rồi mặt trên, rồi mặt phải | Chạm đúng 3 ô giữa |
-| 2. Mặt này màu gì? | Khối đang rối. Cú: "Mặt này là mặt màu gì?" (mặt trước có viền sáng). Bé chọn màu ở bảng 6 màu. Đúng là màu của ô giữa. Làm với 4 mặt khác nhau (bé xoay khối để đổi mặt) | Đúng 4 câu |
+| 1. Ô giữa | Khối đã giải, hướng nhìn ban đầu. Cú xoay vài tầng cho khối rối (bé xem hoạt ảnh). Cú: **"Con nhìn ô giữa nhé. Khi mình xoay các tầng, ô giữa vẫn ở nguyên chỗ trên mặt đó."** Bé chạm vào **ô giữa** của mặt trước, rồi mặt trên, rồi mặt phải | Chạm đúng 3 ô giữa |
+| 2. Mặt này màu gì? | Khối đang rối. Một mặt có viền sáng. Cú: "Mặt này là mặt màu gì? Con nhìn ô giữa nhé!". Bé chọn màu ở bảng 6 màu; đúng là màu của ô giữa. Làm với 4 mặt khác nhau; Cú tự xoay khối để đổi mặt có viền | Đúng 4 câu |
 
 ### R4. Tô mặt giống mẫu (6 màn)
-Dùng lại trò tô màu ở bản nháp cũ (6 mẫu, giữ nguyên nội dung):
+Dùng lại 6 mẫu ở bản nháp cũ:
 
 | Màn | Mẫu | Cú nói |
 |---|---|---|
@@ -102,85 +129,100 @@ Dùng lại trò tô màu ở bản nháp cũ (6 mẫu, giữ nguyên nội dung
 | 5 | Ba hàng cam, xanh lá, vàng | "Ba hàng ba màu: cam, xanh lá, vàng." |
 | 6 🏆 | 9 ô lẫn lộn | "Thử thách! Con nhìn thật kỹ từng ô nhé!" |
 
-- Bé chọn màu ở bảng 6 màu (Cú đọc tên màu), rồi chạm vào ô để tô. Tô sai thì chạm lại để tô màu khác (không có "sai").
-- Tô đúng hết 9 ô thì qua màn. Nút 💡 Gợi ý nhấp nháy **một ô đang khác mẫu**.
-- Sửa so với bản nháp cũ: không có âm báo lỗi khi chưa chọn màu; ô trắng có viền xám; mẫu có ô giữa giống màu đã học ở R3 thì Cú nhắc "ô giữa".
+- Màn hình: mẫu nhỏ bên trái, mặt 3x3 to để tô bên phải, bảng 6 màu ở dưới. Đây là mặt phẳng 2D, không phải khối 3D.
+- Bé chọn màu (Cú đọc tên màu), rồi chạm ô để tô. **Tô lại thoải mái, không giới hạn**: chạm ô đã tô bằng màu khác thì đổi màu. Chưa chọn màu mà chạm ô thì Cú nhắc "Con chọn một màu ở dưới trước nhé!", không có âm báo lỗi.
+- Nút **🔄 Làm lại** xoá cả mặt.
+- Nút **💡 Gợi ý**: mỗi lần bấm nhấp nháy **một** ô đang khác mẫu, kèm Cú nói màu đúng của ô đó ("Ô này màu vàng nhé").
+- Tô đúng đủ 9 ô: Cú khen, hiện bảng thắng màn với nút **"Màn tiếp ▶"** như các bài cờ (không tự chuyển màn).
 
 ### R5. Xoay tầng (5 màn)
+Không có nút xoay khối (mục 3.2). Có 4 mũi tên xoay tầng (mục 3.3), nút **↩ Lùi một nước**, **🔄 Làm lại**, **💡 Gợi ý**.
+
 | Màn | Bé làm gì | Xong khi |
 |---|---|---|
-| 1. Xoay thử | Khối đã giải, có 4 mũi tên xoay tầng (bảng mục 3.2). Bé bấm thoải mái, mỗi lần bấm Cú đọc tên cách xoay | Đã thử đủ 4 kiểu xoay |
-| 2. Đưa về như cũ (1 nước) | Cú xoay **1 tầng** (bé xem hoạt ảnh). "Con xoay ngược lại để khối về như cũ nhé!" | Đưa về như cũ 3 lần (mỗi lần một kiểu xoay khác nhau) |
-| 3. Đưa về như cũ (2 nước) | Cú xoay **2 nước** (ví dụ: mặt phải lên, rồi tầng trên sang trái). Cú nhắc: "Cái gì làm sau thì gỡ trước nhé!" | Đưa về như cũ 3 lần |
-| 4. Làm giống hình | Bên cạnh khối có **hình mẫu nhỏ** (khối sau 1 nước xoay). Bé chọn đúng mũi tên để khối giống hình | Đúng 4 hình |
-| 5 🏆 Đưa về như cũ (3 nước) | Như màn 3 nhưng 3 nước, ẩn gợi ý | Đưa về như cũ 2 lần |
+| 1. Xoay thử | Khối đã giải. Bé bấm thoải mái; mỗi lần bấm Cú đọc tên cách xoay ("Tầng trên quay sang trái") | Đã thử đủ 4 kiểu xoay |
+| 2. Đưa về như cũ (1 nước) | Cú xoay **1 nước** (bé xem hoạt ảnh). "Con xoay ngược lại để khối về như cũ nhé!" | Đưa về như cũ 3 lần, mỗi lần một kiểu xoay khác |
+| 3. Đưa về như cũ (2 nước) | Cú xoay **2 nước**. Cú nhắc: "Cái gì làm sau thì gỡ trước nhé!" | Đưa về như cũ 3 lần |
+| 4. Làm giống hình | Khối đã giải. Bên cạnh có **hình mẫu nhỏ** (khối sau 1 nước, cùng hướng nhìn). Bé chọn đúng mũi tên để khối giống hình | Đúng 4 hình (mỗi kiểu xoay một hình) |
+| 5 🏆 Đưa về như cũ (3 nước) | Như màn 3 nhưng 3 nước; chỉ hiện gợi ý khi bé bấm 💡 | Đưa về như cũ 2 lần |
 
-- Bé xoay sai (khối rối thêm) thì **không bị phạt**. Có nút **↩ Lùi một nước** và **🔄 Làm lại** (về đúng thế khối Cú vừa xáo).
-- Gợi ý bậc 3 (nhấp nháy) chỉ **mũi tên đúng tiếp theo**: app tự tính, vì khối chỉ bị xáo tối đa 3 nước bằng 4 kiểu xoay.
-- Cú đếm số nước bé đã đi; đưa về như cũ bằng **đúng số nước** thì có thêm câu khen "Giỏi quá, con đi ít nước nhất luôn!" (không bắt buộc).
+**Quy định chi tiết:**
+- **Một nước** = một lần bấm mũi tên = quay 90°. Cú xáo bằng chuỗi N nước ngẫu nhiên trong 4 kiểu xoay, không có hai nước liền nhau triệt tiêu nhau (ví dụ `U` rồi `U'`), và khối sau khi xáo **không** được trùng khối đã giải.
+- **Lời giải ngắn nhất** (cho gợi ý): tìm theo chiều rộng (BFS) trên 4 kiểu xoay, độ sâu tối đa **5** (để vẫn gợi ý được khi bé đã xoay sai thêm 1–2 nước). Nếu bé đã rối quá 5 nước so với khối đã giải, gợi ý chuyển thành: "Mình bấm 🔄 Làm lại nhé!".
+- **Gợi ý bậc 3 / nút 💡**: nhấp nháy **mũi tên đúng tiếp theo** (nước đầu tiên của lời giải ngắn nhất).
+- **↩ Lùi một nước**: trả khối về **đúng trạng thái ngay trước** nước vừa bấm (lưu danh sách trạng thái, không phải xoay ngược). Chỉ lùi được nước của bé, không lùi qua nước Cú xáo.
+- **🔄 Làm lại**: về đúng khối Cú vừa xáo của lần đó.
+- Bé xoay sai (khối rối thêm) thì **không bị phạt**, không âm báo lỗi. Đưa về như cũ bằng **đúng số nước tối thiểu** thì Cú khen thêm "Giỏi quá, con đi ít nước nhất luôn!".
+- R5 là bài quan trọng nhất: hoạt ảnh tầng quay phải dễ nhìn (tầng đang quay có viền sáng), Cú đọc chậm, chạm vào Cú để nghe lại hướng dẫn.
 
 ---
 
-## 5. Giai đoạn 2: R6 Giải Rubik 2x2 cùng Cú (khối thật)
+## 5. (Đã tách) Giải Rubik 2x2
 
-Chỉ làm sau khi bé chơi thử xong giai đoạn 1 và bố mẹ đã có khối 2x2. Thẻ R6 hiện "Sắp có" cho đến lúc đó.
-
-**Cách học:** trên màn hình là khối 2x2 3D (cùng cách vẽ). Cú **làm mẫu từng nước** bằng hoạt ảnh và lời nói; bé cầm khối thật **làm theo**. App không nhìn thấy khối thật, nên sau mỗi bước bé bấm:
-- **✅ Con làm được rồi** → sang bước tiếp.
-- **😕 Khối của con khác hình** → Cú: "Không sao! Mình xem lại bước này nhé", rồi phát lại chậm hơn. Có nút xem lại từng nước.
-
-**Ba bước (phương pháp cho người mới, chỉ dùng 4 kiểu xoay của R5):**
-
-| Bước | Mục tiêu | Cách làm | Câu nhớ cho bé |
-|---|---|---|---|
-| 1. Mặt trắng | 4 góc trắng ở dưới, đúng màu cạnh | Đặt góc trắng ở tầng trên ngay phía trên chỗ của nó, **lặp "Phải lên – Trên sang trái – Phải xuống – Trên sang phải"** cho đến khi góc vào đúng chỗ. Làm cho đủ 4 góc | "Lên – trái – xuống – phải" |
-| 2. Mặt vàng | Mặt trên toàn màu vàng | Lặp **"Sune"**: Phải lên – Trên sang trái – Phải xuống – Trên sang trái – Phải lên – Trên sang trái 2 lần – Phải xuống. Cú chỉ cách cầm khối trước mỗi lần lặp | "Bài hát Mặt Trời" (7 nước) |
-| 3. Đổi chỗ góc | Cả khối về như cũ | Công thức đổi chỗ 2 góc. Bước này khó, **bố mẹ làm cùng bé**; Cú nói rõ "Bước này mình làm cùng bố mẹ nhé" | — |
-
-- Xong bước 2 (mặt vàng) đã được khen lớn: "Con làm được hai mặt rồi!". Bước 3 là phần thưởng thêm.
-- Có trang "Hướng dẫn cho bố mẹ" ở Góc bố mẹ: cách cầm khối, ý nghĩa các bước, cách xáo khối cho bé tập.
+Không thuộc spec này. Sẽ viết `SPEC-rubik-2x2.md` sau khi bé chơi thử R1–R5, gồm: thuật toán từng bước cho người mới, trạng thái khối trước / sau mỗi bước, cách bé xác nhận đã làm xong, và test thuật toán trên mọi thế khối 2x2 (khối 2x2 có khoảng 3,7 triệu thế, kiểm tra hết bằng máy được).
 
 ---
 
 ## 6. Kỹ thuật
 
-| Hạng mục | Lựa chọn |
-|---|---|
-| Mô hình khối | `rubik-model.js`, hàm thuần: khối 3x3 (và 2x2 cho giai đoạn 2) lưu dạng 54 ô màu (2x2: 24 ô). Các nước xoay U, U', R, R' (giai đoạn 2 thêm đủ 12 nước cho phần làm mẫu). Có hàm "đã giải chưa", "xáo N nước", "nước ngược", "tìm lời giải ngắn nhất ≤ 3 nước" (cho gợi ý R5) |
-| Vẽ khối | `rubik-view.js`: CSS 3D (`transform-style: preserve-3d`), mỗi ô nhỏ là một phần tử; xoay tầng bằng cách gom các ô của tầng vào một khối quay. Tôn trọng chế độ giảm chuyển động (reduced motion) |
-| Nội dung | `rubik-content.js`: bài, màn, câu thoại (có mã câu như phần cờ). MP3 tạo bằng `scripts/gen-audio.py` như hiện tại |
-| Trò tô màu | Viết lại từ `app/js/legacy/rubik-game.js` theo kiểu module mới (giữ 6 mẫu) |
-| Lưu tiến độ | Cùng chỗ với các bài cờ (localStorage `beHocCo`), mã bài `rubik-colors`, `rubik-opposite`, `rubik-centers`, `rubik-paint`, `rubik-turns` (giai đoạn 2: `rubik-2x2`). Lưu thêm tab đang chọn (Cờ vua / Rubik) |
-| Offline | Thêm file mới vào `sw.js`, test kiểm tra đủ như hiện tại |
+### 6.1. Mô hình khối (`app/js/rubik/rubik-model.js`, hàm thuần, không đụng giao diện)
+- Đặt khối 3x3 trong hệ toạ độ: mỗi viên nhỏ có toạ độ `(x, y, z)` với mỗi số là −1, 0 hoặc 1. Trục: `x` sang phải (mặt R ở x = 1), `y` lên trên (mặt U ở y = 1), `z` về phía người nhìn (mặt F ở z = 1).
+- Khối gồm **54 ô màu**. Mỗi ô màu lưu: vị trí viên `(x, y, z)`, **hướng mặt** (một trong 6 hướng ±x, ±y, ±z) và màu.
+- **Xoay tầng** = chọn các ô có toạ độ nằm trong tầng đó (ví dụ `R`: các ô có x = 1), rồi quay **cả vị trí lẫn hướng mặt** của chúng 90° quanh trục tương ứng. Chiều quay theo mục 3.3.
+- Nhờ cách này, khối sau mọi chuỗi xoay luôn là khối Rubik có thật: tâm luôn 1 màu, cạnh luôn đúng 2 màu, góc luôn đúng 3 màu.
+- Để vẽ và để so sánh, có hàm chuyển khối sang dạng **"6 mặt × 9 ô"** theo thứ tự cố định (mặt U, F, R, D, B, L; mỗi mặt đọc từ trái sang phải, trên xuống dưới khi nhìn thẳng vào mặt đó).
+- Hàm có sẵn: `solved()`, `move(cube, m)`, `inverse(m)`, `isSolved(cube)`, `scramble(n, rand)`, `shortestSolution(cube, maxDepth)`, `faces(cube)`, `centerColor(cube, face)`.
 
-**Test bắt buộc cho mô hình khối:**
+### 6.2. Giao diện và cấu trúc thư mục
+```
+app/js/rubik/
+├─ rubik-model.js     # mô hình khối (6.1), không phụ thuộc giao diện — test bằng node --test
+├─ rubik-view.js      # vẽ khối CSS 3D; hướng nhìn (view) giữ riêng; hoạt ảnh xoay khối / xoay tầng
+├─ rubik-lessons.js   # điều khiển từng màn R1–R5 (nhận chạm, kiểm tra đúng sai, gợi ý)
+├─ rubik-paint.js     # bài R4 tô mặt giống mẫu (viết lại từ bản nháp cũ)
+└─ rubik-content.js   # danh sách bài, màn, câu thoại (có mã câu)
+```
+- `rubik-view.js` chỉ **đọc** trạng thái khối từ model để vẽ; không tự sửa khối. Xoay tầng: view chạy hoạt ảnh, xong thì vẽ lại theo khối mới do model tính.
+- Lưu tiến độ: dùng chung `storage.js` (đã lưu từng màn), mã bài `rubik-colors`, `rubik-opposite`, `rubik-centers`, `rubik-paint`, `rubik-turns`. Lưu thêm tab đang chọn ở trang chủ.
+- Câu thoại có MP3 (Piper) như phần cờ; thêm file mới vào `sw.js` để chạy offline, test đóng gói kiểm tra đủ.
+- Kiểm tra trên Safari iPad và Chrome Android, cả màn hình ngang và dọc (CSS 3D có khác biệt giữa trình duyệt).
 
+### 6.3. Test bắt buộc cho mô hình khối
 | # | Kiểm tra |
 |---|---|
-| M1 | Mỗi nước xoay lặp 4 lần thì khối về như cũ |
+| M1 | Mỗi kiểu xoay lặp 4 lần thì khối về như cũ |
 | M2 | Một nước rồi nước ngược của nó thì khối về như cũ |
-| M3 | "Phải lên – Trên sang trái – Phải xuống – Trên sang phải" lặp **6 lần** thì khối về như cũ (tính chất đã biết của chuỗi này) |
-| M4 | "Sune" lặp **6 lần** thì khối về như cũ |
-| M5 | Ô giữa không bao giờ đổi chỗ sau bất kỳ chuỗi xoay nào |
-| M6 | Mỗi màu luôn có đúng 9 ô (2x2: 4 ô) sau bất kỳ chuỗi xoay nào |
-| M7 | Xáo N nước (N ≤ 3) rồi đi theo lời giải ngắn nhất thì khối về như cũ, và lời giải không dài hơn N |
+| M3 | `R U R' U'` lặp **6 lần** thì khối về như cũ |
+| M4 | "Sune" `R U R' U R U U R'` lặp **6 lần** thì khối về như cũ |
+| M5 | Ô giữa của mỗi mặt không đổi sau bất kỳ chuỗi xoay nào |
+| M6 | Mỗi màu luôn có đúng 9 ô sau bất kỳ chuỗi xoay nào |
+| M7 | Xáo N nước (N ≤ 3) rồi đi theo `shortestSolution` thì khối về như cũ; lời giải không dài hơn N |
+| M8 | Xoay hướng nhìn (view) không làm thay đổi trạng thái khối |
+| M9 | Kiểm tra chiều xoay đúng quy ước mục 3.3: sau `U`, hàng trên của mặt trước mang màu cũ của mặt phải (đỏ), tức các ô xanh lá đã chạy sang trái; sau `R`, cột phải của mặt trên mang màu cũ của mặt trước (xanh lá) |
+| M10 | Lùi một nước trả về đúng trạng thái ngay trước đó (so sánh toàn bộ 54 ô) |
+| M11 | Khối hợp lệ sau mọi chuỗi xoay ngẫu nhiên (thử 1.000 chuỗi): mỗi góc có 3 màu khác nhau thuộc đúng bộ màu của một góc trên khối đã giải, mỗi cạnh có 2 màu thuộc đúng một cạnh |
+| M12 | Xáo khối không bao giờ ra khối đã giải, không có hai nước liền nhau triệt tiêu nhau |
+
+M3 và M4 kiểm tra vài chuỗi cụ thể đã biết kết quả; M9 và M11 kiểm tra chiều xoay và tính hợp lệ tổng quát.
 
 ---
 
-## 7. Tiêu chí nghiệm thu (giai đoạn 1)
+## 7. Tiêu chí nghiệm thu
 
 | ID | Tiêu chí | Ưu tiên |
 |---|---|---|
-| RA01 | Trang chủ chuyển được giữa ♟ Cờ vua và 🧊 Rubik; tab được nhớ khi mở lại app | Must |
-| RA02 | R1: chạm mặt nào Cú đọc đúng tên màu mặt đó; tìm được mặt bị khuất bằng nút xoay khối | Must |
-| RA03 | R2: chỉ chấp nhận đúng màu đối diện; khối xoay cho thấy hai mặt đối nhau | Must |
+| RA01 | Trang chủ chuyển được giữa ♟ Cờ vua và 🧊 Rubik, không làm hỏng bố cục phần cờ; tab được nhớ khi mở lại app | Must |
+| RA02 | R1: chạm mặt nào Cú đọc đúng tên màu mặt đó (theo hướng nhìn hiện tại); tìm được mặt bị khuất bằng nút xoay khối; gợi ý nhấp nháy đúng nút xoay | Must |
+| RA03 | R2: có hình hai mặt đối diện nối mũi tên; chỉ chấp nhận đúng màu đối diện | Must |
 | RA04 | R3: chỉ ô giữa được tính đúng; "Mặt này màu gì?" đúng theo ô giữa kể cả khi khối rối | Must |
-| RA05 | R4: tô đủ 9 ô đúng mẫu thì qua màn; không có âm báo lỗi | Must |
-| RA06 | R5: mỗi mũi tên xoay đúng tầng, đúng chiều; xáo N nước và đưa về như cũ được; gợi ý chỉ đúng mũi tên tiếp theo | Must |
-| RA07 | Bộ test mô hình khối M1–M7 đạt | Must |
-| RA08 | Khối 3D không bị méo khi xoay máy; mũi tên và nút ≥ 64px trên máy tính bảng | Must |
-| RA09 | Chạm loạn khi tầng đang quay: không quay chồng, không hỏng khối | Must |
+| RA05 | R4: tô lại thoải mái; Làm lại xoá cả mặt; gợi ý nhấp nháy một ô khác mẫu; đúng 9 ô thì hiện bảng thắng màn; không có âm báo lỗi | Must |
+| RA06 | R5: mỗi mũi tên xoay đúng tầng, đúng chiều theo mục 3.3; Lùi một nước, Làm lại đúng; gợi ý chỉ đúng mũi tên tiếp theo | Must |
+| RA07 | Bộ test mô hình khối M1–M12 đạt | Must |
+| RA08 | Khối 3D không bị méo khi xoay máy; mũi tên, nút, ô màu ≥ 64px trên máy tính bảng | Must |
+| RA09 | Chạm loạn (khi tầng đang quay, khi khối đang xoay hướng nhìn, bấm nhiều nút liền): không quay chồng, không hỏng khối, không kẹt | Must |
 | RA10 | Mọi câu thoại Rubik có giọng đọc (giọng máy hoặc MP3) và chạy được offline | Must |
+| RA11 | Thoát bài giữa chừng rồi vào lại: không mất sao các màn đã xong | Must |
+| RA12 | **Thử với bé** (mốc R-3): bé 5 tuổi tự chuyển sang tab Rubik và tự hoàn thành R1–R3 mà không cần bố mẹ hướng dẫn | Must |
 
 ---
 
@@ -189,10 +231,10 @@ Chỉ làm sau khi bé chơi thử xong giai đoạn 1 và bố mẹ đã có kh
 | Mốc | Nội dung | Điều kiện qua mốc |
 |---|---|---|
 | R-0 | Chốt spec này | Bạn duyệt |
-| R-1 | Mô hình khối + test M1–M7, khối 3D, tab Cờ vua / Rubik, bài R1, R2, R3 | RA01–RA04, RA07–RA10 |
-| R-2 | Bài R4 (tô màu), R5 (xoay tầng) | RA05, RA06 |
-| R-3 | Cho bé chơi thử R1–R5 | Bé tự chơi được, không quá khó |
-| R-4 | Giai đoạn 2: R6 Giải 2x2 với khối thật | Sau khi bạn duyệt lại phần này |
+| R-1 | Mô hình khối + test M1–M12; khối 3D (hướng nhìn, hoạt ảnh); tab Cờ vua / Rubik; bài R1, R2, R3 | RA01–RA04, RA07–RA11 |
+| R-2 | Bài R4 (tô mặt), R5 (xoay tầng) | RA05, RA06 |
+| R-3 | Cho bé chơi thử R1–R5 | RA12; ghi lại chỗ bé bị bí |
+| R-4 | Viết spec riêng `SPEC-rubik-2x2.md` (nếu muốn làm phần giải 2x2) | Bạn duyệt |
 
 ---
 
@@ -200,8 +242,7 @@ Chỉ làm sau khi bé chơi thử xong giai đoạn 1 và bố mẹ đã có kh
 
 | # | Câu hỏi | Mình đề xuất |
 |---|---|---|
-| 1 | Rubik đặt ở đâu trên trang chủ? | **Hàng chọn ♟ Cờ vua / 🧊 Rubik** ở trên cùng (hai lộ trình riêng, không xen nhau) |
-| 2 | Có làm giai đoạn 2 (giải 2x2 với khối thật) không? | **Có, nhưng sau** khi bé chơi thử R1–R5 và nhà đã có khối 2x2 |
-| 3 | Xoay khối bằng nút mũi tên hay vuốt? | **Nút mũi tên là chính**, vuốt là phụ (bé 5 tuổi vuốt 3D hay xoay nhầm) |
-| 4 | Bé đã có khối Rubik thật chưa (3x3 hay 2x2)? | Giai đoạn 1 không cần; giai đoạn 2 cần **khối 2x2** loại xoay nhẹ |
-| 5 | Màu theo bảng chuẩn quốc tế (trắng trên, xanh lá trước, đỏ phải)? | **Có**, vì khối Rubik bán ở Việt Nam hầu hết theo bảng màu này |
+| 1 | Rubik đặt ở đâu trên trang chủ? | **Hàng chọn ♟ Cờ vua / 🧊 Rubik** ở trên cùng (hai lộ trình riêng) |
+| 2 | Xoay khối bằng nút mũi tên hay vuốt? | **Chỉ nút mũi tên** ở bản này (bé 5 tuổi vuốt 3D hay xoay nhầm); thêm vuốt sau nếu cần |
+| 3 | Màu theo bảng chuẩn quốc tế (trắng trên, xanh lá trước, đỏ phải)? | **Có**, vì khối Rubik bán ở Việt Nam hầu hết theo bảng màu này |
+| 4 | Có muốn làm phần giải 2x2 (spec riêng) sau khi bé chơi thử không? | Quyết định sau mốc R-3 |
