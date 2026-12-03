@@ -67,3 +67,22 @@ test('xoá tiến độ: mất sao, giữ cài đặt âm thanh', () => {
   assert.equal(again.stars('rook'), 0);
   assert.equal(again.sound, false);
 });
+
+test('Chơi với Cú: lưu ván dở, ghi kết quả, dữ liệu hỏng bỏ qua (SPEC 6.3 — AC24)', () => {
+  const m = mem();
+  const s = createStore(m);
+  assert.equal(s.game, null);
+  s.saveGame({ history: ['fen1', 'fen2'], last: { from: 12, to: 28 } });
+  const again = createStore(m);
+  assert.deepEqual(again.game, { history: ['fen1', 'fen2'], last: { from: 12, to: 28 } });
+  again.recordResult('won');
+  again.recordResult('drawn');
+  const third = createStore(m);
+  assert.equal(third.game, null, 'xong ván thì xoá ván dở');
+  assert.deepEqual(third.stats, { played: 2, won: 1, lost: 0, drawn: 1 });
+  const bad = migrate({ version: 1, play: { game: { history: [1, 2] }, stats: { won: -3, played: 'x' } } });
+  assert.equal(bad.play.game, null);
+  assert.deepEqual(bad.play.stats, { played: 0, won: 0, lost: 0, drawn: 0 });
+  third.resetProgress();
+  assert.deepEqual(createStore(m).stats.played, 0);
+});

@@ -1,6 +1,6 @@
 # Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.5
 
-> Trạng thái: **ĐÃ CHỐT v0.5** (2026-12-02). Đã xong: mốc 1, mốc 3 (bản 0.3.1). Đang làm: bài Bàn cờ, Xếp quân, Chơi với Cú (mục 6.1–6.3). Còn: giọng MP3, mốc 2 (cho bé chơi thử).
+> Trạng thái: **ĐÃ CHỐT v0.5** (2026-12-02). Đã xong: mốc 1, 3, 3b, 3c (bản 0.5.0 — bài Bàn cờ, Xếp quân, Chơi với Cú). Còn: giọng MP3 (chờ cài Python + kiểm tra giấy phép), mốc 2 (cho bé chơi thử), mốc 4 (QA máy thật).
 
 ---
 
@@ -413,24 +413,31 @@ be-hoc-co/
 ├─ playwright.config.js
 ├─ .github/workflows/deploy.yml
 ├─ app/                    # ← thư mục được đưa lên GitHub Pages
-│  ├─ index.html, manifest.json, sw.js
+│  ├─ index.html, manifest.webmanifest, sw.js
 │  ├─ icons/
 │  ├─ pieces/              # 12 SVG cburnett (wK.svg … bP.svg)
 │  ├─ audio/               # MP3 câu thoại + manifest.json + CREDITS.md
-│  ├─ css/style.css
+│  ├─ fonts/               # Nunito (OFL)
+│  ├─ css/app.css
 │  └─ js/
 │     ├─ app.js            # điều hướng màn hình
 │     ├─ storage.js        # tiến độ, version, migrate
 │     ├─ sound.js          # âm thanh hiệu ứng
 │     ├─ speech.js         # MP3 trước, TTS dự phòng
-│     ├─ data.js           # NỘI DUNG bài học + câu thoại
-│     ├─ chess-rules.js    # luật đi (hàm thuần)
-│     └─ chess-game.js     # bàn cờ, sao, gợi ý, trạng thái màn
+│     ├─ content.js        # NỘI DUNG bài học + câu thoại
+│     ├─ chess-rules.js    # luật "Lấy ngôi sao" (hàm thuần)
+│     ├─ game.js           # bàn cờ, sao, gợi ý, trạng thái màn
+│     ├─ board-lessons.js  # bài Bàn cờ, bài Xếp quân (6.1, 6.2)
+│     ├─ chess-full.js     # luật cờ vua đầy đủ (6.3, perft)
+│     ├─ cu-ai.js          # Cú chơi rất dễ + gợi ý cho bé
+│     ├─ play.js           # màn Chơi với Cú
+│     └─ legacy/           # Rubik tô màu (bản nháp cũ, chưa dùng)
 ├─ scripts/
 │  ├─ serve.mjs            # chạy thử trên máy
-│  └─ gen-audio.py         # tạo MP3 bằng edge-tts (chạy trên máy, không chạy trong CI)
+│  ├─ make-icons.mjs       # tạo icon PNG từ icon.svg
+│  └─ gen-audio.py         # (chưa làm) tạo MP3 bằng edge-tts, chạy trên máy, không chạy trong CI
 └─ tests/
-   ├─ unit/                # node --test: luật đi, mọi màn giải được, storage/migrate
+   ├─ unit/                # node --test: luật đi, mọi màn giải được, perft, Cú, storage/migrate
    └─ ui/                  # Playwright: luồng chơi, chạm loạn, offline (cổng 4175)
 ```
 - Số phiên bản ghi ở 3 chỗ: `app.js`, `sw.js`, `package.json`. Có một test kiểm tra 3 chỗ này luôn khớp nhau.
@@ -484,8 +491,8 @@ be-hoc-co/
 | 1 | **Dựng repo:** `git init`, cấu trúc `app/`, `deploy.yml`, tạo repo GitHub `be-hoc-co`, bật GitHub Pages. **Bộ luật của cả 6 quân** (`chess-rules.js`, `solveLevel`) cùng toàn bộ test unit, làm ngay từ đầu. **Kiểm tra giấy phép TTS** trước khi commit MP3. **Làm trọn quân Xe:** màn chào, trang chủ, bàn 8x8, 4 màn Xe, gợi ý tăng dần, script tạo MP3 + MP3 cho các câu của Xe, lưu tiến độ, PWA cơ bản | AC02–AC08, AC10, AC12 (với 4 màn Xe), AC15, AC17–AC19 |
 | 2 | Cho 2–3 bé chơi thử mốc 1. Quan sát bé có hiểu lời Cú không, hay chạm sai ở đâu, tốc độ đọc có hợp không | AC01, AC02 với bé thật |
 | 3 | Thêm 5 quân còn lại (24 màn chơi), Góc bố mẹ, tạo MP3 cho toàn bộ câu thoại | Toàn bộ test unit + UI đạt. ✅ Đã mở đủ 6 quân (0.2.0) và thêm quân bạn (0.3.0); còn MP3 |
-| 3b | Bài Bàn cờ + bài Xếp quân (mục 6.1, 6.2) | AC20, AC21 |
-| 3c | Bộ luật đầy đủ + Chơi với Cú (mục 6.3) | AC22–AC24 |
+| 3b | Bài Bàn cờ + bài Xếp quân (mục 6.1, 6.2) | AC20, AC21. ✅ Bản 0.4.0 |
+| 3c | Bộ luật đầy đủ + Chơi với Cú (mục 6.3) | AC22–AC24. ✅ Bản 0.5.0 |
 | 4 | QA trên máy thật (iPad, iPad mini, Android tablet, máy tính): offline, xoay màn hình, âm thanh, lưu tiến độ | AC01–AC19 |
 | 5 | Công bố link cho nhóm phụ huynh | Phát hành |
 | 6 | Phiên bản 2 | Sau khi có phản hồi |

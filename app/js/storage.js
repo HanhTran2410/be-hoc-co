@@ -4,7 +4,8 @@
 export const KEY = 'beHocCo';
 export const DATA_VERSION = 1;
 
-export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true } });
+const noStats = () => ({ played: 0, won: 0, lost: 0, drawn: 0 });
+export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true }, play: { game: null, stats: noStats() } });
 
 /** Chuẩn hoá dữ liệu đọc được (mọi phiên bản cũ / hỏng) về đúng định dạng hiện tại. */
 export function migrate(raw) {
@@ -19,6 +20,16 @@ export function migrate(raw) {
     }
   }
   if (raw.settings && typeof raw.settings.sound === 'boolean') d.settings.sound = raw.settings.sound;
+  // Chơi với Cú (SPEC 6.3): ván dở = danh sách thế cờ (FEN) + nước vừa đi; số ván thắng / thua / hoà.
+  const g = raw.play?.game;
+  if (g && Array.isArray(g.history) && g.history.length > 0 && g.history.every((x) => typeof x === 'string')) {
+    const last = g.last && Number.isInteger(g.last.from) && Number.isInteger(g.last.to) ? { from: g.last.from, to: g.last.to } : null;
+    d.play.game = { history: g.history, last };
+  }
+  for (const k of Object.keys(d.play.stats)) {
+    const v = raw.play?.stats?.[k];
+    if (Number.isInteger(v) && v >= 0) d.play.stats[k] = v;
+  }
   return d;
 }
 
@@ -59,8 +70,14 @@ export function createStore(storage) {
     },
     get sound() { return data.settings.sound; },
     set sound(v) { data.settings.sound = !!v; save(); },
-    /** Xoá tiến độ (giữ cài đặt âm thanh). */
-    resetProgress() { data.chess = {}; save(); },
+    /** Xoá tiến độ (giữ cài đặt âm thanh): sao, ván dở và số ván với Cú. */
+    resetProgress() { data.chess = {}; data.play = { game: null, stats: noStats() }; save(); },
+    get game() { return data.play.game; },
+    saveGame(game) { data.play.game = game; save(); },
+    clearGame() { data.play.game = null; save(); },
+    get stats() { return data.play.stats; },
+    /** Ghi kết quả một ván với Cú: 'won' | 'lost' | 'drawn'. */
+    recordResult(r) { data.play.stats.played++; data.play.stats[r]++; data.play.game = null; save(); },
     /** Thử ghi để biết máy có lưu được không (dùng ở Góc bố mẹ). */
     checkWritable() { save(); return ok; },
   };

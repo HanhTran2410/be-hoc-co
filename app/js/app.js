@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 
 import { COURSE, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
@@ -8,6 +8,7 @@ import * as speech from './speech.js';
 import { Sound } from './sound.js';
 import { createLevel, renderDemo, pieceImg, STAR_SVG } from './game.js';
 import { createBoardLevel, createSetupLevel } from './board-lessons.js';
+import { createPlay } from './play.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -140,8 +141,16 @@ const Screens = {
           ${l.ready ? starsHtml(n, total) : '<span class="soon-tag">Sắp có</span>'}
         </button>`;
     }).join('');
-    $screen.innerHTML = `<div class="piece-grid">${cards}</div>`;
-    $$('.piece-card').forEach((b) => b.onclick = () => {
+    const s = store.stats;
+    const playCard = `
+        <button class="piece-card play-card ${store.game ? 'resume' : ''}" data-id="play">
+          <span class="play-ic">${pieceImg('w', 'K')}${pieceImg('b', 'K')}</span>
+          <span class="name">Chơi với Cú</span>
+          <span class="soon-tag">${store.game ? 'Chơi tiếp ván dở' : s.won ? `Thắng ${s.won} ván` : 'Ván cờ thật'}</span>
+        </button>`;
+    $screen.innerHTML = `<div class="piece-grid">${cards}${playCard}</div>`;
+    $('.play-card').onclick = () => { Sound.click(); go('play'); };
+    $$('.piece-card:not(.play-card)').forEach((b) => b.onclick = () => {
       const l = lessonById(b.dataset.id);
       Sound.click();
       if (!l.ready) { speech.say('common.comingSoon'); return; }
@@ -202,6 +211,27 @@ const Screens = {
     $('#restart').onclick = () => { Sound.click(); game.restart(); };
   },
 
+  play() {
+    setTitle('Chơi với Cú');
+    $screen.innerHTML = '<div class="board-wrap" id="level"></div>';
+    $side.innerHTML = `
+      <div class="hud" id="hud"></div>
+      <div class="side-row">
+        <button class="btn" id="undo" aria-label="Đi lại">↩ Đi lại</button>
+        <button class="btn" id="hint" aria-label="Gợi ý">💡 Gợi ý</button>
+      </div>
+      <button class="btn" id="new-game" aria-label="Ván mới">🔄 Ván mới</button>`;
+    const learnedAll = COURSE.every((l) => store.stars(l.id) >= l.levels.length);
+    const game = createPlay($('#level'), {
+      speech, sound: Sound, store, hud: $('#hud'), learnedAll,
+      onEnd: (result) => showGameEnd(result, game),
+    });
+    current = game;
+    $('#undo').onclick = () => { Sound.click(); game.undo(); };
+    $('#hint').onclick = () => { Sound.click(); game.hint(); };
+    $('#new-game').onclick = () => { Sound.click(); confirmNewGame(game); };
+  },
+
   parents() {
     setTitle('Góc bố mẹ');
     const rows = COURSE.map((l) => `<tr><td>${lessonIcon(l, 'tiny')} ${l.name}</td>
@@ -212,7 +242,8 @@ const Screens = {
         : '⚠️ Chưa có file giọng đọc và máy không có giọng tiếng Việt: bạn Cú chỉ hiện chữ.';
     $screen.innerHTML = `
       <div class="parents">
-        <section><h3>⭐ Tiến độ của bé</h3><table class="progress">${rows}</table>
+        <section><h3>⭐ Tiến độ của bé</h3><table class="progress">${rows}
+          <tr id="play-stats"><td>${pieceImg('w', 'K', 'tiny')} Chơi với Cú</td><td>${store.stats.played} ván: thắng ${store.stats.won}, thua ${store.stats.lost}, hoà ${store.stats.drawn}</td></tr></table>
           ${store.checkWritable() ? '' : '<p class="warn" id="no-save">⚠️ Máy này không lưu được tiến độ (có thể đang ở chế độ ẩn danh).</p>'}
         </section>
         <section><h3>📶 Chơi không cần mạng</h3><p id="offline-status">Đang kiểm tra…</p></section>
@@ -221,16 +252,17 @@ const Screens = {
           <li>Mỗi ngày khoảng 10 phút là đủ. Dừng khi bé còn đang vui.</li>
           <li>Vài buổi đầu ngồi cạnh bé, khen khi bé làm đúng. Đừng chỉ hộ ngay, bạn Cú sẽ gợi ý dần.</li>
           <li>Học xong một quân, bày bàn cờ thật cho bé cầm quân đó đi thử.</li>
-          <li>Đây là trò luyện cách đi quân, chưa phải một ván cờ vua đầy đủ.</li>
+          <li>Các bài học chỉ luyện cách đi quân. Học xong, bé chơi ván cờ đầy đủ với bạn Cú — Cú cố tình chơi rất dễ.</li>
+          <li>Khi chơi với Cú: phong cấp luôn thành Hậu; không tính hoà do lặp nước hay luật 50 nước.</li>
         </ul></section>
-        <section><h3>♻️ Xoá tiến độ</h3><button class="btn danger" id="reset">Xoá toàn bộ sao của 6 quân cờ</button></section>
+        <section><h3>♻️ Xoá tiến độ</h3><button class="btn danger" id="reset">Xoá toàn bộ sao, ván dở và số ván với Cú</button></section>
         <section class="credits"><h3>ℹ️ Thông tin</h3>
           <p>Bé Học Cờ ${APP_VERSION} — miễn phí, không quảng cáo, không tài khoản, không gửi dữ liệu đi đâu. Tiến độ chỉ lưu trên máy này.</p>
           <p>Hình quân cờ: bộ "cburnett" của Colin M.L. Burnett, giấy phép GPLv2 trở lên. Ứng dụng phát hành theo giấy phép GPL-2.0-or-later.</p>
         </section>
       </div>`;
     $('#reset').onclick = () => {
-      if (!confirm('Xoá toàn bộ sao bé đã đạt được ở 6 quân cờ? Cài đặt âm thanh được giữ lại.')) return;
+      if (!confirm('Xoá toàn bộ sao bé đã đạt được, ván cờ đang chơi dở và số ván với Cú? Cài đặt âm thanh được giữ lại.')) return;
       if (!confirm('Chắc chắn xoá? Không lấy lại được đâu.')) return;
       store.resetProgress();
       render();
@@ -256,7 +288,7 @@ function showWin(l, i) {
       <div class="row">
         <button class="btn" data-a="replay">🔄 Chơi lại</button>
         <button class="btn primary big" data-a="next">${!last ? 'Màn tiếp ▶'
-          : nextLesson ? `${nextLesson.kind ? 'Học bài' : 'Học quân'} ${nextLesson.name} ${lessonIcon(nextLesson, 'inline')}` : 'Về trang chủ 🏠'}</button>
+          : nextLesson ? `${nextLesson.kind ? 'Học bài' : 'Học quân'} ${nextLesson.name} ${lessonIcon(nextLesson, 'inline')}` : `Chơi với Cú ${pieceImg('w', 'K', 'inline')}`}</button>
       </div>
     </div>`;
   ov.dataset.first = String(first);
@@ -265,18 +297,59 @@ function showWin(l, i) {
   once($('[data-a=next]', ov), () => {
     Sound.click();
     if (!last) return replace('level', l.id, i + 1);
-    stack = [{ name: 'home', args: [] }];
-    if (nextLesson) {
-      if (nextLesson.kind) replace('level', nextLesson.id, firstUndone(nextLesson));
-      else replace('intro', nextLesson.id);
-      return;
-    }
+    // Sang bài tiếp theo: ngăn xếp = [trang chủ, bài mới] để nút ⬅ quay về trang chủ.
+    const to = !nextLesson ? { name: 'play', args: [] } // học xong hết → chơi với Cú (SPEC 6.3)
+      : nextLesson.kind ? { name: 'level', args: [nextLesson.id, firstUndone(nextLesson)] }
+        : { name: 'intro', args: [nextLesson.id] };
+    stack = [{ name: 'home', args: [] }, to];
     navLock = false;
     render();
   });
   confetti();
   Sound.win();
   speech.say(allDone ? 'common.allDone' : last ? [l.kind ? 'common.lessonDone' : 'common.pieceDone', 'common.nextPiece'] : 'common.levelDone');
+}
+
+/** Kết thúc ván với Cú (SPEC 6.3): thắng có pháo hoa; thua / hoà nói nhẹ nhàng, không trừ gì. */
+function showGameEnd(result, game) {
+  store.recordResult(result);
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.dataset.result = result;
+  const title = { won: 'Con thắng rồi!', lost: 'Cú thắng ván này', drawn: 'Hoà rồi!' }[result];
+  ov.innerHTML = `
+    <div class="win-card game-end" role="dialog" aria-label="${title}">
+      <div class="win-star">${result === 'won' ? STAR_SVG : pieceImg(result === 'lost' ? 'b' : 'w', 'K')}</div>
+      <h2>${title}</h2>
+      <div class="row">
+        <button class="btn" data-a="look">👀 Xem bàn cờ</button>
+        <button class="btn primary big" data-a="new">🔄 Ván mới</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  once($('[data-a=look]', ov), () => { Sound.click(); ov.remove(); });
+  once($('[data-a=new]', ov), () => { Sound.click(); ov.remove(); game.newGame(); });
+  if (result === 'won') { confetti(); Sound.win(); }
+  speech.say({ won: 'play.win', lost: 'play.lose', drawn: 'play.draw' }[result]);
+}
+
+/** Hỏi lại một lần trước khi bỏ ván đang chơi (SPEC 6.3). */
+function confirmNewGame(game) {
+  if (game.over) { game.newGame(); return; }
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `
+    <div class="win-card" role="dialog" aria-label="Ván mới?">
+      <h2>Chơi ván mới?</h2>
+      <div class="row">
+        <button class="btn" data-a="keep">↩ Chơi tiếp</button>
+        <button class="btn primary big" data-a="new">🔄 Ván mới</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  once($('[data-a=keep]', ov), () => { Sound.click(); ov.remove(); });
+  once($('[data-a=new]', ov), () => { Sound.click(); ov.remove(); game.newGame(); });
+  speech.say('play.confirmNew');
 }
 
 // Góc bố mẹ: nhấn giữ 3 giây → câu hỏi phép nhân chọn 1 trong 4 (SPEC mục 7).

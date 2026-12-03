@@ -22,9 +22,9 @@ const line = (page) => page.locator('#bubble');
 test('trang chủ: Bàn cờ → 6 quân → Xếp quân, tất cả đều mở', async ({ page }) => {
   await page.goto('./');
   await page.click('#start');
-  await expect(page.locator('.piece-card')).toHaveCount(COURSE.length);
+  await expect(page.locator('.piece-card')).toHaveCount(COURSE.length + 1);
   expect(await page.locator('.piece-card').evaluateAll((els) => els.map((e) => e.dataset.id)))
-    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup']);
+    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'play']);
   await expect(page.locator('.piece-card.soon')).toHaveCount(0);
 });
 
@@ -56,7 +56,7 @@ test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → X�
       if (!last) await expect(next).toContainText('Màn tiếp');
       else if (nextL) await expect(next).toContainText(`${nextL.kind ? 'Học bài' : 'Học quân'} ${nextL.name}`);
       else {
-        await expect(next).toContainText('Về trang chủ');
+        await expect(next).toContainText('Chơi với Cú');
         await expect(line(page)).toHaveAttribute('data-line', 'common.allDone');
       }
       await page.click('.overlay [data-a=next]');
@@ -67,6 +67,9 @@ test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → X�
     }
   }
   expect(played).toBe(27);
+  // Học xong hết → sang "Chơi với Cú"; nút ⬅ quay về trang chủ.
+  await expect(page.locator('#title')).toHaveText('Chơi với Cú');
+  await page.click('#btn-back');
   await expect(page.locator('#title')).toHaveText('Bé Học Cờ');
   await expect(page.locator('.piece-card.done')).toHaveCount(COURSE.length);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('beHocCo')).chess);
