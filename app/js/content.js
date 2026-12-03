@@ -3,11 +3,13 @@
 // Toạ độ ghi theo ký hiệu cờ vua: a1 là góc dưới bên trái, phía quân trắng.
 
 import { RUBIK_LINES, RUBIK_COURSE, rubikParentGuide } from './rubik/rubik-content.js';
+import { RULE_LINES, RULE_LESSONS } from './rule-content.js';
 
 export { RUBIK_COURSE, rubikParentGuide };
 
 export const LINES = {
   ...RUBIK_LINES,
+  ...RULE_LINES,
   // Chung
   'common.welcome': 'Xin chào con! Mình là bạn Cú. Mình cùng học cờ vua nhé!',
   'common.choosePiece': 'Con chọn một quân cờ để học nhé!',
@@ -226,8 +228,12 @@ export const LESSONS = [
 export const BOARD_LESSON = { id: 'board', kind: 'board', name: 'Bàn cờ', ready: true, levels: [{ say: 'board.level.1' }, { say: 'board.level.2' }] };
 export const SETUP_LESSON = { id: 'setup', kind: 'setup', name: 'Xếp quân', ready: true, levels: [{ say: 'setup.level.1' }] };
 
-/** Thứ tự học trên trang chủ: Bàn cờ → 6 quân → Xếp quân. */
-export const COURSE = [BOARD_LESSON, ...LESSONS, SETUP_LESSON];
+/** Phần cơ bản: Bàn cờ → 6 quân → Xếp quân (học xong phần này thì Cú không nhắc "học quân trước" nữa). */
+export const BASIC_COURSE = [BOARD_LESSON, ...LESSONS, SETUP_LESSON];
+
+/** Thứ tự học trên trang chủ: phần cơ bản → các bài Luật đặc biệt (SPEC-luat-2nguoi 2.1). */
+export const COURSE = [...BASIC_COURSE, ...RULE_LESSONS];
+export { RULE_LESSONS };
 
 /** Bài xếp quân: thứ tự các nhóm và ô đúng của quân trắng (SPEC 6.2). */
 export const SETUP_GROUPS = [

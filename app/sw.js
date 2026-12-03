@@ -4,7 +4,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.16.0';
+const VERSION = '0.17.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -34,6 +34,8 @@ const ASSETS = [
   'js/play.js',
   'js/board-view.js',
   'js/two.js',
+  'js/rule-content.js',
+  'js/rule-lessons.js',
   'js/rubik/rubik-content.js',
   'js/rubik/rubik-lessons.js',
   'js/rubik/rubik-model.js',
@@ -349,7 +351,38 @@ const ASSETS = [
   'audio/rubik-whichColor.mp3',
   'audio/rubik-yourTurn.mp3',
   'audio/rule-castled.mp3',
+  'audio/rule-check-1-hint.mp3',
+  'audio/rule-check-1.mp3',
+  'audio/rule-check-2-hint.mp3',
+  'audio/rule-check-2.mp3',
+  'audio/rule-check-3-hint.mp3',
+  'audio/rule-check-3.mp3',
+  'audio/rule-check-4-hint.mp3',
+  'audio/rule-check-4.mp3',
+  'audio/rule-check-5.mp3',
+  'audio/rule-check-done.mp3',
+  'audio/rule-check-notCheck.mp3',
   'audio/rule-enPassant.mp3',
+  'audio/rule-learnFirst.mp3',
+  'audio/rule-mate-1-hint.mp3',
+  'audio/rule-mate-1.mp3',
+  'audio/rule-mate-2-hint.mp3',
+  'audio/rule-mate-2.mp3',
+  'audio/rule-mate-3-hint.mp3',
+  'audio/rule-mate-3.mp3',
+  'audio/rule-mate-done.mp3',
+  'audio/rule-mate-end.mp3',
+  'audio/rule-mate-noCheck.mp3',
+  'audio/rule-mate-notYet.mp3',
+  'audio/rule-pickWhite.mp3',
+  'audio/rule-review-block.mp3',
+  'audio/rule-review-done.mp3',
+  'audio/rule-review-eat.mp3',
+  'audio/rule-review-run.mp3',
+  'audio/rule-save-block.mp3',
+  'audio/rule-save-eat.mp3',
+  'audio/rule-save-run.mp3',
+  'audio/rule-tryAgain.mp3',
   'audio/setup-ask-B.mp3',
   'audio/setup-ask-K.mp3',
   'audio/setup-ask-N.mp3',

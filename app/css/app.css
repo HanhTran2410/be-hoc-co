@@ -564,3 +564,21 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .board.two { position: relative; }
 .two-banner { position: absolute; top: 6px; left: 50%; transform: translateX(-50%) rotate(180deg); z-index: 6; pointer-events: none; display: flex; align-items: center; gap: 6px; background: #2f2f3a; color: #fff; border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: 18px; opacity: .93; white-space: nowrap; }
 .two-banner .chip-pc { width: 26px; height: 26px; filter: invert(1); }
+
+/* Bài Luật đặc biệt (SPEC-luat-2nguoi phần A) */
+.rule-ic { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.rule-ic.big { font-size: 64px; height: 88px; }
+.rule-ic.tiny { font-size: 18px; }
+.rule-ic.inline { font-size: 1em; }
+.sq.attacker { box-shadow: inset 0 0 0 5px #f08a24 !important; }
+.rule-review { display: flex; gap: 14px; justify-content: center; align-items: flex-start; --mw: min(calc((100vw - var(--side) - 5 * var(--gap)) / 3 - 26px), calc(100dvh - var(--top) - 150px), 260px); }
+.rule-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border: 3px solid var(--line); border-radius: 18px; background: #fff; font: inherit; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 var(--line); }
+.rule-card.seen { border-color: var(--primary); background: #eefbea; }
+.rule-card.flash { animation: flash .6s ease-in-out infinite alternate; }
+.board.mini { width: var(--mw); height: var(--mw); pointer-events: none; box-shadow: none; }
+.board.mini .coord { display: none; }
+.board.mini .sq.attacker { box-shadow: inset 0 0 0 3px #f08a24 !important; }
+@media (orientation: portrait) and (max-width: 599px) {
+  .rule-review { gap: 8px; --mw: calc((100vw - 16px - 16px - 3 * 16px) / 3); }
+  .rule-card { font-size: 16px; padding: 6px; gap: 4px; }
+}

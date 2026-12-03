@@ -1,0 +1,72 @@
+// NỘI DUNG bài "Luật đặc biệt" (SPEC-luat-2nguoi phần A): thế cờ, mục tiêu, nước đạt mục tiêu, câu nói của Cú.
+// Mỗi màn: fen (bé cầm trắng), goal, win = TOÀN BỘ nước hợp lệ đạt mục tiêu (test L2 so với bộ luật),
+// say (giới thiệu), wrong (câu khi đi chưa đúng), hint (câu gợi ý rõ hơn), done (câu khi làm đúng),
+// mark = { ô: lớp } (tô thêm: quân đang chiếu…), long = câu "done" dài → chờ Cú nói xong mới sang màn thắng.
+
+export const RULE_LESSONS = [
+  {
+    id: 'check', kind: 'rule', icon: '⚠️', name: 'Chiếu', ready: true,
+    levels: [
+      { fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1', goal: 'check', win: ['a1a8'],
+        say: 'rule.check.1', wrong: 'rule.check.notCheck', hint: 'rule.check.1.hint', done: 'rule.check.done' },
+      { fen: '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1', goal: 'escape', win: ['e1d1', 'e1f1', 'e1d2', 'e1f2'], mark: { e8: 'attacker' },
+        say: 'rule.check.2', hint: 'rule.check.2.hint', done: 'rule.save.run', long: true },
+      { fen: '6k1/5ppp/8/8/8/8/5PPP/R3r1K1 w - - 0 1', goal: 'escape', win: ['a1e1'], mark: { e1: 'attacker' },
+        say: 'rule.check.3', hint: 'rule.check.3.hint', done: 'rule.save.eat', long: true },
+      { fen: '6k1/5ppp/8/8/8/8/4BPPP/r5K1 w - - 0 1', goal: 'escape', win: ['e2f1', 'e2d1'], mark: { a1: 'attacker' },
+        say: 'rule.check.4', hint: 'rule.check.4.hint', done: 'rule.save.block', long: true },
+      // Màn ôn: 3 thẻ là ảnh thu nhỏ của màn 2 / 3 / 4.
+      { review: [{ key: 'run', from: 1 }, { key: 'eat', from: 2 }, { key: 'block', from: 3 }],
+        say: 'rule.check.5', hint: 'rule.check.5', done: 'rule.review.done', long: true },
+    ],
+  },
+  {
+    id: 'mate', kind: 'rule', icon: '🏁', name: 'Chiếu hết', ready: true,
+    levels: [
+      { fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', goal: 'mate', win: ['a1a8'],
+        say: 'rule.mate.1', hint: 'rule.mate.1.hint', done: 'rule.mate.done' },
+      { fen: '4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1', goal: 'mate', win: ['b1b8'],
+        say: 'rule.mate.2', hint: 'rule.mate.2.hint', done: 'rule.mate.done' },
+      { fen: '4k3/8/4K3/8/8/8/8/7Q w - - 0 1', goal: 'mate', win: ['h1h8', 'h1a8'],
+        say: 'rule.mate.3', hint: 'rule.mate.3.hint', done: 'rule.mate.end', long: true },
+    ],
+  },
+];
+
+export const REVIEW_NAME = { run: '🏃 Chạy', eat: '🍽️ Ăn', block: '🛡️ Chắn' };
+
+export const RULE_LINES = {
+  'rule.learnFirst': 'Con học bài này được, nhưng Cú khuyên mình làm quen với các quân cờ trước nhé!',
+  'rule.pickWhite': 'Con chạm vào một quân trắng của con nhé!',
+  'rule.tryAgain': 'Chưa đúng rồi. Con thử nước khác nhé!',
+
+  'rule.check.1': 'Khi quân bên kia đang tấn công Vua, Vua bị chiếu! Con hãy dùng Xe chiếu Vua đen nhé.',
+  'rule.check.notCheck': 'Nước này chưa chiếu Vua đen. Con thử lại nhé!',
+  'rule.check.1.hint': 'Xe đi thẳng. Con đưa Xe lên tới hàng có Vua đen nhé!',
+  'rule.check.done': 'Chiếu! Xe đang tấn công Vua đen rồi!',
+  'rule.check.2': 'Ôi, Vua trắng bị chiếu rồi! Xe đen đang tấn công Vua. Có 3 cách cứu Vua: chạy đi, ăn quân đang chiếu, hoặc lấy quân khác chắn đường. Lần này, con cho Vua chạy đi nhé!',
+  'rule.check.2.hint': 'Con chạm vào Vua trắng, rồi chạm vào một chấm xanh.',
+  'rule.save.run': 'Vua chạy thoát rồi! Đó là cách thứ nhất: chạy đi.',
+  'rule.check.3': 'Vua trắng lại bị chiếu! Lần này Vua không chạy được. Con dùng Xe trắng ăn quân đang chiếu nhé!',
+  'rule.check.3.hint': 'Con chạm vào Xe trắng, rồi ăn Xe đen.',
+  'rule.save.eat': 'Ăn được quân đang chiếu rồi! Đó là cách thứ hai: ăn quân đang chiếu.',
+  'rule.check.4': 'Vua trắng bị chiếu, không chạy được, cũng không ăn được. Con lấy Tượng chắn đường nhé!',
+  'rule.check.4.hint': 'Con chạm vào Tượng trắng, rồi đặt Tượng vào giữa Xe đen và Vua trắng.',
+  'rule.save.block': 'Chắn được rồi! Đó là cách thứ ba: lấy quân khác chắn đường.',
+  'rule.check.5': 'Khi Vua bị chiếu, con có thể làm gì? Con chạm vào từng hình nhé!',
+  'rule.review.run': 'Chạy đi! Vua chạy sang ô an toàn.',
+  'rule.review.eat': 'Ăn quân đang chiếu!',
+  'rule.review.block': 'Chắn đường! Lấy quân khác đứng chắn ở giữa.',
+  'rule.review.done': 'Đúng rồi! Có 3 cách cứu Vua: chạy, ăn, chắn.',
+
+  'rule.mate.1': 'Chiếu mà Vua bên kia không cứu được: không chạy được, không ăn được, không chắn được. Gọi là chiếu hết! Chiếu hết là thắng. Con tìm nước chiếu hết bằng Xe nhé!',
+  'rule.mate.1.hint': 'Vua đen bị chính các Tốt đen chắn đường. Con đưa Xe lên hàng cuối cùng nhé!',
+  'rule.mate.notYet': 'Chiếu rồi, nhưng Vua bên kia vẫn cứu được. Con tìm nước khác nhé!',
+  'rule.mate.noCheck': 'Nước này chưa chiếu Vua đen. Con thử lại nhé!',
+  'rule.mate.done': 'Chiếu hết! Vua đen không chạy đi đâu được nữa. Con thắng rồi!',
+  'rule.mate.2': 'Hai Xe giúp nhau nhé! Một Xe đã chắn hàng thứ bảy rồi. Con tìm nước chiếu hết bằng Xe còn lại.',
+  'rule.mate.2.hint': 'Con đưa Xe ở dưới lên hàng cuối cùng, hàng có Vua đen.',
+  'rule.mate.3': 'Hậu và Vua trắng cùng giúp nhau! Con tìm nước chiếu hết bằng Hậu nhé.',
+  'rule.mate.3.hint': 'Hậu đi thẳng và đi chéo được. Con đưa Hậu lên hàng cuối cùng nhé!',
+  'rule.mate.end': 'Chiếu hết! Nhớ nhé: có chiếu chưa chắc đã thắng. Chỉ khi Vua không cứu được nữa mới là chiếu hết.',
+};

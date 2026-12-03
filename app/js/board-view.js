@@ -8,7 +8,7 @@ import { pieceImg } from './game.js';
  * HTML các ô của bàn cờ. opts: { selected: ô | null, last: {from,to} | null, flash: {from,to} | null,
  * flip: true = quân đen vẽ xoay 180° (Ngồi đối diện) }.
  */
-export function boardHtml(pos, { selected = null, last = null, flash = null, flip = false } = {}) {
+export function boardHtml(pos, { selected = null, last = null, flash = null, flip = false, marks = null } = {}) {
   const st = gameStatus(pos);
   const targets = new Map(selected == null ? [] : legalMoves(pos).filter((m) => m.from === selected).map((m) => [m.to, m]));
   const checkSq = st.check ? kingSquare(pos, pos.turn) : -1;
@@ -23,6 +23,7 @@ export function boardHtml(pos, { selected = null, last = null, flash = null, fli
       if (targets.has(i)) cls.push(piece || targets.get(i).ep ? 'eat' : 'dot');
       if (i === checkSq) cls.push('check');
       if (flash && (i === flash.from || i === flash.to)) cls.push('flash');
+      if (marks?.[sqName(i)]) cls.push(marks[sqName(i)]);
       let inner = '';
       if (f === 0) inner += `<span class="coord r">${r + 1}</span>`;
       if (r === 0) inner += `<span class="coord f">${'abcdefgh'[f]}</span>`;

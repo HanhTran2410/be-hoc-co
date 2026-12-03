@@ -1,8 +1,8 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.16.0';
+export const APP_VERSION = '0.17.0';
 
-import { COURSE, RUBIK_COURSE, LINES, PRAISE, introLines, rubikParentGuide } from './content.js';
+import { COURSE, BASIC_COURSE, RUBIK_COURSE, LINES, PRAISE, introLines, rubikParentGuide } from './content.js';
 import { createStore } from './storage.js';
 import * as speech from './speech.js';
 import { Sound } from './sound.js';
@@ -10,6 +10,7 @@ import { createLevel, renderDemo, pieceImg, STAR_SVG } from './game.js';
 import { createBoardLevel, createSetupLevel } from './board-lessons.js';
 import { createPlay } from './play.js';
 import { createTwo } from './two.js';
+import { createRuleLevel } from './rule-lessons.js';
 import { createRubikLevel } from './rubik/rubik-lessons.js';
 import { notices, onNotices, checkUpdate, applyUpdate, startNotices } from './notices.js';
 
@@ -49,9 +50,11 @@ const CUBE_ICON = (() => {
 function lessonIcon(l, cls) {
   if (l.kind === 'rubik') return `<span class="cube-ic ${cls}">${CUBE_ICON}</span>`;
   if (l.kind === 'board') return `<span class="mini-board ${cls}" aria-hidden="true">${'<i></i>'.repeat(16)}</span>`;
+  if (l.kind === 'rule') return `<span class="rule-ic ${cls}" aria-hidden="true">${l.icon}</span>`;
   if (l.kind === 'setup') return `<span class="setup-ic ${cls}">${pieceImg('w', 'R')}${pieceImg('w', 'N')}${pieceImg('w', 'B')}</span>`;
   return pieceImg('w', l.piece, cls);
 }
+const learnedBasics = () => BASIC_COURSE.every((l) => store.stars(l.id) >= l.levels.length);
 const firstUndone = (l) => Math.max(0, l.levels.findIndex((_, i) => !store.isDone(l.id, i)));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -252,9 +255,9 @@ const Screens = {
         <button class="btn" id="hint" aria-label="Gợi ý">💡 Gợi ý</button>
         <button class="btn" id="restart" aria-label="Chơi lại">🔄 Chơi lại</button>
       </div>`;
-    const create = l.kind === 'board' ? createBoardLevel : l.kind === 'setup' ? createSetupLevel : l.kind === 'rubik' ? createRubikLevel : createLevel;
+    const create = l.kind === 'board' ? createBoardLevel : l.kind === 'setup' ? createSetupLevel : l.kind === 'rubik' ? createRubikLevel : l.kind === 'rule' ? createRuleLevel : createLevel;
     const game = create($('#level'), {
-      lesson: l, level, index: i, speech, sound: Sound, hud: $('#hud'), store,
+      lesson: l, level, index: i, speech, sound: Sound, hud: $('#hud'), store, learnFirst: l.kind === 'rule' && !learnedBasics(),
       onWin: () => showWin(l, i),
     });
     current = game;
@@ -272,7 +275,7 @@ const Screens = {
         <button class="btn" id="hint" aria-label="Gợi ý">💡 Gợi ý</button>
       </div>
       <button class="btn" id="new-game" aria-label="Ván mới">🔄 Ván mới</button>`;
-    const learnedAll = COURSE.every((l) => store.stars(l.id) >= l.levels.length);
+    const learnedAll = learnedBasics();
     const game = createPlay($('#level'), {
       speech, sound: Sound, store, hud: $('#hud'), learnedAll,
       onEnd: (result, level) => showGameEnd(result, level, game),

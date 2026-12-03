@@ -204,10 +204,10 @@ test('ván dở được lưu: tải lại app, vào lại "Chơi với Cú" th�
   await expect(line(page)).toHaveAttribute('data-line', 'play.resume');
 });
 
-test('học xong bài cuối cùng → nút "Chơi với Cú"', async ({ page }) => {
+test('học xong hết các bài (kể cả bài luật) → nút "Chơi với Cú"', async ({ page }) => {
   await page.goto('./');
   await page.evaluate(async () => {
-    const ids = { board: 2, rook: 5, bishop: 4, queen: 3, king: 4, knight: 4, pawn: 4 };
+    const ids = { board: 2, rook: 5, bishop: 4, queen: 3, king: 4, knight: 4, pawn: 4, check: 5, mate: 3 };
     const chess = Object.fromEntries(Object.entries(ids).map(([id, n]) => [id, { levelsDone: Array(n).fill(true), stars: n }]));
     localStorage.setItem('beHocCo', JSON.stringify({ version: 1, chess, settings: { sound: true } }));
   });

@@ -19,12 +19,12 @@ async function openLevel(page, id, n) {
 const tap = (page, sq) => page.click(`#board .sq[data-sq=${sq}]`);
 const line = (page) => page.locator('#bubble');
 
-test('trang chủ: Bàn cờ → 6 quân → Xếp quân, tất cả đều mở', async ({ page }) => {
+test('trang chủ: Bàn cờ → 6 quân → Xếp quân → bài luật, tất cả đều mở', async ({ page }) => {
   await page.goto('./');
   await page.click('#start');
   await expect(page.locator('.piece-card')).toHaveCount(COURSE.length + 2);
   expect(await page.locator('.piece-card').evaluateAll((els) => els.map((e) => e.dataset.id)))
-    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'play', 'two']);
+    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'check', 'mate', 'play', 'two']);
   await expect(page.locator('.piece-card.soon')).toHaveCount(0);
 });
 
@@ -32,10 +32,11 @@ test('trang chủ: Bàn cờ → 6 quân → Xếp quân, tất cả đều mở
 function taps(l, i, lv) {
   if (l.kind === 'board') return i === 0 ? ['h1'] : ['a1', 'b1', 'c1', 'd1', 'e1', 'a2'];
   if (l.kind === 'setup') return ['a1', 'h1', 'b1', 'g1', 'c1', 'f1', 'd1', 'e1', 'a2'];
+  if (l.kind === 'rule') return lv.review ? [] : [lv.win[0].slice(0, 2), lv.win[0].slice(2, 4)];
   return solve(initialState({ ...lv, piece: l.piece })).map(name);
 }
 
-test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → Xếp quân, rồi "học xong hết" (AC11, AC20, AC21)', async ({ page }) => {
+test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → Xếp quân → Chiếu, Chiếu hết, rồi "học xong hết" (AC11, AC20, AC21)', async ({ page }) => {
   test.setTimeout(300_000);
   await page.goto('./');
   await page.click('#start');
@@ -48,7 +49,8 @@ test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → X�
         await expect(page.locator('#board')).toHaveAttribute('data-level-state', 'playing');
         await tap(page, sq);
       }
-      await expect(page.locator('.overlay .win-card')).toBeVisible();
+      if (lv.review) for (const c of lv.review) await page.click(`.rule-card[data-key=${c.key}]`);
+      await expect(page.locator('.overlay .win-card')).toBeVisible({ timeout: 8000 });
       played++;
       const last = i + 1 === l.levels.length;
       const nextL = COURSE[k + 1];
@@ -66,7 +68,7 @@ test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → X�
       }
     }
   }
-  expect(played).toBe(27);
+  expect(played).toBe(35);
   // Học xong hết → sang "Chơi với Cú"; nút ⬅ quay về trang chủ.
   await expect(page.locator('#title')).toHaveText('Chơi với Cú');
   await page.click('#btn-back');
