@@ -1,6 +1,6 @@
 # Bé Học Rubik — Giải khối thật theo trường hợp — Đặc tả (Spec) v0.2
 
-> Trạng thái: **CHỜ DUYỆT v0.2**. Chưa code cho đến khi chốt.
+> Trạng thái: **ĐÃ CHỐT v0.2**. K-1 ✅: `rubik-cases.js` + test C1–C5 — đủ: 2.000 / 2.000 khối, vét hết 62.208 trạng thái tầng trên, 20 / 12 / 8 biến thể viên ở tầng 1–2.
 > Mở rộng [SPEC-rubik-tang.md](SPEC-rubik-tang.md) (bản 0.12.0: T1–T3 luyện trên màn hình, đã chạy). Nguyên tắc chung (bạn Cú, giọng đọc, không có "thua", gợi ý tăng dần, offline, khối CSS 3D kiểu C) giữ nguyên.
 
 ---
@@ -292,7 +292,7 @@ Các thẻ T1–T3 hiện có đổi tên thành **"Luyện Tầng 1/2/3 trên m
 | Mốc | Nội dung | Điều kiện qua mốc |
 |---|---|---|
 | K-0 ✅ | Chốt cách cầm, ký hiệu, quy trình 7 bước, chạy thử 2.000 / 2.000 | Bạn duyệt spec này |
-| K-1 | `rubik-cases.js` + hình từ mô hình + test C1, C2a, C2b, C3, C5 — chưa giao diện | Test đạt |
+| K-1 ✅ | `rubik-cases.js` + hình từ mô hình + test C1, C2a, C2b, C3, C5 — chưa giao diện | Test đạt |
 | K-2 | Bài "Giải Rubik là gì?" + màn khối thật + Tầng 1 với khối thật | **Bạn cho bé thử** (KA06 phần tầng 1) |
 | K-3 | Tầng 2, Tầng 3 với khối thật | KA01–KA05, KA07 |
 | K-4 | Góc bố mẹ, lưu dở, kiểm tra thiết bị, đổi tên thẻ luyện trên máy | KA08, KA09 |

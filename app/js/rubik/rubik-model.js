@@ -171,3 +171,17 @@ export function stateKey(cube) {
   }
   return k;
 }
+
+/** Dựng khối từ chuỗi 6 mặt (ngược với faceString): "UUUUUUUUU FFF… RRR… DDD… BBB… LLL…". */
+export function fromFaceString(str) {
+  const parts = String(str).trim().split(/\s+/);
+  const cube = [];
+  FACES.forEach((f, k) => {
+    const { n, right, down } = FACE_AXES[f];
+    for (let i = 0; i < 9; i++) {
+      const row = Math.floor(i / 3) - 1, col = (i % 3) - 1;
+      cube.push({ p: [0, 1, 2].map((a) => n[a] + right[a] * col + down[a] * row), n: n.slice(), c: parts[k][i] });
+    }
+  });
+  return cube;
+}
