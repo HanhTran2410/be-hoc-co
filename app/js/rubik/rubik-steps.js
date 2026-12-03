@@ -68,18 +68,29 @@ export function splitLot(lot, free = false) {
   ];
 }
 
-/** Bài tập của bước `goal`, chỉ còn thiếu `remaining` viên (máy làm trước các viên khác). */
-export function roundCube(goal, remaining, rand = Math.random) {
-  for (let attempt = 0; attempt < 30; attempt++) {
+/**
+ * Bài tập của bước `goal`, chỉ còn thiếu `remaining` viên (máy làm trước các viên khác).
+ * Các bước tầng 3 (dấu cộng vàng → đổi cạnh) không đếm theo viên: lấy nguyên bài tập của bước.
+ * opts.alg: chỉ lấy bài mà lượt đầu tiên là công thức đó (vd 'right' / 'left' cho bài xem tầng 2).
+ */
+export function roundCube(goal, remaining, rand = Math.random, opts = {}) {
+  for (let attempt = 0; attempt < (opts.alg ? 80 : 30); attempt++) {
     const ex = makeExercise(goal, rand);
     if (!ex) continue;
+    if (!COUNT[goal]) return ex.cube;
     let c = ex.cube;
     for (let i = 0; i < 12 && stepOf(c) === goal && COUNT[goal](analyse(c)) < 4 - remaining; i++) {
       const t = nextTurn(c);
       if (!t) break;
       c = applyAlg(c, t.lots.join(' '));
     }
-    if (stepOf(c) === goal) return c;
+    if (stepOf(c) !== goal) continue;
+    if (opts.alg) {
+      const t = nextTurn(c);
+      const g = splitLot(t.lots[0]);
+      if (t.lots.length !== 1 || !g.some((x) => x.kind === 'alg' && x.name === ALG_NAMES[opts.alg])) continue;
+    }
+    return c;
   }
   return makeExercise(goal, rand).cube;
 }
@@ -142,7 +153,7 @@ export function createStepLevel(root, ctx) {
     let list = Array.isArray(ids) ? ids : [ids];
     if (introPending) {
       introPending = false;
-      const first = ctx.index === 0 && ctx.store && ctx.store.stars('rubik-turns') < 5 ? ['rubik.t1.learnR5'] : [];
+      const first = ctx.lesson.id === 'rubik-t1' && ctx.index === 0 && ctx.store && ctx.store.stars('rubik-turns') < 5 ? ['rubik.t1.learnR5'] : [];
       list = [...first, level.say, ...list.filter((x) => x !== level.say)];
     }
     return speech.say(list);
@@ -194,7 +205,7 @@ export function createStepLevel(root, ctx) {
   async function watchRun(my) {
     locked = true; setState(); prep();
     await wait(30);
-    cube = goal === 'daisy' ? petalCube(3) : roundCube(goal, 1);
+    cube = goal === 'daisy' ? petalCube(3) : roundCube(goal, 1, Math.random, { alg: level.alg });
     if (my !== gen) return;
     view.render(cube);
     const first = nextTurn(cube);

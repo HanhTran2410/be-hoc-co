@@ -4,7 +4,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -219,6 +219,11 @@ const ASSETS = [
   'audio/rubik-step-goal-cross.mp3',
   'audio/rubik-step-goal-daisy.mp3',
   'audio/rubik-step-goal-layer1.mp3',
+  'audio/rubik-step-goal-layer2.mp3',
+  'audio/rubik-step-goal-solved.mp3',
+  'audio/rubik-step-goal-ycorners.mp3',
+  'audio/rubik-step-goal-ycross.mp3',
+  'audio/rubik-step-goal-yface.mp3',
   'audio/rubik-step-idle.mp3',
   'audio/rubik-step-more.mp3',
   'audio/rubik-step-tryAgain.mp3',
@@ -233,6 +238,12 @@ const ASSETS = [
   'audio/rubik-t1-petal1.mp3',
   'audio/rubik-t1-petal2.mp3',
   'audio/rubik-t1-petal3.mp3',
+  'audio/rubik-t2-left.mp3',
+  'audio/rubik-t2-right.mp3',
+  'audio/rubik-t3-solved.mp3',
+  'audio/rubik-t3-ycorners.mp3',
+  'audio/rubik-t3-ycross.mp3',
+  'audio/rubik-t3-yface.mp3',
   'audio/rubik-tapCenter-F.mp3',
   'audio/rubik-tapCenter-R.mp3',
   'audio/rubik-tapCenter-U.mp3',

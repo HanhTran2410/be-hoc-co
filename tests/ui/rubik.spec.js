@@ -38,7 +38,7 @@ test('trang chủ: chuyển tab ♟ Cờ vua / 🧊 Rubik, tab được nhớ kh
   await page.click('#start');
   await expect(page.locator('.home-tab[data-tab=chess]')).toHaveClass(/on/);
   await page.click('.home-tab[data-tab=rubik]');
-  await expect(page.locator('.piece-card')).toHaveCount(6);
+  await expect(page.locator('.piece-card')).toHaveCount(8);
   await expect(page.locator('.play-card')).toHaveCount(0);
   await expect(line(page)).toHaveAttribute('data-line', 'rubik.chooseLesson');
   await page.reload();

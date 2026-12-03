@@ -213,5 +213,16 @@
  "rubik.t1.crossDo": "563c01edad2fa6833155ad41039879621cf7ceff",
  "rubik.t1.corner": "1fcd6effed2f689a5fad77bb6593bac770441ce8",
  "rubik.t1.cornerDo": "56804826d88e056f13356999b33fc822b7b6f6f2",
- "rubik.t1.cornerSelf": "73db7389fbcdac51556c066d5fd603394e7b6599"
+ "rubik.t1.cornerSelf": "73db7389fbcdac51556c066d5fd603394e7b6599",
+ "rubik.step.goal.layer2": "de1793c88195c7f11fb083190a03ee191245e9a1",
+ "rubik.step.goal.ycross": "a21fff6d35743a6b8317bf892cdc814e1dba4ddc",
+ "rubik.step.goal.yface": "682e2c8e5b805cd958d3b191d2bb39375d20a2a3",
+ "rubik.step.goal.ycorners": "7582c7298e303f43fb4d9efc6385bf1d424adbd3",
+ "rubik.step.goal.solved": "a07d098c9b2667e4449f9b99861810ef789e5156",
+ "rubik.t2.right": "b73bf9d86462a1ed46675782ddae181563b69bcc",
+ "rubik.t2.left": "6f4d996c765f10957f1903988aa997028164b9fb",
+ "rubik.t3.ycross": "b756b4a0c823b542541d30552378ea10eb747dce",
+ "rubik.t3.yface": "513d8aa8e602c95407a5f2deb9ea1b00c5dee857",
+ "rubik.t3.ycorners": "f3b9ccef0cf53af40652fc0cfb183394b661b00b",
+ "rubik.t3.solved": "74f0f535297ef171e5588a5a36e3d45dcd7ced0d"
 }

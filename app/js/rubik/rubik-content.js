@@ -80,6 +80,11 @@ export const RUBIK_LINES = {
   'rubik.step.goal.cross': 'Dấu cộng trắng xong rồi!',
   'rubik.step.goal.layer1': 'Tầng một xong rồi! Giỏi quá!',
   'rubik.petal.wrong': 'Cánh hoa chưa lên gần hơn. Cú quay lại nhé, con thử nút khác!',
+  'rubik.step.goal.layer2': 'Tầng hai xong rồi! Giỏi quá!',
+  'rubik.step.goal.ycross': 'Dấu cộng vàng xong rồi!',
+  'rubik.step.goal.yface': 'Cả mặt trên vàng rồi!',
+  'rubik.step.goal.ycorners': 'Các góc vàng về đúng nhà rồi!',
+  'rubik.step.goal.solved': 'Hoan hô! Khối Rubik về như cũ rồi!',
   'rubik.t1.learnR5': 'Con nên học bài Xoay tầng trước nhé. Nhưng mình cứ thử cũng được!',
 
   // T1. Tầng 1
@@ -92,6 +97,16 @@ export const RUBIK_LINES = {
   'rubik.t1.corner': 'Bước ba: Góc trắng. Cú đặt góc có màu trắng lên trên chỗ của nó, rồi hát bài Phải Trên cho đến khi góc vào đúng chỗ. Con xem nhé!',
   'rubik.t1.cornerDo': 'Đến lượt con! Con bấm theo thẻ đang sáng nhé.',
   'rubik.t1.cornerSelf': 'Thử thách! Thẻ không sáng nữa, con tự bấm theo thẻ nhé. Cần thì bấm Gợi ý.',
+
+  // T2. Tầng 2
+  'rubik.t2.right': 'Bài Tầng hai! Giờ mình đưa các cạnh ở tầng trên xuống tầng giữa. Cạnh nào không có màu vàng thì đưa xuống được. Cú xoay tầng trên cho màu mặt trước của cạnh trùng ô giữa. Nếu màu trên của cạnh trùng mặt bên phải, mình hát bài Cạnh sang phải. Con xem nhé!',
+  'rubik.t2.left': 'Còn nếu màu trên của cạnh trùng mặt bên trái, mình hát bài Cạnh sang trái. Con xem nhé!',
+
+  // T3. Tầng 3
+  'rubik.t3.ycross': 'Bài Tầng ba! Bước đầu là Dấu cộng vàng. Cú xoay tầng trên cho đúng chỗ, rồi hát Bài Trước. Có khi phải hát hai, ba lần. Con xem nhé!',
+  'rubik.t3.yface': 'Bước tiếp: Mặt vàng. Cú hát Bài Mặt Trời cho đến khi cả mặt trên màu vàng. Con xem nhé!',
+  'rubik.t3.ycorners': 'Bước tiếp: Đổi chỗ góc vàng. Mỗi góc phải về đúng nhà, khớp màu với các ô giữa bên cạnh. Cú tìm hai góc giống nhau, đặt sang bên trái, rồi hát Bài đổi góc. Con xem nhé!',
+  'rubik.t3.solved': 'Bước cuối: Đổi chỗ cạnh vàng. Cú đặt hàng đã đúng ra phía sau, rồi hát Bài đổi cạnh. Thế là khối Rubik về như cũ! Con xem nhé!',
 };
 
 /** Các bài Rubik theo thứ tự (SPEC-rubik mục 4). R4, R5 thêm ở mốc R-2. */
@@ -127,5 +142,27 @@ export const RUBIK_COURSE = [
       { mode: 'watch', goal: 'layer1', say: 'rubik.t1.corner' },
       { mode: 'follow', goal: 'layer1', rounds: [1, 2], say: 'rubik.t1.cornerDo' },
       { mode: 'self', goal: 'layer1', rounds: [1, 1], say: 'rubik.t1.cornerSelf', challenge: true },
+    ] },
+  { id: 'rubik-t2', kind: 'rubik', type: 'steps', name: 'Tầng 2', ready: true,
+    levels: [
+      { mode: 'watch', goal: 'layer2', alg: 'right', say: 'rubik.t2.right' },
+      { mode: 'watch', goal: 'layer2', alg: 'left', say: 'rubik.t2.left' },
+      { mode: 'follow', goal: 'layer2', rounds: [1, 2], say: 'rubik.t1.cornerDo' },
+      { mode: 'self', goal: 'layer2', rounds: [1, 1], say: 'rubik.t1.cornerSelf', challenge: true },
+    ] },
+  { id: 'rubik-t3', kind: 'rubik', type: 'steps', name: 'Tầng 3', ready: true,
+    levels: [
+      { mode: 'watch', goal: 'ycross', say: 'rubik.t3.ycross' },
+      { mode: 'follow', goal: 'ycross', rounds: [1, 1], say: 'rubik.t1.cornerDo' },
+      { mode: 'self', goal: 'ycross', rounds: [1, 1], say: 'rubik.t1.cornerSelf', challenge: true },
+      { mode: 'watch', goal: 'yface', say: 'rubik.t3.yface' },
+      { mode: 'follow', goal: 'yface', rounds: [1, 1], say: 'rubik.t1.cornerDo' },
+      { mode: 'self', goal: 'yface', rounds: [1, 1], say: 'rubik.t1.cornerSelf', challenge: true },
+      { mode: 'watch', goal: 'ycorners', say: 'rubik.t3.ycorners' },
+      { mode: 'follow', goal: 'ycorners', rounds: [1, 1], say: 'rubik.t1.cornerDo' },
+      { mode: 'self', goal: 'ycorners', rounds: [1, 1], say: 'rubik.t1.cornerSelf', challenge: true },
+      { mode: 'watch', goal: 'solved', say: 'rubik.t3.solved' },
+      { mode: 'follow', goal: 'solved', rounds: [1, 1], say: 'rubik.t1.cornerDo' },
+      { mode: 'self', goal: 'solved', rounds: [1, 1], say: 'rubik.t1.cornerSelf', challenge: true },
     ] },
 ];

@@ -55,3 +55,26 @@ test('bài T1 Tầng 1: 10 màn, mỗi màn có câu thoại, kiểu màn hợp 
     assert.ok(LINES[`rubik.step.goal.${lv.goal}`], lv.goal);
   }
 });
+
+test('T2, T3: mọi màn hợp lệ; bài xem tầng 2 đúng công thức đã chọn; bài tầng 3 đúng bước', () => {
+  for (const id of ['rubik-t2', 'rubik-t3']) {
+    const l = RUBIK_COURSE.find((x) => x.id === id);
+    for (const lv of l.levels) {
+      assert.ok(LINES[lv.say], lv.say);
+      assert.ok(LINES[`rubik.step.goal.${lv.goal}`], lv.goal);
+    }
+  }
+  assert.equal(RUBIK_COURSE.find((x) => x.id === 'rubik-t2').levels.length, 4);
+  assert.equal(RUBIK_COURSE.find((x) => x.id === 'rubik-t3').levels.length, 12);
+  const rand = seeded(11);
+  for (const alg of ['right', 'left']) {
+    const c = roundCube('layer2', 1, rand, { alg });
+    assert.equal(stepOf(c), 'layer2');
+    const t = nextTurn(c);
+    assert.equal(t.lots.length, 1);
+    assert.ok(splitLot(t.lots[0]).some((g) => g.kind === 'alg' && g.name === (alg === 'right' ? 'Cạnh sang phải' : 'Cạnh sang trái')), alg);
+  }
+  for (const goal of ['ycross', 'yface', 'ycorners', 'solved']) {
+    for (let i = 0; i < 3; i++) assert.equal(stepOf(roundCube(goal, 1, rand)), goal);
+  }
+});
