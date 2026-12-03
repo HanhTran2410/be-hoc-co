@@ -411,3 +411,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .rk-palette .rk-choice, .rk-choices .rk-choice { min-height: 52px; padding: 4px; }
   .rk-palette .rk-sw, .rk-choices .rk-sw { width: 100%; height: auto; aspect-ratio: 1; max-width: 40px; }
 }
+
+/* ---------- Phiên bản + chuông báo bản mới (giống kid-english) ---------- */
+.app-version { display: block; text-align: center; font-size: 13px; color: var(--muted); opacity: .8; margin-top: 4px; }
+.splash .app-version { margin-top: 18px; }
+.icon-btn.bell { position: relative; background: #fff7d6; animation: bell-ring 1.2s ease-in-out 3; }
+.icon-btn.bell[hidden] { display: none; }
+.bell-badge { position: absolute; top: 2px; right: 4px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--danger); color: #fff; font-size: 13px; line-height: 20px; font-weight: 800; }
+@keyframes bell-ring { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(14deg); } }
+.bell-big { font-size: 64px; line-height: 1; }
+#update-status .btn { margin-left: 8px; }
+@media (prefers-reduced-motion: reduce) { .icon-btn.bell { animation: none; } }

@@ -78,3 +78,10 @@ test('giọng đọc: mọi file trong audio/manifest.json đều tồn tại v�
   const missing = Object.keys(LINES).filter((id) => !manifest[id]);
   assert.deepEqual(missing, [], 'thiếu MP3 — chạy python scripts/gen-audio.py --engine piper');
 });
+
+test('service worker không lấy sw.js từ cache (để kiểm tra bản mới luôn thấy bản trên mạng)', async () => {
+  const sw = await read('app/sw.js');
+  assert.match(sw, /if \(url\.pathname\.endsWith\('\/sw\.js'\)\) return;/);
+  assert.match(sw, /self\.addEventListener\('message'/);
+  assert.doesNotMatch(sw.slice(sw.indexOf("addEventListener('install'"), sw.indexOf("addEventListener('message'")), /skipWaiting\(\)/, 'cài xong thì chờ, không tự nhận quyền');
+});

@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.9.0';
+export const APP_VERSION = '0.10.0';
 
 import { COURSE, RUBIK_COURSE, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
@@ -10,10 +10,12 @@ import { createLevel, renderDemo, pieceImg, STAR_SVG } from './game.js';
 import { createBoardLevel, createSetupLevel } from './board-lessons.js';
 import { createPlay } from './play.js';
 import { createRubikLevel } from './rubik/rubik-lessons.js';
+import { notices, onNotices, checkUpdate, applyUpdate, startNotices } from './notices.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const $screen = $('#screen'), $title = $('#title'), $back = $('#btn-back'), $home = $('#btn-home'), $soundBtn = $('#btn-sound');
+const $bell = $('#btn-bell');
 const $bubble = $('#bubble'), $owl = $('#owl'), $side = $('#side-actions');
 
 let storage;
@@ -96,6 +98,7 @@ function render() {
   $side.innerHTML = '';
   $bubble.classList.remove('show');
   Screens[name](...args);
+  updateBell();
   navLock = true;
   document.body.dataset.ready = 'false';
   setTimeout(() => { navLock = false; document.body.dataset.ready = 'true'; }, 250);
@@ -141,6 +144,7 @@ const Screens = {
       <div class="splash">
         <h1 class="logo">Bé Học Cờ</h1>
         <p class="sub">Học cách đi quân cờ vua cùng bạn Cú</p>
+        <p class="app-version" id="app-version">v${APP_VERSION}</p>
         <button class="btn huge primary" id="start">▶ Bắt đầu</button>
       </div>`;
     // Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên → cần nút Bắt đầu.
@@ -197,7 +201,8 @@ const Screens = {
       if (l.kind) go('level', l.id, firstUndone(l));
       else go('intro', l.id);
     });
-    $side.innerHTML = '<button class="btn ghost" id="parents" aria-label="Góc bố mẹ: nhấn giữ 3 giây"><span class="hold-ring"></span>🔒 Góc bố mẹ</button>';
+    $side.innerHTML = `<button class="btn ghost" id="parents" aria-label="Góc bố mẹ: nhấn giữ 3 giây"><span class="hold-ring"></span>🔒 Góc bố mẹ</button>
+      <span class="app-version" id="app-version">v${APP_VERSION}</span>`;
     parentGate($('#parents'));
   },
 
@@ -302,6 +307,8 @@ const Screens = {
           <li>Khi chơi với Cú: phong cấp luôn thành Hậu; không tính hoà do lặp nước hay luật 50 nước.</li>
         </ul></section>
         <section><h3>♻️ Xoá tiến độ</h3><button class="btn danger" id="reset">Xoá toàn bộ sao, ván dở và số ván với Cú</button></section>
+        <section id="update-box"><h3>🔄 Phiên bản</h3><p>Đang dùng bản <b>${APP_VERSION}</b>.</p><p id="update-status"></p>
+          <button class="btn" id="check-update">Kiểm tra bản mới</button></section>
         <section class="credits"><h3>ℹ️ Thông tin</h3>
           <p>Bé Học Cờ ${APP_VERSION} — miễn phí, không quảng cáo, không tài khoản, không gửi dữ liệu đi đâu. Tiến độ chỉ lưu trên máy này.</p>
           <p>Hình quân cờ: bộ "cburnett" của Colin M.L. Burnett, giấy phép GPLv2 trở lên. Ứng dụng phát hành theo giấy phép GPL-2.0-or-later.</p>
@@ -320,6 +327,22 @@ const Screens = {
     });
     $('#test-voice').onclick = () => { Sound.click(); speech.say('common.welcome'); };
     checkOffline($('#offline-status'));
+    const showStatus = () => {
+      const v = notices().update;
+      const el = $('#update-status');
+      if (!el) return;
+      el.innerHTML = v ? `Có bản mới <b>${v}</b>. <button class="btn primary" id="update-now">Cập nhật ngay</button>` : '';
+      if (v) $('#update-now').onclick = (e) => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Đang cập nhật…'; applyUpdate(swReg); };
+    };
+    showStatus();
+    $('#check-update').onclick = async (e) => {
+      const b = e.currentTarget;
+      b.disabled = true; b.textContent = 'Đang kiểm tra…';
+      const v = await checkUpdate(APP_VERSION);
+      b.disabled = false; b.textContent = 'Kiểm tra bản mới';
+      if (!v && $('#update-status')) $('#update-status').textContent = navigator.onLine === false ? 'Đang không có mạng, chưa kiểm tra được.' : '✅ Đang dùng bản mới nhất.';
+      else showStatus();
+    };
   },
 };
 
@@ -467,9 +490,55 @@ async function checkOffline(el) {
 }
 
 // ---------- Khởi động ----------
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+// ---------- Bản mới (giống kid-english) ----------
+let swReg = null;
+async function registerServiceWorker() {
+  if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+  try {
+    // Lần đầu cài: service worker nhận quyền, không cần tải lại. Chỉ tải lại khi bản mới thay bản cũ.
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    swReg = await navigator.serviceWorker.register('sw.js');
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading || !hadController) return;
+      reloading = true;
+      location.reload();
+    });
+    // Bản mới đã tải từ lần trước: áp dụng ngay lúc mở app (trước khi bé bắt đầu học).
+    if (swReg.waiting && navigator.serviceWorker.controller) swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+  } catch { /* không có service worker: app vẫn chạy khi có mạng */ }
 }
+
+/** Chuông 🔔 chỉ hiện khi có bản mới, ở màn chào, trang chủ và Góc bố mẹ. */
+function updateBell() {
+  const name = stack[stack.length - 1]?.name;
+  const v = notices().update;
+  $bell.hidden = !(v && ['splash', 'home', 'parents'].includes(name));
+  if (v) $bell.setAttribute('aria-label', `Có bản mới ${v}`);
+}
+onNotices(updateBell);
+$bell.onclick = () => {
+  Sound.click();
+  const v = notices().update;
+  if (!v) return;
+  const ov = document.createElement('div');
+  ov.className = 'overlay update-panel';
+  ov.innerHTML = `
+    <div class="win-card" role="dialog" aria-label="Có bản mới">
+      <div class="bell-big" aria-hidden="true">🔔</div>
+      <h2>Có bản mới ${v}</h2>
+      <p class="sub-q">Đang dùng bản ${APP_VERSION}. Cập nhật mất vài giây, tiến độ của bé vẫn giữ nguyên.</p>
+      <div class="row">
+        <button class="btn" data-a="later">Để sau</button>
+        <button class="btn primary big" data-a="update">Cập nhật ngay</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  once($('[data-a=later]', ov), () => { Sound.click(); ov.remove(); });
+  once($('[data-a=update]', ov), () => { $('[data-a=update]', ov).textContent = 'Đang cập nhật…'; applyUpdate(swReg); });
+};
+registerServiceWorker();
+startNotices(APP_VERSION);
 speech.loadManifest();
 stack = [{ name: 'splash', args: [] }];
 render();

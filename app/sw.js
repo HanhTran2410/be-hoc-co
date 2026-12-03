@@ -1,9 +1,10 @@
 // Service worker: cache toàn bộ app để chơi offline (SPEC mục 8).
+// Bản mới tải xong thì chờ; app nhắn SKIP_WAITING (nút "Cập nhật ngay" hoặc lần mở app sau) mới áp dụng.
 // Mỗi lần sửa code: tăng VERSION (trùng APP_VERSION trong js/app.js và package.json — có test kiểm tra).
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -42,6 +43,7 @@ const ASSETS = [
   'pieces/bB.svg', 'pieces/bK.svg', 'pieces/bN.svg', 'pieces/bP.svg', 'pieces/bQ.svg', 'pieces/bR.svg',
   'pieces/wB.svg', 'pieces/wK.svg', 'pieces/wN.svg', 'pieces/wP.svg', 'pieces/wQ.svg', 'pieces/wR.svg',
   'audio/manifest.json',
+  'js/notices.js',
   // AUDIO-BEGIN (do scripts/gen-audio tạo, đừng sửa tay)
   'audio/bishop-howTo.mp3',
   'audio/bishop-intro-1.mp3',
@@ -242,8 +244,12 @@ self.addEventListener('install', (event) => {
     // addAll: lỗi một file là hỏng cả lần cài → lần mở sau tải lại, bản cũ vẫn chạy.
     await cache.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' })));
     await cache.put(READY, new Response('ok'));
-    await self.skipWaiting();
+    // Không skipWaiting ngay: không đổi phiên bản khi bé đang học dở (giống kid-english).
   })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -261,6 +267,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Kiểm tra bản mới (notices.js tải sw.js?v=…): luôn đi thẳng ra mạng, không lấy bản trong cache.
+  if (url.pathname.endsWith('/sw.js')) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
