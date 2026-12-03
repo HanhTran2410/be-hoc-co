@@ -39,5 +39,6 @@ export const Sound = {
   star() { [784, 988, 1319].forEach((f, i) => tone(f, i * 0.08, 0.16)); },
   capture() { tone(392, 0, 0.12, 'triangle', 0.14); tone(784, 0.08, 0.18); },
   magic() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.07, 0.2, 'sine', 0.16)); },
+  turn() { tone(1175, 0.2, 0.14, 'sine', 0.08); },
   win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.25, 'triangle', 0.18)); },
 };

@@ -1,4 +1,4 @@
-# SPEC — Luật đặc biệt + Chơi 2 người (v0.2, chờ duyệt)
+# SPEC — Luật đặc biệt + Chơi 2 người (v0.2, ĐÃ CHỐT)
 
 Bổ sung cho `SPEC.md` (cờ vua). Hai phần độc lập:
 - **Phần A — Bài "Luật đặc biệt"**: dạy những luật bé đang gặp khi "Chơi với Cú" mà chưa được học: **chiếu, cứu Vua, chiếu hết, nhập thành, bắt tốt qua đường, hoà vì hết nước**.
@@ -140,7 +140,7 @@ Thẻ **"👫 Hai bạn chơi"** ngay sau thẻ "Chơi với Cú", luôn mở. C
 
 ### 3.4. Hướng bàn cờ
 - Mặc định **Trắng ở dưới, bàn không xoay** (hai bé ngồi cạnh nhau, hoặc chuyền máy). Không bao giờ xoay cả bàn mỗi lượt.
-- Nút **🔃 Ngồi đối diện** (bật / tắt, được nhớ): quân **đen** vẽ **xoay 180°**; ô trạng thái "Lượt bạn Đen" và bảng phong cấp của Đen hiện ngược ở mép trên. Toạ độ a–h, 1–8 giữ theo phía Trắng.
+- Nút **🔃 Đối diện** ("Ngồi đối diện"; bật / tắt, được nhớ): quân **đen** vẽ **xoay 180°**; ô trạng thái "Lượt bạn Đen" và bảng phong cấp của Đen hiện ngược ở mép trên. Toạ độ a–h, 1–8 giữ theo phía Trắng.
 - Nghiệm thu thật (KA, mục 5): iPad nằm ngang đặt giữa hai người ngồi đối diện.
 
 ### 3.5. Nút
@@ -214,7 +214,7 @@ Thẻ **"👫 Hai bạn chơi"** ngay sau thẻ "Chơi với Cú", luôn mở. C
 
 | Mốc | Nội dung | Điều kiện qua mốc |
 |---|---|---|
-| H-1 | Hai bạn chơi: `board-view.js`, chế độ `two`, lưu riêng, phong cấp 2 bên, đi lại kể cả sau kết thúc, hướng bàn, câu nhắc luật 2.4 | L5–L9, LA06–LA14 (phần 2 người) |
+| H-1 ✅ | Hai bạn chơi: `board-view.js`, chế độ `two`, lưu riêng, phong cấp 2 bên, đi lại kể cả sau kết thúc, hướng bàn, câu nhắc luật 2.4 | L5–L9, LA06–LA14 (phần 2 người) |
 | L-1 | Kiểu màn "thế cờ" + bài Chiếu (gồm màn ôn), Chiếu hết | L1, L2, LA01, LA02 |
 | L-2 | Bài Nhập thành (tô 3 ô) | L4, LA03 |
 | L-3 | Bài Qua đường, Hoà + mục Góc bố mẹ 2.5 | L3, LA04, LA05, LA14 (phần bài luật) |

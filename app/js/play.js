@@ -1,9 +1,10 @@
 // "Chơi với Cú" — ván cờ vua đầy đủ luật (SPEC 6.3). Cú có 2 mức: dễ / vừa; bé chọn quân khi phong cấp (v0.7).
 // Bé cầm quân trắng, đi trước: chạm quân → chấm xanh → chạm ô đích. Ván dở được lưu lại.
 
-import { startPosition, fromFEN, toFEN, makeMove, legalMoves, gameStatus, kingSquare, sqName } from './chess-full.js';
+import { startPosition, fromFEN, toFEN, makeMove, legalMoves, gameStatus, sqName } from './chess-full.js';
 import { cuMoveAt, hintMove } from './cu-ai.js';
 import { pieceImg } from './game.js';
+import { boardHtml, askPromotion, closePromotion, sqIndex, ruleLine } from './board-view.js';
 
 export const PLAY_T = { cuThink: 800, flash: 2600 };
 
@@ -18,7 +19,7 @@ export function createPlay(root, ctx) {
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
 
-  let history, last, selected, flash, busy, over, destroyed, picking, level;
+  let history, last, selected, flash, busy, over, destroyed, picking, level, told;
 
   const pos = () => history[history.length - 1];
   // Nước của bé: đủ 4 kiểu phong cấp (bé chọn ở bảng phong cấp).
@@ -46,28 +47,7 @@ export function createPlay(root, ctx) {
 
   function draw() {
     const p = pos();
-    const st = gameStatus(p);
-    const targets = new Map(selected == null ? [] : movesFrom(selected).map((m) => [m.to, m]));
-    const checkSq = st.check ? kingSquare(p, p.turn) : -1;
-    let h = '';
-    for (let r = 7; r >= 0; r--) {
-      for (let f = 0; f < 8; f++) {
-        const i = r * 8 + f;
-        const piece = p.board[i];
-        const cls = ['sq', (f + r) % 2 ? 'l' : 'd'];
-        if (last && (i === last.from || i === last.to)) cls.push('last');
-        if (i === selected) cls.push('me');
-        if (targets.has(i)) cls.push(piece || targets.get(i).ep ? 'eat' : 'dot');
-        if (i === checkSq) cls.push('check');
-        if (flash && (i === flash.from || i === flash.to)) cls.push('flash');
-        let inner = '';
-        if (f === 0) inner += `<span class="coord r">${r + 1}</span>`;
-        if (r === 0) inner += `<span class="coord f">${'abcdefgh'[f]}</span>`;
-        if (piece) inner += pieceImg(piece[0], piece[1]);
-        h += `<button type="button" class="${cls.join(' ')}" data-sq="${sqName(i)}" aria-label="${sqName(i)}">${inner}</button>`;
-      }
-    }
-    board.innerHTML = h;
+    board.innerHTML = boardHtml(p, { selected, last, flash });
     board.dataset.state = over ? 'over' : busy ? 'cu' : 'you';
     board.dataset.fen = toFEN(p);
     const lv = `<span class="chip level ${level}" data-level="${level}">${level === 'medium' ? '🦉 Cú vừa' : '🐣 Cú dễ'}</span>`;
@@ -92,10 +72,12 @@ export function createPlay(root, ctx) {
     selected = null;
     flash = null;
     const st = gameStatus(pos());
-    if (m.captured) sound.capture(); else sound.move();
+    if (m.captured || m.ep) sound.capture(); else sound.move();
+    const rule = st.over ? null : ruleLine(m, told);
     if (m.promotion) { sound.magic(); speech.say('common.promote'); }
     else if (st.over) { /* câu kết thúc nói ở onEnd */ }
-    else if (st.check) speech.say(who === 'you' ? 'play.youCheck' : 'play.check');
+    else if (st.check) speech.say([who === 'you' ? 'play.youCheck' : 'play.check', rule]);
+    else if (rule) speech.say(rule);
     else if (m.captured) speech.say(who === 'you' ? 'common.capture' : 'play.cuCapture');
     return st;
   }
@@ -122,7 +104,7 @@ export function createPlay(root, ctx) {
     const piece = p.board[s];
     if (selected != null) {
       const options = movesFrom(selected).filter((x) => x.to === s);
-      if (options.length > 1) { askPromotion(options); return; } // Tốt tới hàng 8: bé chọn quân
+      if (options.length > 1) { promote(options); return; } // Tốt tới hàng 8: bé chọn quân
       if (options.length === 1) { youMove(options[0]); return; }
     }
     if (piece && piece[0] === 'w') {
@@ -148,32 +130,19 @@ export function createPlay(root, ctx) {
   }
 
   /** Bảng chọn quân khi phong cấp (SPEC v0.7): Hậu, Xe, Tượng, Mã; "Thôi" thì Tốt chưa đi. */
-  function askPromotion(options) {
+  function promote(options) {
     picking = true;
-    const ov = document.createElement('div');
-    ov.className = 'overlay promo';
-    ov.innerHTML = `
-      <div class="win-card" role="dialog" aria-label="Chọn quân phong cấp">
-        <h2>Tốt biến thành quân gì?</h2>
-        <div class="promo-row">${['Q', 'R', 'B', 'N'].map((t) =>
-          `<button class="promo-pick" data-promo="${t}" aria-label="${PROMO_NAME[t]}">${pieceImg('w', t, 'pc')}<span>${PROMO_NAME[t]}</span></button>`).join('')}</div>
-        <button class="btn ghost" data-a="cancel">↩ Thôi</button>
-      </div>`;
-    document.body.appendChild(ov);
-    const close = () => { picking = false; ov.remove(); };
-    ov.querySelectorAll('[data-promo]').forEach((b) => b.onclick = () => {
-      if (!picking) return;
-      close();
-      sound.click();
-      youMove(options.find((m) => m.promotion === b.dataset.promo));
+    askPromotion({
+      color: 'w',
+      onPick: (t) => { picking = false; sound.click(); youMove(options.find((m) => m.promotion === t)); },
+      onCancel: () => { picking = false; sound.click(); selected = null; draw(); },
     });
-    ov.querySelector('[data-a=cancel]').onclick = () => { if (!picking) return; close(); sound.click(); selected = null; draw(); };
     speech.say('play.promoteAsk');
   }
 
   function start(resumed) {
-    selected = null; flash = null; busy = false; over = false; picking = false;
-    document.querySelectorAll('.overlay.promo').forEach((o) => o.remove());
+    selected = null; flash = null; busy = false; over = false; picking = false; told = new Set();
+    closePromotion();
     draw();
     if (resumed) speech.say('play.resume');
     else speech.say(ctx.learnedAll ? 'play.start' : ['play.learnFirst', 'play.start']);
@@ -216,10 +185,6 @@ export function createPlay(root, ctx) {
     },
     get over() { return over; },
     get level() { return level; },
-    destroy() { destroyed = true; document.querySelectorAll('.overlay.promo').forEach((o) => o.remove()); timers.forEach(clearTimeout); timers.clear(); document.querySelector('#owl')?.classList.remove('thinking'); },
+    destroy() { destroyed = true; closePromotion(); timers.forEach(clearTimeout); timers.clear(); document.querySelector('#owl')?.classList.remove('thinking'); },
   };
 }
-
-const PROMO_NAME = { Q: 'Hậu', R: 'Xe', B: 'Tượng', N: 'Mã' };
-
-function sqIndex(n) { return (Number(n[1]) - 1) * 8 + 'abcdefgh'.indexOf(n[0]); }

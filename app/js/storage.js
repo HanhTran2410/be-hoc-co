@@ -7,7 +7,9 @@ export const DATA_VERSION = 1;
 export const CU_LEVELS = ['easy', 'medium'];
 const noStats = () => ({ played: 0, won: 0, lost: 0, drawn: 0 });
 const noLevelStats = () => ({ easy: noStats(), medium: noStats() });
-export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true, voice: 'device', cuLevel: 'easy', tab: 'chess' }, play: { game: null, stats: noLevelStats() }, rubik: { real: null } });
+const noTwoStats = () => ({ played: 0, w: 0, b: 0, drawn: 0 });
+const noTwo = () => ({ game: null, stats: noTwoStats(), facing: false });
+export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true, voice: 'device', cuLevel: 'easy', tab: 'chess' }, play: { game: null, stats: noLevelStats() }, rubik: { real: null }, two: noTwo() });
 
 /** Chuẩn hoá dữ liệu đọc được (mọi phiên bản cũ / hỏng) về đúng định dạng hiện tại. */
 export function migrate(raw) {
@@ -40,6 +42,20 @@ export function migrate(raw) {
       const v = src[k];
       if (Number.isInteger(v) && v >= 0) d.play.stats[level][k] = v;
     }
+  }
+  // Hai bạn chơi (SPEC-luat-2nguoi 3.2): ván dở, số ván, hướng bàn — tách riêng khỏi ván với Cú.
+  const t = raw.two;
+  if (t && typeof t === 'object') {
+    const tg = t.game;
+    if (tg && Array.isArray(tg.history) && tg.history.length > 0 && tg.history.every((x) => typeof x === 'string')) {
+      const last = tg.last && Number.isInteger(tg.last.from) && Number.isInteger(tg.last.to) ? { from: tg.last.from, to: tg.last.to } : null;
+      d.two.game = { history: tg.history, last };
+    }
+    for (const k of Object.keys(d.two.stats)) {
+      const v = t.stats?.[k];
+      if (Number.isInteger(v) && v >= 0) d.two.stats[k] = v;
+    }
+    d.two.facing = t.facing === true;
   }
   // Bài giải khối thật đang dở (SPEC-rubik-that mục 5): bài, màn, trạng thái, trường hợp, thẻ, số viên đã xong.
   const r = raw.rubik?.real;
@@ -92,7 +108,7 @@ export function createStore(storage) {
     get voice() { return data.settings.voice; },
     set voice(v) { data.settings.voice = v === 'files' ? 'files' : 'device'; save(); },
     /** Xoá tiến độ (giữ cài đặt âm thanh): sao, ván dở và số ván với Cú. */
-    resetProgress() { data.chess = {}; data.play = { game: null, stats: noLevelStats() }; data.rubik = { real: null }; save(); },
+    resetProgress() { data.chess = {}; data.play = { game: null, stats: noLevelStats() }; data.rubik = { real: null }; data.two = { ...noTwo(), facing: data.two.facing }; save(); },
     /** Bài giải khối thật đang dở (hoặc null). */
     get realSave() { return data.rubik.real; },
     saveReal(x) { data.rubik.real = x; save(); },
@@ -108,6 +124,17 @@ export function createStore(storage) {
       data.play.game = null;
       save();
     },
+    /** Hai bạn chơi: ván dở (riêng), số ván, hướng bàn "Ngồi đối diện". */
+    get twoGame() { return data.two.game; },
+    saveTwoGame(game) { data.two.game = game; save(); },
+    clearTwoGame() { if (data.two.game) { data.two.game = null; save(); } },
+    get twoStats() { return data.two.stats; },
+    /** r: 'w' | 'b' (bên thắng) hoặc kiểu hoà ('stalemate' | 'insufficient' | 'agreed'). */
+    recordTwo(r) { const st = data.two.stats; st.played++; st[r === 'w' || r === 'b' ? r : 'drawn']++; data.two.game = null; save(); },
+    /** Đi lại từ thẻ kết thúc: trừ lại ván vừa tính. */
+    unrecordTwo(r) { const st = data.two.stats; const k = r === 'w' || r === 'b' ? r : 'drawn'; if (st.played > 0 && st[k] > 0) { st.played--; st[k]--; save(); } },
+    get twoFacing() { return data.two.facing; },
+    set twoFacing(v) { data.two.facing = !!v; save(); },
     /** Tab trang chủ đang chọn: 'chess' | 'rubik' (SPEC-rubik RA01). */
     get tab() { return data.settings.tab; },
     set tab(v) { data.settings.tab = v === 'rubik' ? 'rubik' : 'chess'; save(); },

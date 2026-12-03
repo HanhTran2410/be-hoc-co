@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.15.0';
+export const APP_VERSION = '0.16.0';
 
 import { COURSE, RUBIK_COURSE, LINES, PRAISE, introLines, rubikParentGuide } from './content.js';
 import { createStore } from './storage.js';
@@ -9,6 +9,7 @@ import { Sound } from './sound.js';
 import { createLevel, renderDemo, pieceImg, STAR_SVG } from './game.js';
 import { createBoardLevel, createSetupLevel } from './board-lessons.js';
 import { createPlay } from './play.js';
+import { createTwo } from './two.js';
 import { createRubikLevel } from './rubik/rubik-lessons.js';
 import { notices, onNotices, checkUpdate, applyUpdate, startNotices } from './notices.js';
 
@@ -177,6 +178,11 @@ const Screens = {
           <span class="play-ic">${pieceImg('w', 'K')}${pieceImg('b', 'K')}</span>
           <span class="name">Chơi với Cú</span>
           <span class="soon-tag">${store.game ? 'Chơi tiếp ván dở' : wins ? `Thắng ${wins} ván` : 'Ván cờ thật'}</span>
+        </button>
+        <button class="piece-card two-card ${store.twoGame ? 'resume' : ''}" data-id="two">
+          <span class="play-ic">${pieceImg('w', 'K')}${pieceImg('b', 'K')}</span>
+          <span class="name">👫 Hai bạn chơi</span>
+          <span class="soon-tag">${store.twoGame ? 'Chơi tiếp ván dở' : 'Hai bạn cùng chơi'}</span>
         </button>`;
     const tabs = `
       <div class="home-tabs" role="tablist">
@@ -193,7 +199,8 @@ const Screens = {
       speech.say(store.tab === 'rubik' ? 'rubik.chooseLesson' : 'common.choosePiece');
     });
     if ($('.play-card')) $('.play-card').onclick = () => { Sound.click(); go('play'); };
-    $$('.piece-card:not(.play-card)').forEach((b) => b.onclick = () => {
+    if ($('.two-card')) $('.two-card').onclick = () => { Sound.click(); go('two'); };
+    $$('.piece-card:not(.play-card):not(.two-card)').forEach((b) => b.onclick = () => {
       const l = lessonById(b.dataset.id);
       Sound.click();
       if (!l.ready) { speech.say('common.comingSoon'); return; }
@@ -276,6 +283,29 @@ const Screens = {
     $('#new-game').onclick = () => { Sound.click(); confirmNewGame(game); };
   },
 
+  two() {
+    setTitle('Hai bạn chơi');
+    $screen.innerHTML = '<div class="board-wrap" id="level"></div>';
+    $side.innerHTML = `
+      <div class="hud" id="hud"></div>
+      <div class="side-row">
+        <button class="btn" id="undo" aria-label="Đi lại">↩ Đi lại</button>
+        <button class="btn" id="hint" aria-label="Gợi ý">💡 Gợi ý</button>
+      </div>
+      <div class="side-row">
+        <button class="btn" id="new-game" aria-label="Ván mới">🔄 Ván mới</button>
+        <button class="btn ${store.twoFacing ? 'on' : ''}" id="facing" aria-pressed="${store.twoFacing}" aria-label="Ngồi đối diện">🔃 Đối diện</button>
+      </div>
+      <button class="btn ghost small" id="agree-draw" aria-label="Hoà">🤝 Hoà</button>`;
+    const game = createTwo($('#level'), { speech, sound: Sound, store, hud: $('#hud'), onEnd: (r) => showTwoEnd(r, game) });
+    current = game;
+    $('#undo').onclick = () => { Sound.click(); game.undo(); };
+    $('#hint').onclick = () => { Sound.click(); game.hint(); };
+    $('#new-game').onclick = () => { Sound.click(); if (game.over) game.newGame(); else askTwo('two.newAsk', 'Bắt đầu ván mới nhé?', '✔ Ván mới', () => game.newGame()); };
+    $('#agree-draw').onclick = () => { Sound.click(); if (!game.over) askTwo('two.drawAsk', 'Hai bạn muốn dừng ván và cùng hoà nhé?', '🤝 Đồng ý hoà', () => game.agreeDraw()); };
+    $('#facing').onclick = () => { Sound.click(); const on = game.toggleFacing(); $('#facing').classList.toggle('on', on); $('#facing').setAttribute('aria-pressed', on); };
+  },
+
   parents() {
     setTitle('Góc bố mẹ');
     const rows = ALL_LESSONS.map((l) => `<tr><td>${lessonIcon(l, 'tiny')} ${l.name}</td>
@@ -294,6 +324,7 @@ const Screens = {
     $screen.innerHTML = `
       <div class="parents">
         <section><h3>⭐ Tiến độ của bé</h3><table class="progress">${rows}
+          ${(() => { const t = store.twoStats; return `<tr class="two-stats"><td>👫 Hai bạn chơi</td><td>${t.played} ván: Trắng thắng ${t.w}, Đen thắng ${t.b}, hoà ${t.drawn}</td></tr>`; })()}
           ${['easy', 'medium'].map((lv) => { const st = store.stats[lv]; return `<tr class="play-stats" data-level="${lv}"><td>${pieceImg('w', 'K', 'tiny')} Chơi với ${lv === 'medium' ? '🦉 Cú vừa' : '🐣 Cú dễ'}</td><td>${st.played} ván: thắng ${st.won}, thua ${st.lost}, hoà ${st.drawn}</td></tr>`; }).join('')}</table>
           ${store.checkWritable() ? '' : '<p class="warn" id="no-save">⚠️ Máy này không lưu được tiến độ (có thể đang ở chế độ ẩn danh).</p>'}
         </section>
@@ -411,6 +442,44 @@ function showGameEnd(result, level, game) {
   bindLevelButtons(ov, game);
   if (result === 'won') { confetti(); Sound.win(); }
   speech.say({ won: 'play.win', lost: 'play.lose', drawn: 'play.draw' }[result]);
+}
+
+/** Hai bạn chơi: hỏi lại một lần (Ván mới / Hoà). */
+function askTwo(line, title, yes, onYes) {
+  const ov = document.createElement('div');
+  ov.className = 'overlay two-ask';
+  ov.innerHTML = `
+    <div class="win-card" role="dialog" aria-label="${title}">
+      <h2>${title}</h2>
+      <div class="row"><button class="btn primary big" data-a="yes">${yes}</button></div>
+      <button class="btn ghost" data-a="keep">↩ Chơi tiếp</button>
+    </div>`;
+  document.body.appendChild(ov);
+  once($('[data-a=yes]', ov), () => { Sound.click(); ov.remove(); onYes(); });
+  once($('[data-a=keep]', ov), () => { Sound.click(); ov.remove(); });
+  speech.say(line);
+}
+
+/** Hết ván Hai bạn chơi (SPEC-luat-2nguoi 3.6): Ván mới / Đi lại nước cuối / Xem bàn cờ. */
+function showTwoEnd(r, game) {
+  const ov = document.createElement('div');
+  ov.className = 'overlay two-end';
+  ov.dataset.result = r;
+  const win = r === 'w' || r === 'b';
+  const title = win ? `Bạn ${r === 'w' ? 'Trắng' : 'Đen'} thắng rồi!` : 'Hoà rồi!';
+  ov.innerHTML = `
+    <div class="win-card game-end" role="dialog" aria-label="${title}">
+      <div class="win-star">${win ? pieceImg(r, 'K') : `${pieceImg('w', 'K')}${pieceImg('b', 'K')}`}</div>
+      <h2>${title}</h2>
+      <div class="row"><button class="btn primary big" data-a="new">🔄 Ván mới</button></div>
+      <button class="btn" data-a="back">↩ Đi lại nước cuối</button>
+      <button class="btn ghost" data-a="look">👀 Xem bàn cờ</button>
+    </div>`;
+  document.body.appendChild(ov);
+  once($('[data-a=new]', ov), () => { Sound.click(); ov.remove(); game.newGame(); });
+  once($('[data-a=back]', ov), () => { Sound.click(); ov.remove(); game.reopen(); });
+  once($('[data-a=look]', ov), () => { Sound.click(); ov.remove(); });
+  if (win) { confetti(); Sound.win(); }
 }
 
 /** Hai nút chọn mức Cú cho ván mới (SPEC v0.7); nút của mức đang chơi nổi bật hơn. */

@@ -114,3 +114,22 @@ test('phong cấp: có đủ 4 lựa chọn; chọn Hậu thì thành Hậu', ()
   assert.deepEqual(promos, ['B', 'N', 'Q', 'R']);
   assert.equal(play(pos, 'a7a8Q').board[sqOf('a8')], 'wQ');
 });
+
+test('L5: không nhập thành khi ô Vua đến bị tấn công (SPEC-luat-2nguoi)', () => {
+  assert.ok(!has(fromFEN('4k3/8/8/8/6r1/8/8/R3K2R w KQ - 0 1'), 'e1g1'), 'g1 bị tấn công');
+  assert.ok(!has(fromFEN('4k3/8/8/8/2r5/8/8/R3K2R w KQ - 0 1'), 'e1c1'), 'c1 bị tấn công');
+  assert.ok(!has(fromFEN('4k3/8/8/8/3r4/8/8/R3K2R w KQ - 0 1'), 'e1c1'), 'd1 (Vua đi qua) bị tấn công');
+});
+
+test('L6: không được ăn qua đường nếu làm Vua mình bị chiếu (Vua và Xe đối phương cùng hàng 5)', () => {
+  // Vua trắng a5, Tốt trắng e5, Tốt đen vừa đi d7-d5, Xe đen h5: ăn e5×d6 thì hàng 5 trống → Vua bị chiếu.
+  const pos = play(fromFEN('4k3/3p4/8/K3P2r/8/8/8/8 b - - 0 1'), 'd7d5');
+  assert.ok(!has(pos, 'e5d6'));
+  const ok = play(fromFEN('4k3/3p4/8/4P2r/8/8/8/K7 b - - 0 1'), 'd7d5');
+  assert.ok(has(ok, 'e5d6'), 'Vua không cùng hàng thì ăn được');
+});
+
+test('phong cấp bên Đen: đủ 4 lựa chọn, ra đúng quân đen', () => {
+  const pos = fromFEN('k7/8/8/8/8/8/p7/4K3 b - - 0 1');
+  for (const t of ['Q', 'R', 'B', 'N']) assert.equal(play(pos, `a2a1${t}`).board[sqOf('a1')], `b${t}`);
+});

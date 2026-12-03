@@ -4,7 +4,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.15.0';
+const VERSION = '0.16.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -32,6 +32,8 @@ const ASSETS = [
   'js/cu-ai.js',
   'js/game.js',
   'js/play.js',
+  'js/board-view.js',
+  'js/two.js',
   'js/rubik/rubik-content.js',
   'js/rubik/rubik-lessons.js',
   'js/rubik/rubik-model.js',
@@ -346,6 +348,8 @@ const ASSETS = [
   'audio/rubik-watch.mp3',
   'audio/rubik-whichColor.mp3',
   'audio/rubik-yourTurn.mp3',
+  'audio/rule-castled.mp3',
+  'audio/rule-enPassant.mp3',
   'audio/setup-ask-B.mp3',
   'audio/setup-ask-K.mp3',
   'audio/setup-ask-N.mp3',
@@ -360,6 +364,24 @@ const ASSETS = [
   'audio/setup-hint-Q.mp3',
   'audio/setup-hint-R.mp3',
   'audio/setup-level-1.mp3',
+  'audio/two-check-b.mp3',
+  'audio/two-check-w.mp3',
+  'audio/two-draw-agreed.mp3',
+  'audio/two-draw-insufficient.mp3',
+  'audio/two-draw-stalemate.mp3',
+  'audio/two-drawAsk.mp3',
+  'audio/two-facing.mp3',
+  'audio/two-hint.mp3',
+  'audio/two-newAsk.mp3',
+  'audio/two-notYet-b.mp3',
+  'audio/two-notYet-w.mp3',
+  'audio/two-pick-b.mp3',
+  'audio/two-pick-w.mp3',
+  'audio/two-promoteAsk.mp3',
+  'audio/two-resume.mp3',
+  'audio/two-start.mp3',
+  'audio/two-win-b.mp3',
+  'audio/two-win-w.mp3',
   // AUDIO-END
 ];
 

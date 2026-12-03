@@ -22,9 +22,9 @@ const line = (page) => page.locator('#bubble');
 test('trang chủ: Bàn cờ → 6 quân → Xếp quân, tất cả đều mở', async ({ page }) => {
   await page.goto('./');
   await page.click('#start');
-  await expect(page.locator('.piece-card')).toHaveCount(COURSE.length + 1);
+  await expect(page.locator('.piece-card')).toHaveCount(COURSE.length + 2);
   expect(await page.locator('.piece-card').evaluateAll((els) => els.map((e) => e.dataset.id)))
-    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'play']);
+    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'play', 'two']);
   await expect(page.locator('.piece-card.soon')).toHaveCount(0);
 });
 
