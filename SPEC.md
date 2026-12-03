@@ -1,6 +1,6 @@
 # Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.7
 
-> Trạng thái: **ĐÃ CHỐT v0.7** (2026-12-03). Đã xong: mốc 1, 3, 3b, 3c, giọng đọc (0.6.0). Đang làm: chọn quân khi phong cấp + Cú mức "vừa" (mục 6.3, bản 0.7.0). Còn: mốc 2 (cho bé chơi thử), mốc 4 (QA máy thật).
+> Trạng thái: **ĐÃ CHỐT v0.7** (2026-12-03). Đã xong: mốc 1, 3, 3b, 3c, giọng đọc (0.6.0). Đã xong thêm: chọn quân khi phong cấp + Cú mức "vừa" (bản 0.7.0). Còn: mốc 2 (cho bé chơi thử), mốc 4 (QA máy thật).
 
 ---
 
@@ -515,7 +515,7 @@ be-hoc-co/
 | 3 | Thêm 5 quân còn lại (24 màn chơi), Góc bố mẹ, tạo MP3 cho toàn bộ câu thoại | Toàn bộ test unit + UI đạt. ✅ Đã mở đủ 6 quân (0.2.0) và thêm quân bạn (0.3.0); còn MP3 |
 | 3b | Bài Bàn cờ + bài Xếp quân (mục 6.1, 6.2) | AC20, AC21. ✅ Bản 0.4.0 |
 | 3c | Bộ luật đầy đủ + Chơi với Cú (mục 6.3) | AC22–AC24. ✅ Bản 0.5.0 |
-| 3d | Chọn quân khi phong cấp + Cú mức vừa (mục 6.3) | AC25, AC26 |
+| 3d | Chọn quân khi phong cấp + Cú mức vừa (mục 6.3) | AC25, AC26. ✅ Bản 0.7.0 |
 | 4 | QA trên máy thật (iPad, iPad mini, Android tablet, máy tính): offline, xoay màn hình, âm thanh (giọng máy + MP3), lưu tiến độ, chơi với Cú | AC01–AC24 |
 | 5 | Công bố link cho nhóm phụ huynh | Phát hành |
 | 6 | Phiên bản 2 | Sau khi có phản hồi |
