@@ -530,3 +530,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .rk-topmini .rk-top { width: 100%; height: auto; aspect-ratio: 1; }
 .rk-top-you { font-size: 12px; font-weight: 700; color: var(--muted); }
 .rk-cases[data-n="3"] { grid-template-columns: repeat(2, 1fr); }
+
+/* Góc bố mẹ: bảng tóm tắt giải Rubik (in được) */
+.rubik-guide { width: 100%; border-collapse: collapse; font-size: 15px; }
+.rubik-guide th, .rubik-guide td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 6px 8px 6px 0; }
+.rubik-guide code { background: #f3ecdf; border-radius: 6px; padding: 1px 5px; white-space: nowrap; font-size: 14px; }
+@media print {
+  body.print-guide * { visibility: hidden; }
+  body.print-guide #rubik-guide, body.print-guide #rubik-guide * { visibility: visible; }
+  body.print-guide #rubik-guide { position: absolute; left: 0; top: 0; width: 100%; }
+  body.print-guide #print-guide { display: none; }
+}
+@media (orientation: portrait) and (max-width: 599px) { .rk-cases[data-n] { grid-template-columns: repeat(2, 1fr); } .rk-case-name { font-size: 13px; } }

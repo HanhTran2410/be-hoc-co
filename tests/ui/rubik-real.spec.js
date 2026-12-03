@@ -174,3 +174,68 @@ test('Tầng 3 khối thật: hình nhìn từ trên + ô "xong bước"; làm x
   await page.click('.rk-case[data-case=A]');
   await expect(page.locator('.rk-grp-name').last()).toHaveText('Bài đổi cạnh');
 });
+
+test('KA05: nghỉ giữa chừng rồi vào lại — hỏi Làm tiếp / Làm lại; Làm tiếp về đúng hình, đúng thẻ, khối mẫu khớp thẻ', async ({ page }) => {
+  await openAt(page, 'rubik-real1', 3);
+  await page.click('[data-act=prepped]');
+  await page.click('.rk-case[data-case=C]'); // 20 thẻ
+  for (let i = 0; i < 5; i++) await done(page);
+  await idle(page);
+  const cube = await page.locator('.rk-stage').first().getAttribute('data-cube');
+  // Thoát ra trang chủ rồi vào lại (không xoá localStorage)
+  await page.click('#btn-home');
+  await page.click('.piece-card[data-id=rubik-real1]');
+  await expect(wrap(page)).toHaveAttribute('data-state', 'resume', { timeout: 10000 });
+  await expect(line(page)).toHaveAttribute('data-line', /rubik\.real\.resume|rubik\.real1\.4/);
+  await expect(page.locator('.rk-ask')).toContainText('thẻ 6');
+  await page.click('[data-act=resume]');
+  await expect(wrap(page)).toHaveAttribute('data-state', 'do');
+  await expect(wrap(page)).toHaveAttribute('data-case', 'C');
+  await expect(wrap(page)).toHaveAttribute('data-card', '5');
+  await expect(page.locator('.rk-card.ok')).toHaveCount(5);
+  await idle(page);
+  // Xem lại thẻ đang làm → khối mẫu trước thẻ 6 = khối lúc nghỉ
+  await page.evaluate(() => document.querySelector('[data-act=replay]').click());
+  await expect(page.locator('.rk-stage').first()).toHaveAttribute('data-cube', cube);
+  // Làm lại từ đầu: xoá bài dở
+  await page.click('#btn-home');
+  await page.click('.piece-card[data-id=rubik-real1]');
+  await expect(wrap(page)).toHaveAttribute('data-state', 'resume', { timeout: 10000 });
+  await page.click('[data-act=fresh]');
+  await expect(wrap(page)).toHaveAttribute('data-state', 'prep');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('beHocCo')).rubik.real.state)).toBe('prep');
+});
+
+test('Góc bố mẹ: có bảng tóm tắt 7 bước giải Rubik với công thức, mẹo khi bé bị kẹt, nút in', async ({ page }) => {
+  await page.goto('./');
+  await page.click('#start');
+  await page.waitForSelector('body[data-ready=true]');
+  const box = await page.locator('#parents').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(3200);
+  await page.mouse.up();
+  const ans = await page.locator('.overlay').getAttribute('data-answer');
+  await page.locator(`.overlay [data-n="${ans}"]`).click();
+  await expect(page.locator('#rubik-guide')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#rubik-guide tr')).toHaveCount(8 + 1 + 4);
+  await expect(page.locator('#rubik-guide')).toContainText("R U R' U'");
+  await expect(page.locator('#print-guide')).toBeVisible();
+});
+
+for (const [label, w, h] of [['iPad dọc', 820, 1180], ['điện thoại', 375, 667]]) {
+  test(`KA09 ${label}: nút Xong nằm trong màn hình, không bị che; hình chọn đủ to`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await openAt(page, 'rubik-real1', 3);
+    await page.click('[data-act=prepped]');
+    const box = await page.locator('.rk-case').first().boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(100);
+    await page.click('.rk-case[data-case=A]');
+    await idle(page);
+    const b = await page.locator('[data-act=done]').boundingBox();
+    expect(b.y + b.height).toBeLessThanOrEqual(h);
+    expect(b.height).toBeGreaterThanOrEqual(56);
+    const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-act=done]') !== null, { x: b.x + b.width / 2, y: b.y + b.height / 2 });
+    expect(hit).toBe(true);
+  });
+}

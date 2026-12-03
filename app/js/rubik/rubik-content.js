@@ -1,5 +1,7 @@
 // NỘI DUNG các bài Rubik + câu thoại (SPEC-rubik mục 4). Câu thoại được gộp vào LINES ở content.js để có MP3.
 
+import { ALGS } from './rubik-solver.js';
+
 export const RUBIK_NAMES = { W: 'trắng', Y: 'vàng', G: 'xanh lá', B: 'xanh dương', R: 'đỏ', O: 'cam' };
 
 export const RUBIK_LINES = {
@@ -191,6 +193,7 @@ export const RUBIK_LINES = {
   'rubik.real3.2': 'Mặt vàng: mình hát Bài Mặt Trời cho đến khi cả mặt trên màu vàng.',
   'rubik.real3.3': 'Đổi chỗ góc vàng: con tìm đèn pha, là hai ô góc cùng màu ở một mặt.',
   'rubik.real3.4': 'Bước cuối! Đổi chỗ cạnh vàng, rồi khối Rubik về như cũ.',
+  'rubik.real.resume': 'Con đang làm dở bài này. Mình làm tiếp nhé?',
   'rubik.real1.4': 'Bước ba: Góc trắng. Mình đưa từng góc trắng vào chỗ của nó bằng bài Phải Trên.',
 };
 
@@ -275,3 +278,30 @@ export const RUBIK_COURSE = [
       { mode: 'self', goal: 'solved', rounds: [1, 1], say: 'rubik.t1.cornerSelf', challenge: true },
     ] },
 ];
+
+/** Góc bố mẹ: tóm tắt 7 bước giải khối thật + mẹo khi bé bị kẹt (SPEC-rubik-that mục 7). Công thức lấy thẳng từ bộ giải. */
+export function rubikParentGuide() {
+  const rows = [
+    ['1a. Bông hoa', 'Đưa 4 cạnh trắng lên quanh ô giữa vàng (ô trắng nhìn lên)', 'Quay khối cho ô trắng nhìn về phía mình: giữa-phải `R`, giữa-trái `L\'`, trên `F`, dưới `F\'`, nhìn xuống `F2` (trước đó xoay tầng trên cho chỗ trống)'],
+    ['1b. Dấu cộng trắng', 'Lật 4 cánh xuống, khớp màu mặt bên', 'Xoay tầng trên cho cánh trước trùng màu ô giữa → `F2` → quay cả khối `y`; làm 4 lần'],
+    ['2. Góc trắng', 'Xong tầng 1', 'Góc trên-trước-phải, ngay trên chỗ của nó: `' + ALGS.sexy + '` × 1 (trắng nhìn phải) / × 3 (nhìn lên) / × 5 (nhìn ra trước)'],
+    ['3. Cạnh tầng giữa', 'Xong tầng 2', 'Chữ T ở trước. Sang phải: `' + ALGS.right + '` · Sang trái: `' + ALGS.left + '`'],
+    ['4. Dấu cộng vàng', 'Mặt trên có dấu cộng vàng', 'Chữ L ở sau-trái, đường thẳng nằm ngang: `' + ALGS.fruf + '` (≤ 3 lần)'],
+    ['5. Mặt vàng', 'Cả mặt trên vàng', 'Cá: góc vàng ở trước-trái; 0 góc: ô vàng trước-trái nhìn trái; 2 góc: nhìn ra trước → `' + ALGS.sune + '` (≤ 3 lần)'],
+    ['6. Đổi chỗ góc vàng', '4 mặt đều có "đèn pha"', 'Đèn pha ở bên trái: `' + ALGS.tperm + '` (≤ 2 lần)'],
+    ['7. Đổi chỗ cạnh vàng', 'Khối về như cũ', 'Xoay tầng trên cho góc khớp; mặt đúng hàng trên ra sau: `' + ALGS.uperm + '` (≤ 3 lần)'],
+  ];
+  const code = (t) => t.replace(/`([^`]+)`/g, '<code>$1</code>');
+  return `
+    <p>Cầm khối <b>vàng ở trên, trắng ở dưới</b> suốt 7 bước. Ký hiệu chuẩn: U = tầng trên quay sang trái, R = mặt phải quay lên,
+      L' = mặt trái quay lên, F = mặt trước quay xuôi chiều kim đồng hồ, y = quay cả khối sang trái; dấu ' = ngược lại, 2 = hai lần.</p>
+    <table class="progress rubik-guide"><tr><th>Bước</th><th>Mục tiêu</th><th>Làm thế nào</th></tr>
+      ${rows.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${code(c)}</td></tr>`).join('')}</table>
+    <h4>Khi bé bị kẹt</h4>
+    <table class="progress rubik-guide">
+      <tr><td>Xoay nhầm một nước</td><td>Xoay ngược lại nước vừa làm. Nút "Lùi thẻ" có nhắc tên nước ngược.</td></tr>
+      <tr><td>Quên đang ở thẻ nào</td><td>Nhìn khối, chọn lại hình từ đầu viên đó.</td></tr>
+      <tr><td>Hỏng riêng một bước</td><td>Vào lại bài của bước đó, nhận ra hình lại từ đầu.</td></tr>
+      <tr><td>Khối rối nhiều tầng</td><td>Làm lại từ Bông hoa — không sao, các bước đầu nhanh.</td></tr>
+    </table>`;
+}

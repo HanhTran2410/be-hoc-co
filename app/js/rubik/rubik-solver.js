@@ -100,7 +100,8 @@ const rep = (s, k) => Array(k).fill(s).join(' ');
 
 /** Các lượt (đặt khối + công thức) được phép ở mỗi bước, và cách đo tiến độ. */
 const STEPS = {
-  daisy: { singles: true, depth: 5, progress: (a, b) => b.petals + b.cross > a.petals + a.cross, keep: () => true },
+  // Bông hoa: tiến lên = thêm CÁNH NHÌN THẤY ĐƯỢC ở mặt trên (không tính cạnh lỡ rơi đúng chỗ ở dưới — bé không thấy).
+  daisy: { singles: true, depth: 5, progress: (a, b) => b.petals > a.petals, keep: () => true },
   cross: { lots: Y4.flatMap((y) => U4.map((u) => join(y, u, 'F2'))), depth: 1,
     progress: (a, b) => b.cross > a.cross && b.cross + b.petals >= 4, keep: () => true },
   layer1: { lots: Y4.flatMap((y) => U4.flatMap((u) => [1, 2, 3, 4, 5].map((k) => join(y, u, rep(ALGS.sexy, k))))), depth: 2,
@@ -200,10 +201,11 @@ export function makeExercise(goal, rand = Math.random, opts = {}) {
     let c = solveUntil(scrambledYellowUp(rand), goal);
     if (!c) continue;
     // Bài "đưa một cánh lên": máy đưa trước các cánh khác lên, chỉ để thiếu đúng một cánh.
+    // Bé phải THẤY đúng 3 cánh ở mặt trên và không có cạnh trắng nào nằm sẵn ở dưới — xong bài là đủ 4 cánh nhìn thấy.
     if (goal === 'daisy' && opts.missingOne) {
-      const lifted = () => { const a = analyse(c); return a.petals + a.cross; };
-      for (let i = 0; i < 4 && lifted() < 3; i++) c = applyAlg(c, nextTurn(c).alg);
-      if (lifted() !== 3) continue;
+      for (let i = 0; i < 4 && analyse(c).petals < 3 && nextTurn(c); i++) c = applyAlg(c, nextTurn(c).alg);
+      const a = analyse(c);
+      if (a.petals !== 3 || a.cross !== 0) continue;
     }
     const t = nextTurn(c);
     if (!t) continue;

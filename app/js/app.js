@@ -1,8 +1,8 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.14.0';
+export const APP_VERSION = '0.15.0';
 
-import { COURSE, RUBIK_COURSE, LINES, PRAISE, introLines } from './content.js';
+import { COURSE, RUBIK_COURSE, LINES, PRAISE, introLines, rubikParentGuide } from './content.js';
 import { createStore } from './storage.js';
 import * as speech from './speech.js';
 import { Sound } from './sound.js';
@@ -306,6 +306,8 @@ const Screens = {
           <li>Các bài học chỉ luyện cách đi quân. Học xong, bé chơi ván cờ đầy đủ với bạn Cú — Cú cố tình chơi rất dễ.</li>
           <li>Khi chơi với Cú: phong cấp luôn thành Hậu; không tính hoà do lặp nước hay luật 50 nước.</li>
         </ul></section>
+        <section id="rubik-guide"><h3>🧊 Giải Rubik — tóm tắt 7 bước</h3>${rubikParentGuide()}
+          <button class="btn" id="print-guide">🖨️ In bảng này</button></section>
         <section><h3>♻️ Xoá tiến độ</h3><button class="btn danger" id="reset">Xoá toàn bộ sao, ván dở và số ván với Cú</button></section>
         <section id="update-box"><h3>🔄 Phiên bản</h3><p>Đang dùng bản <b>${APP_VERSION}</b>.</p><p id="update-status"></p>
           <button class="btn" id="check-update">Kiểm tra bản mới</button></section>
@@ -326,6 +328,7 @@ const Screens = {
       speech.say('common.welcome');
     });
     $('#test-voice').onclick = () => { Sound.click(); speech.say('common.welcome'); };
+    $('#print-guide').onclick = () => { document.body.classList.add('print-guide'); window.print(); document.body.classList.remove('print-guide'); };
     checkOffline($('#offline-status'));
     const showStatus = () => {
       const v = notices().update;

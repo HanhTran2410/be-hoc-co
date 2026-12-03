@@ -55,10 +55,15 @@ test('TA05: bài đưa một cánh lên — thiếu đúng 1 cánh, 💡 làm n�
   await playing(page);
   await expect(page.locator('.rk-petal-miss')).toHaveCount(1);
   await expect(page.locator('.rk-turn')).toHaveCount(10); // bông hoa dùng đủ 10 nút
+  // Bé THẤY đúng 3 cánh trắng quanh nhuỵ vàng (mặt trên: ô cạnh 1, 3, 5, 7)
+  const petalsSeen = async () => { const u = (await cubeKey(page)).split(' ')[0]; return [1, 3, 5, 7].filter((i) => u[i] === 'W').length; };
+  expect((await cubeKey(page)).split(' ')[0][4]).toBe('Y');
+  expect(await petalsSeen()).toBe(3);
   await page.click('#hint');
   const m = await page.locator('.rk-turn.flash').getAttribute('data-move');
   await page.click(`.rk-turn[data-move="${m}"]`);
   await expect(page.locator('.win-card')).toBeVisible({ timeout: 10000 });
+  expect(await petalsSeen()).toBe(4); // khen "đủ 4 cánh" thì phải thấy đủ 4 cánh
   await expect(line(page)).toHaveAttribute('data-line', /rubik\.step\.goal\.daisy|common\./);
 });
 

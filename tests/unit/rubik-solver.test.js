@@ -125,10 +125,11 @@ for (const goal of GOALS) {
       if (goal === 'daisy') {
         // S6: bài "đưa một cánh lên" — thiếu đúng một cánh, lời giải 1–3 nước, không làm rơi cánh đã có
         const a = analyse(ex.cube);
-        assert.equal(a.petals + a.cross, 3);
+        assert.equal(a.petals, 3, 'bé thấy đúng 3 cánh');
+        assert.equal(a.cross, 0, 'không có cạnh trắng nằm sẵn ở dưới');
         assert.ok(ex.presses >= 1 && ex.presses <= 3, `bông hoa: ${ex.presses} nước`);
         const after = analyse(applyAlg(ex.cube, ex.solution.join(' ')));
-        assert.equal(after.goals.daisy, true);
+        assert.equal(after.petals, 4, 'xong bài là đủ 4 cánh nhìn thấy');
       } else {
         runStep(ex.cube, goal);
       }

@@ -7,7 +7,7 @@ export const DATA_VERSION = 1;
 export const CU_LEVELS = ['easy', 'medium'];
 const noStats = () => ({ played: 0, won: 0, lost: 0, drawn: 0 });
 const noLevelStats = () => ({ easy: noStats(), medium: noStats() });
-export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true, voice: 'device', cuLevel: 'easy', tab: 'chess' }, play: { game: null, stats: noLevelStats() } });
+export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true, voice: 'device', cuLevel: 'easy', tab: 'chess' }, play: { game: null, stats: noLevelStats() }, rubik: { real: null } });
 
 /** Chuẩn hoá dữ liệu đọc được (mọi phiên bản cũ / hỏng) về đúng định dạng hiện tại. */
 export function migrate(raw) {
@@ -40,6 +40,13 @@ export function migrate(raw) {
       const v = src[k];
       if (Number.isInteger(v) && v >= 0) d.play.stats[level][k] = v;
     }
+  }
+  // Bài giải khối thật đang dở (SPEC-rubik-that mục 5): bài, màn, trạng thái, trường hợp, thẻ, số viên đã xong.
+  const r = raw.rubik?.real;
+  if (r && typeof r.lesson === 'string' && Number.isInteger(r.index) && ['prep', 'choose', 'do', 'check'].includes(r.state)
+    && Number.isInteger(r.k) && r.k >= 0 && Number.isInteger(r.pieces) && r.pieces >= 0) {
+    const id = (x) => (typeof x === 'string' && /^[A-Z]$/.test(x) ? x : null);
+    d.rubik.real = { lesson: r.lesson, index: r.index, state: r.state, first: id(r.first), cur: id(r.cur), k: r.k, pieces: r.pieces };
   }
   return d;
 }
@@ -85,7 +92,11 @@ export function createStore(storage) {
     get voice() { return data.settings.voice; },
     set voice(v) { data.settings.voice = v === 'files' ? 'files' : 'device'; save(); },
     /** Xoá tiến độ (giữ cài đặt âm thanh): sao, ván dở và số ván với Cú. */
-    resetProgress() { data.chess = {}; data.play = { game: null, stats: noLevelStats() }; save(); },
+    resetProgress() { data.chess = {}; data.play = { game: null, stats: noLevelStats() }; data.rubik = { real: null }; save(); },
+    /** Bài giải khối thật đang dở (hoặc null). */
+    get realSave() { return data.rubik.real; },
+    saveReal(x) { data.rubik.real = x; save(); },
+    clearReal() { if (data.rubik.real) { data.rubik.real = null; save(); } },
     get game() { return data.play.game; },
     saveGame(game) { data.play.game = game; save(); },
     clearGame() { data.play.game = null; save(); },

@@ -2,9 +2,9 @@
 // Mỗi câu thoại có một mã; file MP3 tương ứng nằm ở app/audio/<mã, dấu chấm đổi thành gạch ngang>.mp3 (SPEC mục 8).
 // Toạ độ ghi theo ký hiệu cờ vua: a1 là góc dưới bên trái, phía quân trắng.
 
-import { RUBIK_LINES, RUBIK_COURSE } from './rubik/rubik-content.js';
+import { RUBIK_LINES, RUBIK_COURSE, rubikParentGuide } from './rubik/rubik-content.js';
 
-export { RUBIK_COURSE };
+export { RUBIK_COURSE, rubikParentGuide };
 
 export const LINES = {
   ...RUBIK_LINES,

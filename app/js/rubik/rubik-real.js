@@ -86,7 +86,7 @@ export function createRealLevel(root, ctx) {
   const wait = (ms) => new Promise((r) => later(r, ms));
   let minis = [];
   let destroyed = false, done = false, busyNow = false, introPending = true, gen = 0;
-  let state = '', kase = null, cards = [], k = 0, states = [], masks = [], pieces = 0, notYet = 0, target = null, onCardsDone = null;
+  let firstCase = null, state = '', kase = null, cards = [], k = 0, states = [], masks = [], pieces = 0, notYet = 0, target = null, onCardsDone = null;
 
   function say(ids) {
     let list = Array.isArray(ids) ? ids : [ids];
@@ -99,6 +99,15 @@ export function createRealLevel(root, ctx) {
     wrap.dataset.levelState = done ? 'won' : busyNow ? 'busy' : 'playing';
     wrap.dataset.card = String(k);
     wrap.dataset.case = kase?.id ?? '';
+    persist();
+  }
+  /** Lưu bài đang dở (SPEC-rubik-that mục 5): đủ để dựng lại khối mẫu đúng thẻ đang làm. */
+  function persist() {
+    if (!level.step || !ctx.store || done || !['prep', 'choose', 'do', 'check'].includes(state)) return;
+    const x = { lesson: ctx.lesson.id, index: ctx.index, state, first: firstCase, cur: kase?.id ?? null, k, pieces };
+    const old = ctx.store.realSave;
+    if (old && JSON.stringify(old) === JSON.stringify(x)) return;
+    ctx.store.saveReal(x);
   }
   async function busy(fn) { busyNow = true; setState(); try { await fn(); } finally { busyNow = false; if (!destroyed) setState(); } }
   /** Vẽ khối mẫu (và hình nhìn từ trên ở góc nếu là tầng 3). */
@@ -113,6 +122,7 @@ export function createRealLevel(root, ctx) {
   function showMain(on) { wrap.querySelector('.rk-view').hidden = !on; wrap.querySelector('.rk-you').hidden = !on; }
   function finish(line) {
     done = true;
+    ctx.store?.clearReal();
     setState('won');
     sound.star();
     if (line) say(line);
@@ -169,8 +179,8 @@ export function createRealLevel(root, ctx) {
     });
   }
   /** Chạy một dải thẻ trên khối mẫu `start`; gọi then() khi bé bấm Xong thẻ cuối. */
-  function runCards(list, start, then) {
-    cards = list; k = 0; onCardsDone = then;
+  function runCards(list, start, then, startK = 0) {
+    cards = list; k = startK; onCardsDone = then;
     states = [start]; masks = [level.step ? showMask(level.step, start, target) : null];
     for (const c of list) {
       const prev = states[states.length - 1];
@@ -206,7 +216,7 @@ export function createRealLevel(root, ctx) {
   // ---------- Một viên: prep → choose → do → check ----------
   const allowed = () => CASES[level.step].filter((x) => !level.cases || level.cases.includes(x.id));
   function prep() {
-    kase = null; target = null; // notYet giữ nguyên: "Chưa được" lần 2 của cùng viên → nhờ bố mẹ
+    kase = null; target = null; firstCase = null; // notYet giữ nguyên: "Chưa được" lần 2 của cùng viên → nhờ bố mẹ
     const line = level.prep ?? PREP[level.step];
     if (!line) { choose(); return; }
     clearMinis(); showMain(true);
@@ -250,18 +260,50 @@ export function createRealLevel(root, ctx) {
   }
   function pickCase(id) {
     kase = caseById(level.step, id);
+    firstCase = id;
     const s = sampleOf(level.step, id);
     target = s.target;
     sound.click();
     say(kase.say);
     startCase(s.cube);
   }
-  function startCase(cube) {
+  function startCase(cube, startK = 0) {
     runCards(cardsOf(level.step, kase), cube, () => {
       // C → A, E → A: khối giờ giống hình A, làm tiếp luôn
       if (kase.next) { kase = caseById(level.step, kase.next); say(['rubik.real.nowLike', kase.say]); startCase(states[states.length - 1]); return; }
       check();
-    });
+    }, startK);
+  }
+  /** Khối mẫu sau khi làm hết các thẻ của trường hợp (dùng khi dựng lại chuỗi C → A lúc làm tiếp). */
+  function endOf(step, kz, cube) {
+    let c = cube;
+    for (const x of cardsOf(step, kz)) c = x.kind === 'until' && x.cond ? untilDo(c, x.move, (y) => x.cond(y, target)).cube : turnCube(c, x.move);
+    return c;
+  }
+  /** Vào lại bài đang dở: hỏi Tiếp tục / Làm lại từ đầu. */
+  function resumePrompt(sv) {
+    clearMinis(); showMain(true);
+    wrap.querySelector('.rk-replay').hidden = true;
+    if (sv.first) { const sm = sampleOf(level.step, sv.first); model(sm.cube, showMask(level.step, sm.cube, sm.target)); }
+    hud.innerHTML = `<div class="rk-steps real"><p class="rk-ask">Con đang làm dở bài này${sv.state === 'do' ? ` (thẻ ${sv.k + 1})` : ''}.</p>
+      <button type="button" class="btn primary rk-done" data-act="resume">▶ Làm tiếp</button>
+      <button type="button" class="btn" data-act="fresh">🔄 Làm lại từ đầu</button></div>`;
+    state = 'resume';
+    setState();
+    say('rubik.real.resume');
+    actions.resume = () => {
+      sound.click();
+      pieces = sv.pieces;
+      if (!sv.first || sv.state === 'prep' || sv.state === 'choose') { if (sv.state === 'choose') choose(); else prep(); return; }
+      const sm = sampleOf(level.step, sv.first);
+      target = sm.target; firstCase = sv.first;
+      kase = caseById(level.step, sv.first);
+      let start = sm.cube;
+      if (sv.cur && sv.cur !== sv.first) { start = endOf(level.step, kase, start); kase = caseById(level.step, sv.cur); }
+      if (sv.state === 'check') { startCase(start, cardsOf(level.step, kase).length - 1); onDone(); return; }
+      startCase(start, Math.min(sv.k, cardsOf(level.step, kase).length - 1));
+    };
+    actions.fresh = () => { sound.click(); ctx.store?.clearReal(); prep(); };
   }
   function check() {
     showMain(true);
@@ -367,7 +409,7 @@ export function createRealLevel(root, ctx) {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     // Xong / Lùi chỉ bấm được khi khối mẫu đã quay xong (bấm loạn không nhảy thẻ)
-    if (busyNow && ['done', 'back', 'prepped', 'ok', 'notyet', 'held'].includes(b.dataset.act)) return;
+    if (busyNow && ['done', 'back', 'prepped', 'ok', 'notyet', 'held', 'resume'].includes(b.dataset.act)) return;
     actions[b.dataset.act]?.(b);
   }
   wrap.addEventListener('click', onClick);
@@ -386,7 +428,11 @@ export function createRealLevel(root, ctx) {
     else if (m === 'introLayers') introLayers();
     else if (m === 'introHold') introHold(my);
     else if (m === 'introCards') introCards();
-    else { say([]); prep(); }
+    else {
+      const sv = ctx.store?.realSave;
+      if (sv && sv.lesson === ctx.lesson.id && sv.index === ctx.index) resumePrompt(sv);
+      else { say([]); prep(); }
+    }
   }
   reset();
 
@@ -397,7 +443,7 @@ export function createRealLevel(root, ctx) {
       else if (state === 'choose') say('rubik.real.ask');
       else speech.repeat?.();
     },
-    restart() { if (!done) reset(); },
+    restart() { if (!done) { ctx.store?.clearReal(); reset(); } },
     destroy() { destroyed = true; done = true; gen++; timers.forEach(clearTimeout); timers.clear(); clearMinis(); view.destroy(); hud.removeEventListener('click', onClick); },
   };
 }

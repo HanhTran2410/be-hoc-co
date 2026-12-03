@@ -44,7 +44,7 @@ export const ALG_NAMES = {
 };
 /** Số viên đã xong của bước — để tạo bài "còn thiếu n viên". */
 const COUNT = {
-  daisy: (a) => a.petals + a.cross, cross: (a) => a.cross, layer1: (a) => a.corners1, layer2: (a) => a.mids,
+  daisy: (a) => a.petals, cross: (a) => a.cross, layer1: (a) => a.corners1, layer2: (a) => a.mids,
 };
 
 /**
@@ -213,7 +213,8 @@ export function createStepLevel(root, ctx) {
     locked = true; setState();
     await Promise.race([say([]), wait(pace(16000))]);
     let fresh = true; // dải thẻ đầu tiên đã vẽ sẵn
-    while (!destroyed && my === gen && !analyse(cube).goals[goal]) {
+    const reached = (c) => (goal === 'daisy' ? analyse(c).petals === 4 : analyse(c).goals[goal]);
+    while (!destroyed && my === gen && !reached(cube)) {
       const t = nextTurn(cube);
       for (const l of t.lots) {
         if (!fresh) setLot(l);
@@ -255,7 +256,7 @@ export function createStepLevel(root, ctx) {
     await busy(() => view.turn(m, nc));
     cube = nc;
     const a = analyse(cube);
-    if (a.goals.daisy) { hud.querySelector('.rk-petal-miss')?.replaceWith(Object.assign(document.createElement('span'), { textContent: '🌸' })); finish('rubik.step.goal.daisy'); return; }
+    if (a.petals === 4) { hud.querySelector('.rk-petal-miss')?.replaceWith(Object.assign(document.createElement('span'), { textContent: '🌸' })); finish('rubik.step.goal.daisy'); return; }
     const t = a.petals + a.cross >= 3 && dist > 1 ? nextTurn(cube, { maxDepth: dist - 1 }) : null;
     if (t && tokens(t.alg).length < dist) { dist = tokens(t.alg).length; return; } // đang đi đúng hướng
     wrong++;

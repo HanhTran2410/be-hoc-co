@@ -41,7 +41,8 @@ test('bài "còn thiếu n viên": đúng bước, đúng số viên còn thiế
   for (const n of [1, 2, 3]) {
     const c = petalCube(n, rand);
     const a = analyse(c);
-    assert.equal(a.petals + a.cross, 3);
+    assert.equal(a.petals, 3);
+    assert.equal(a.cross, 0);
     assert.ok(nextTurn(c).alg.split(' ').length <= n);
   }
 });
