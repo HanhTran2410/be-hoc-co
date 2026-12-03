@@ -164,7 +164,7 @@ Không có nút xoay khối (mục 3.2). Có 4 mũi tên xoay tầng (mục 3.3)
 
 ## 5. (Đã tách) Giải Rubik 2x2
 
-Không thuộc spec này. Sẽ viết `SPEC-rubik-2x2.md` sau khi bé chơi thử R1–R5, gồm: thuật toán từng bước cho người mới, trạng thái khối trước / sau mỗi bước, cách bé xác nhận đã làm xong, và test thuật toán trên mọi thế khối 2x2 (khối 2x2 có khoảng 3,7 triệu thế, kiểm tra hết bằng máy được).
+**Cập nhật 2026-12-03:** thay bằng phần **giải Rubik 3x3 theo từng tầng** trên màn hình, đặc tả ở [SPEC-rubik-tang.md](SPEC-rubik-tang.md) (bản nháp). Ý cũ: viết `SPEC-rubik-2x2.md` sau khi bé chơi thử R1–R5, gồm: thuật toán từng bước cho người mới, trạng thái khối trước / sau mỗi bước, cách bé xác nhận đã làm xong, và test thuật toán trên mọi thế khối 2x2 (khối 2x2 có khoảng 3,7 triệu thế, kiểm tra hết bằng máy được).
 
 ---
 
