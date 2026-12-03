@@ -4,7 +4,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.10.0';
+const VERSION = '0.11.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -37,6 +37,7 @@ const ASSETS = [
   'js/rubik/rubik-model.js',
   'js/rubik/rubik-paint.js',
   'js/rubik/rubik-solver.js',
+  'js/rubik/rubik-steps.js',
   'js/rubik/rubik-view.js',
   'js/sound.js',
   'js/speech.js',
@@ -188,10 +189,16 @@ const ASSETS = [
   'audio/rubik-hidden.mp3',
   'audio/rubik-idle.mp3',
   'audio/rubik-likePic.mp3',
+  'audio/rubik-move-F.mp3',
+  'audio/rubik-move-Fi.mp3',
+  'audio/rubik-move-L.mp3',
+  'audio/rubik-move-Li.mp3',
   'audio/rubik-move-R.mp3',
   'audio/rubik-move-Ri.mp3',
   'audio/rubik-move-U.mp3',
   'audio/rubik-move-Ui.mp3',
+  'audio/rubik-move-y.mp3',
+  'audio/rubik-move-yi.mp3',
   'audio/rubik-notLikePic.mp3',
   'audio/rubik-oppRule.mp3',
   'audio/rubik-opposite-1.mp3',
@@ -205,8 +212,27 @@ const ASSETS = [
   'audio/rubik-pair-GB.mp3',
   'audio/rubik-pair-RO.mp3',
   'audio/rubik-pair-WY.mp3',
+  'audio/rubik-petal-wrong.mp3',
   'audio/rubik-pickColor.mp3',
   'audio/rubik-solved.mp3',
+  'audio/rubik-step-again.mp3',
+  'audio/rubik-step-goal-cross.mp3',
+  'audio/rubik-step-goal-daisy.mp3',
+  'audio/rubik-step-goal-layer1.mp3',
+  'audio/rubik-step-idle.mp3',
+  'audio/rubik-step-more.mp3',
+  'audio/rubik-step-tryAgain.mp3',
+  'audio/rubik-step-tryCard.mp3',
+  'audio/rubik-t1-1.mp3',
+  'audio/rubik-t1-corner.mp3',
+  'audio/rubik-t1-cornerDo.mp3',
+  'audio/rubik-t1-cornerSelf.mp3',
+  'audio/rubik-t1-cross.mp3',
+  'audio/rubik-t1-crossDo.mp3',
+  'audio/rubik-t1-learnR5.mp3',
+  'audio/rubik-t1-petal1.mp3',
+  'audio/rubik-t1-petal2.mp3',
+  'audio/rubik-t1-petal3.mp3',
   'audio/rubik-tapCenter-F.mp3',
   'audio/rubik-tapCenter-R.mp3',
   'audio/rubik-tapCenter-U.mp3',

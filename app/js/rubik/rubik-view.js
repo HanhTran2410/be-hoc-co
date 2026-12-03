@@ -1,7 +1,7 @@
 // Vẽ khối Rubik bằng CSS 3D — kiểu C "Giấy phẳng" (SPEC-rubik 6.4). Không dùng thư viện.
 // View chỉ ĐỌC trạng thái khối từ mô hình (rubik-model.js) để vẽ; hướng nhìn (view) giữ riêng, không đổi khối (3.2).
 
-import { MOVES, rotation, applyM, faceIndexOf } from './rubik-model.js';
+import { MOVES, WHOLE, rotation, applyM, faceIndexOf } from './rubik-model.js';
 
 export const RUBIK_HEX = { W: '#ffffff', Y: '#ffd60a', G: '#2a9d3f', B: '#1e6fd9', R: '#e63946', O: '#fb8500' };
 const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
@@ -24,6 +24,7 @@ const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-r
 const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
 export const T_VIEW = 450;
 export const T_TURN = 340;
+export const T_WHOLE = 450;
 
 /**
  * Tạo khối trong `stage`. opts.onTap({ face, index, color }) khi bé chạm một ô màu.
@@ -94,15 +95,17 @@ export function createCubeView(stage, opts = {}) {
   async function turn(m, next) {
     if (busy) return false;
     busy = true;
-    const { axis, layer, q } = MOVES[m];
-    const moving = cubies.filter((cb) => cb.pos[axis] === layer);
+    // Xoay một tầng (U, R'…) hoặc quay CẢ khối (y, x', z…: mọi viên cùng quay, chậm hơn một chút, không viền sáng).
+    const whole = WHOLE[m];
+    const { axis, layer, q } = whole ?? MOVES[m];
+    const moving = whole ? cubies : cubies.filter((cb) => cb.pos[axis] === layer);
     const axisCss = [axis === 0 ? 1 : 0, axis === 1 ? -1 : 0, axis === 2 ? 1 : 0];
     if (!reduced()) {
-      moving.forEach((cb) => { cb.el.classList.add('rk-turning'); place(cb, 'rotate3d(1,0,0,0deg)'); });
+      moving.forEach((cb) => { cb.el.classList.add(whole ? 'rk-whole' : 'rk-turning'); place(cb, 'rotate3d(1,0,0,0deg)'); });
       void root.offsetWidth;
       moving.forEach((cb) => { cb.el.classList.add('rk-anim'); place(cb, `rotate3d(${axisCss.join(',')},${-q * 90}deg)`); });
-      await wait(T_TURN);
-      moving.forEach((cb) => { cb.el.classList.remove('rk-anim', 'rk-turning'); place(cb); });
+      await wait(whole ? T_WHOLE : T_TURN);
+      moving.forEach((cb) => { cb.el.classList.remove('rk-anim', 'rk-turning', 'rk-whole'); place(cb); });
     }
     render(next);
     busy = false;

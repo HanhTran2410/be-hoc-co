@@ -3,6 +3,7 @@
 
 import { solved, move, moves, centerColor, OPPOSITE, FACES, FACE_AXES, KID_MOVES, inverse, isSolved, scramble, shortestSolution } from './rubik-model.js';
 import { createPaintLevel } from './rubik-paint.js';
+import { createStepLevel } from './rubik-steps.js';
 import { createCubeView, RUBIK_HEX } from './rubik-view.js';
 import { PRAISE } from '../content.js';
 
@@ -20,6 +21,7 @@ const MOVE_ICON = { U: '◀', "U'": '▶', R: '▲', "R'": '▼' };
 export function createRubikLevel(root, ctx) {
   const { lesson, index, speech, sound, hud } = ctx;
   if (lesson.type === 'paint') return createPaintLevel(root, ctx);
+  if (lesson.type === 'steps') return createStepLevel(root, ctx);
   root.innerHTML = `
     <div class="rk-wrap" id="board" data-level-state="playing">
       <div class="rk-view"></div>

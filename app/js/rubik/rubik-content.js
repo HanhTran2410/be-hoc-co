@@ -67,6 +67,31 @@ export const RUBIK_LINES = {
   'rubik.tooMixed': 'Khối rối quá rồi. Mình bấm Chơi lại nhé!',
   'rubik.notLikePic': 'Chưa giống hình rồi. Cú xoay lại nhé, con thử mũi tên khác.',
   'rubik.likePic': 'Giống hình rồi!',
+  // Giải từng tầng (SPEC-rubik-tang) — 6 nút mới + câu chung
+  'rubik.move.L': 'Mặt trái quay xuống.', 'rubik.move.Li': 'Mặt trái quay lên.',
+  'rubik.move.F': 'Mặt trước quay xuôi.', 'rubik.move.Fi': 'Mặt trước quay ngược.',
+  'rubik.move.y': 'Quay cả khối sang trái.', 'rubik.move.yi': 'Quay cả khối sang phải.',
+  'rubik.step.tryCard': 'Chưa đúng rồi. Mình thử lại nhé, thẻ đang sáng là:',
+  'rubik.step.tryAgain': 'Chưa đúng rồi, Cú quay lại nhé. Con nhìn thẻ tiếp theo nhé!',
+  'rubik.step.again': 'Mình hát lại bài này nhé!',
+  'rubik.step.more': 'Làm tiếp nhé! Con bấm theo thẻ.',
+  'rubik.step.idle': 'Con bấm nút giống thẻ nhé!',
+  'rubik.step.goal.daisy': 'Bông hoa đủ bốn cánh rồi!',
+  'rubik.step.goal.cross': 'Dấu cộng trắng xong rồi!',
+  'rubik.step.goal.layer1': 'Tầng một xong rồi! Giỏi quá!',
+  'rubik.petal.wrong': 'Cánh hoa chưa lên gần hơn. Cú quay lại nhé, con thử nút khác!',
+  'rubik.t1.learnR5': 'Con nên học bài Xoay tầng trước nhé. Nhưng mình cứ thử cũng được!',
+
+  // T1. Tầng 1
+  'rubik.t1.1': 'Bài Tầng một! Mình cầm khối mặt vàng ở trên, mặt trắng ở dưới. Bước đầu là Bông hoa: nhuỵ vàng ở giữa, mình đưa bốn cạnh trắng lên quanh nhuỵ làm cánh hoa. Con xem Cú đưa một cánh lên nhé!',
+  'rubik.t1.petal1': 'Bông hoa còn thiếu một cánh trắng. Con đưa cánh đó lên nhé, chỉ cần một nước!',
+  'rubik.t1.petal2': 'Bông hoa còn thiếu một cánh trắng. Con đưa cánh đó lên nhé, cần hai nước!',
+  'rubik.t1.petal3': 'Bông hoa còn thiếu một cánh trắng. Lần này cần ba nước. Con thử nhé!',
+  'rubik.t1.cross': 'Bước hai: Dấu cộng trắng. Cú quay cả khối, xoay tầng trên cho màu của cánh hoa trùng với ô giữa mặt trước, rồi bấm Trước xuôi hai lần để lật cánh xuống dưới. Con xem nhé!',
+  'rubik.t1.crossDo': 'Đến lượt con! Con bấm theo thẻ đang sáng để lật cánh hoa xuống nhé.',
+  'rubik.t1.corner': 'Bước ba: Góc trắng. Cú đặt góc có màu trắng lên trên chỗ của nó, rồi hát bài Phải Trên cho đến khi góc vào đúng chỗ. Con xem nhé!',
+  'rubik.t1.cornerDo': 'Đến lượt con! Con bấm theo thẻ đang sáng nhé.',
+  'rubik.t1.cornerSelf': 'Thử thách! Thẻ không sáng nữa, con tự bấm theo thẻ nhé. Cần thì bấm Gợi ý.',
 };
 
 /** Các bài Rubik theo thứ tự (SPEC-rubik mục 4). R4, R5 thêm ở mốc R-2. */
@@ -88,4 +113,19 @@ export const RUBIK_COURSE = [
     ] },
   { id: 'rubik-turns', kind: 'rubik', type: 'turns', name: 'Xoay tầng', ready: true,
     levels: [{ say: 'rubik.turns.1' }, { say: 'rubik.turns.2' }, { say: 'rubik.turns.3' }, { say: 'rubik.turns.4' }, { say: 'rubik.turns.5', challenge: true }] },
+  // Giải từng tầng (SPEC-rubik-tang mục 4). mode: watch = xem Cú làm, petal = đưa một cánh lên,
+  // follow = làm theo thẻ, self = tự làm. rounds = số viên còn thiếu ở mỗi bài (bài 1 thiếu 1 viên, bài 2 thiếu 2…).
+  { id: 'rubik-t1', kind: 'rubik', type: 'steps', name: 'Tầng 1', ready: true,
+    levels: [
+      { mode: 'watch', goal: 'daisy', say: 'rubik.t1.1' },
+      { mode: 'petal', goal: 'daisy', moves: 1, say: 'rubik.t1.petal1' },
+      { mode: 'petal', goal: 'daisy', moves: 2, say: 'rubik.t1.petal2' },
+      { mode: 'petal', goal: 'daisy', moves: 3, say: 'rubik.t1.petal3' },
+      { mode: 'petal', goal: 'daisy', moves: 3, say: 'rubik.t1.petal3' },
+      { mode: 'watch', goal: 'cross', say: 'rubik.t1.cross' },
+      { mode: 'follow', goal: 'cross', rounds: [1, 2], say: 'rubik.t1.crossDo' },
+      { mode: 'watch', goal: 'layer1', say: 'rubik.t1.corner' },
+      { mode: 'follow', goal: 'layer1', rounds: [1, 2], say: 'rubik.t1.cornerDo' },
+      { mode: 'self', goal: 'layer1', rounds: [1, 1], say: 'rubik.t1.cornerSelf', challenge: true },
+    ] },
 ];

@@ -139,16 +139,18 @@ function bfs(cube, moves, accept, depth) {
 /**
  * Lượt tiếp theo của bước hiện tại: { step, alg (chuỗi ký hiệu), lots (các lượt nhỏ) }.
  * Bước 1a (bông hoa): chuỗi nước đơn ngắn nhất thêm một cánh. Các bước khác: lượt đầu tiên của lời giải ngắn nhất.
- * null nếu đã giải xong.
+ * null nếu đã giải xong. opts.maxDepth: tìm nông hơn mặc định (để kiểm tra nhanh "còn cách mấy nước").
  */
-export function nextTurn(cube) {
+export function nextTurn(cube, opts = {}) {
   const step = stepOf(cube);
   if (step === 'done') return null;
   if (step === 'orient') return { step, alg: orientYellowUp(cube), lots: [orientYellowUp(cube)] };
   const cfg = STEPS[step];
   const a = analyse(cube);
   const accept = (nc) => { const b = analyse(nc); return cfg.keep(b) && cfg.progress(a, b); };
-  const found = bfs(cube, cfg.singles ? SOLVE_BUTTONS : cfg.lots, accept, cfg.depth);
+  const depth = Math.min(cfg.depth, opts.maxDepth ?? cfg.depth);
+  if (depth < 1) return null;
+  const found = bfs(cube, cfg.singles ? SOLVE_BUTTONS : cfg.lots, accept, depth);
   if (!found) return null;
   if (cfg.singles) return { step, alg: found.path.join(' '), lots: [found.path.join(' ')] };
   return { step, alg: found.path[0], lots: found.path };

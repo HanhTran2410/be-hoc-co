@@ -1,6 +1,6 @@
 # Bé Học Rubik — Giải từng tầng — Đặc tả (Spec) v0.2
 
-> Trạng thái: **CHỜ DUYỆT v0.2**. Chưa code cho đến khi chốt.
+> Trạng thái: **ĐÃ CHỐT v0.2**. T-1 ✅ (bộ giải + test S1–S8, chạy đủ bằng `npm run test:rubik-full`), T-2 ✅ (bản 0.11.0: 10 nút, dải thẻ, 3 kiểu màn, T1 Tầng 1).
 > Phần mở rộng của [SPEC-rubik.md](SPEC-rubik.md) (v0.3, R1–R5 đã xong ở bản 0.9.0). Mọi nguyên tắc chung (bạn Cú, giọng đọc, không có "thua", gợi ý tăng dần, chạm loạn, offline, khối CSS 3D kiểu C) giữ nguyên.
 
 ---
@@ -80,7 +80,7 @@ Không bước nào cần xoay mặt dưới, mặt sau hay tầng giữa → b�
 | Dấu cộng vàng / mặt vàng / đổi góc / đổi cạnh: số lần làm công thức tối đa | 3 / 3 / 2 / 2 |
 | Thời gian máy tính một khối (cả 7 bước) | ~0,23 giây |
 
-Bản chạy thử nằm ở thư mục tạm của mình; ở mốc T-1 sẽ chuyển vào `app/js/rubik/rubik-solver.js` cùng bộ test S1–S6.
+Đã chuyển vào `app/js/rubik/rubik-solver.js` (mốc T-1). `npm test` chạy bản rút gọn; `npm run test:rubik-full` chạy đủ S1 2.000 bài / bước và S2 500 khối — đạt 15/15.
 
 ---
 
@@ -211,8 +211,8 @@ App chỉ đưa bài cho bé khi đã kiểm tra lại: mọi `previousGoals` đ
 | Mốc | Nội dung | Điều kiện qua mốc |
 |---|---|---|
 | T-0 | Chốt thuật toán ✅ (chạy thử 500/500, mục 2.3) + chốt spec này | Bạn duyệt |
-| T-1 | `rubik-model.js` mở rộng + `rubik-solver.js` + test S1–S8 — **chưa làm giao diện** | S1–S8 đạt |
-| T-2 | 10 nút + quay cả khối + dải thẻ mũi tên + 3 kiểu màn; T1 Tầng 1 | TA01–TA05, TA08 với T1 |
+| T-1 ✅ | `rubik-model.js` mở rộng + `rubik-solver.js` + test S1–S8 — **chưa làm giao diện** | S1–S8 đạt |
+| T-2 ✅ | 10 nút + quay cả khối + dải thẻ mũi tên + 3 kiểu màn; T1 Tầng 1 | TA01–TA05, TA08 với T1 |
 | T-3 | Cho bé thử T1, chỉnh theo quan sát | TA09 phần bước 1–2 |
 | T-4 | T2 Tầng 2, T3 Tầng 3 | TA01–TA06 |
 | T-5 | Giải cả khối + nghỉ / làm tiếp | TA07 |

@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.10.0';
+export const APP_VERSION = '0.11.0';
 
 import { COURSE, RUBIK_COURSE, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
@@ -247,7 +247,7 @@ const Screens = {
       </div>`;
     const create = l.kind === 'board' ? createBoardLevel : l.kind === 'setup' ? createSetupLevel : l.kind === 'rubik' ? createRubikLevel : createLevel;
     const game = create($('#level'), {
-      lesson: l, level, index: i, speech, sound: Sound, hud: $('#hud'),
+      lesson: l, level, index: i, speech, sound: Sound, hud: $('#hud'), store,
       onWin: () => showWin(l, i),
     });
     current = game;
