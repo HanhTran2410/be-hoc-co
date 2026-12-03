@@ -118,7 +118,7 @@ Rubik được dời sang v2 (xem mục 10).
 ### 4.2. Phiên bản 2
 - Tên hàng và cột (a–h, 1–8).
 - Cú mức "khó".
-- **Rubik – học màu và quan sát:** nhận biết 6 màu, tô mặt Rubik giống mẫu. Dùng mặt 2D, không cần khối 3D xoay được.
+- **Rubik:** đặc tả riêng ở [SPEC-rubik.md](SPEC-rubik.md) (bản nháp v0.1, chờ duyệt): màu, mặt đối diện, ô giữa, tô mặt giống mẫu, xoay tầng; giai đoạn 2 giải Rubik 2x2 với khối thật.
 - Mini game: "Chỉ có Tốt", "Ô nào đang bị tấn công?".
 - Câu đố "Chiếu hết trong 1 nước" ở mức dễ.
 - Hẹn giờ chơi (ví dụ sau 15 phút Cú nói "Mình nghỉ mắt nhé!").
