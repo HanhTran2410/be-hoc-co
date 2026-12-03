@@ -24,7 +24,7 @@ async function openAt(page, levelIdx, extra = {}) {
   await page.reload();
   await page.click('#start');
   await page.click('.piece-card[data-id=rubik-t1]');
-  await expect(page.locator('#title')).toContainText(`Tầng 1 · Màn ${levelIdx + 1}/10`);
+  await expect(page.locator('#title')).toContainText(`Luyện tầng 1 · Màn ${levelIdx + 1}/10`);
 }
 
 /** Bấm đúng theo thẻ đang tới cho đến khi thắng màn. */

@@ -25,6 +25,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
 export const T_VIEW = 450;
 export const T_TURN = 340;
 export const T_WHOLE = 450;
+export const T_SLOW = 1600;
 
 /**
  * Tạo khối trong `stage`. opts.onTap({ face, index, color }) khi bé chạm một ô màu.
@@ -54,8 +55,11 @@ export function createCubeView(stage, opts = {}) {
   let V = I3.slice();
   let busy = false;
   let hl = null;
+  let mask = null; // Set khoá "x,y,z|nx,ny,nz" của các ô được tô; ô khác vẽ xám (SPEC-rubik-that C3)
+  let slow = false; // 🐢 quay chậm
 
-  const size = () => Math.max(24, Math.round(stage.clientWidth * 0.17));
+  // Co theo cạnh ngắn hơn của khung (ô chọn hình có thể rộng hơn cao).
+  const size = () => Math.max(24, Math.round(Math.min(stage.clientWidth, stage.clientHeight || stage.clientWidth) * 0.17));
   function place(cb, extra = '') {
     const s = size();
     cb.el.style.transform = `${extra} translate3d(${cb.pos[0] * s}px, ${-cb.pos[1] * s}px, ${cb.pos[2] * s}px)`;
@@ -78,8 +82,9 @@ export function createCubeView(stage, opts = {}) {
         const s = at.get(`${cb.pos.join(',')}|${dir}`);
         if (!s) { i.className = 'rk-body'; delete i.dataset.face; i.style.removeProperty('--c'); continue; }
         const { face, index } = faceIndexOf(s.p, s.n);
-        i.className = `rk-st${hl === face ? ' hl' : ''}`;
-        i.style.setProperty('--c', RUBIK_HEX[s.c]);
+        const grey = mask && !mask.has(`${s.p.join(',')}|${s.n.join(',')}`);
+        i.className = `rk-st${hl === face ? ' hl' : ''}${grey ? ' masked' : ''}`;
+        i.style.setProperty('--c', grey ? '#d3d7db' : RUBIK_HEX[s.c]);
         Object.assign(i.dataset, { face, index: String(index), color: s.c });
       }
     }
@@ -92,9 +97,10 @@ export function createCubeView(stage, opts = {}) {
     opts.onTap?.({ face: i.dataset.face, index: Number(i.dataset.index), color: i.dataset.color, el: i });
   });
 
-  async function turn(m, next) {
+  async function turn(m, next, nextMask) {
     if (busy) return false;
     busy = true;
+    stage.classList.toggle('slow', slow);
     // Xoay một tầng (U, R'…) hoặc quay CẢ khối (y, x', z…: mọi viên cùng quay, chậm hơn một chút, không viền sáng).
     const whole = WHOLE[m];
     const { axis, layer, q } = whole ?? MOVES[m];
@@ -104,9 +110,10 @@ export function createCubeView(stage, opts = {}) {
       moving.forEach((cb) => { cb.el.classList.add(whole ? 'rk-whole' : 'rk-turning'); place(cb, 'rotate3d(1,0,0,0deg)'); });
       void root.offsetWidth;
       moving.forEach((cb) => { cb.el.classList.add('rk-anim'); place(cb, `rotate3d(${axisCss.join(',')},${-q * 90}deg)`); });
-      await wait(whole ? T_WHOLE : T_TURN);
+      await wait(slow ? T_SLOW : whole ? T_WHOLE : T_TURN);
       moving.forEach((cb) => { cb.el.classList.remove('rk-anim', 'rk-turning', 'rk-whole'); place(cb); });
     }
+    if (nextMask !== undefined) mask = nextMask;
     render(next);
     busy = false;
     return true;
@@ -155,7 +162,11 @@ export function createCubeView(stage, opts = {}) {
   ro?.observe(stage);
   layout();
   return {
-    render, turn, rotateView, resetView, visible, dirToShow, highlight, flashSticker,
+    render, turn, rotateView,
+    /** Chỉ tô các ô trong `set` (null = tô hết). Vẽ lại ngay nếu đã có khối. */
+    setMask(set) { mask = set; if (cube) render(cube); },
+    setSlow(v) { slow = Boolean(v); },
+    get slow() { return slow; }, resetView, visible, dirToShow, highlight, flashSticker,
     get busy() { return busy; },
     get cube() { return cube; },
     destroy() { ro?.disconnect(); },
