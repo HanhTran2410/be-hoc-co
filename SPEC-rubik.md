@@ -1,6 +1,6 @@
 # Bé Học Rubik — Đặc tả (Spec) v0.3
 
-> Trạng thái: **ĐÃ CHỐT v0.3** (2026-12-03). Đã xong mốc R-1 (bản 0.8.0: mô hình khối, khối CSS 3D, tab Cờ vua / Rubik, R1–R3). Đang làm: R-2 (R4, R5).
+> Trạng thái: **ĐÃ CHỐT v0.3** (2026-12-03). Đã xong mốc R-1 (0.8.0: mô hình khối, khối CSS 3D, tab Cờ vua / Rubik, R1–R3) và R-2 (0.9.0: R4 tô mặt, R5 xoay tầng). Còn: R-3 cho bé chơi thử.
 > Đây là phần mở rộng của app **Bé Học Cờ** (spec chính: [SPEC.md](SPEC.md), v0.7). Mọi nguyên tắc chung ở SPEC.md (bạn Cú, giọng đọc, chạm không kéo, nút ≥ 64px, không có "thua", offline, Góc bố mẹ, lưu trên máy) áp dụng nguyên cho phần Rubik. File này chỉ ghi những gì **riêng** cho Rubik.
 
 ---
@@ -247,7 +247,7 @@ M3 và M4 kiểm tra vài chuỗi cụ thể đã biết kết quả; M9 và M11
 |---|---|---|
 | R-0 | Chốt spec này | Bạn duyệt |
 | R-1 | Mô hình khối + test M1–M12; khối 3D (hướng nhìn, hoạt ảnh); tab Cờ vua / Rubik; bài R1, R2, R3 | RA01–RA04, RA07–RA11. ✅ Bản 0.8.0 |
-| R-2 | Bài R4 (tô mặt), R5 (xoay tầng) | RA05, RA06 |
+| R-2 | Bài R4 (tô mặt), R5 (xoay tầng) | RA05, RA06. ✅ Bản 0.9.0 |
 | R-3 | Cho bé chơi thử R1–R5 | RA12; ghi lại chỗ bé bị bí |
 | R-4 | Viết spec riêng `SPEC-rubik-2x2.md` (nếu muốn làm phần giải 2x2) | Bạn duyệt |
 

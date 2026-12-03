@@ -38,6 +38,35 @@ export const RUBIK_LINES = {
   'rubik.centerHint': 'Ô giữa là ô nằm chính giữa mặt, có tám ô xung quanh.',
   'rubik.centers.2': 'Mặt có viền sáng là mặt màu gì? Con nhìn ô giữa nhé!',
   'rubik.whichColor': 'Mặt này là mặt màu gì? Con nhìn ô giữa nhé!',
+
+  // R4. Tô mặt giống mẫu
+  'rubik.paint.1': 'Con tô cả mặt thành màu đỏ nhé!',
+  'rubik.paint.2': 'Con tô giống mẫu nhé: xanh dương, vàng, xanh dương.',
+  'rubik.paint.3': 'Con tô hình dấu cộng màu đỏ nhé!',
+  'rubik.paint.4': 'Xanh lá và trắng xen kẽ nhau giống bàn cờ nhé!',
+  'rubik.paint.5': 'Ba hàng ba màu: cam, xanh lá, vàng.',
+  'rubik.paint.6': 'Thử thách! Con nhìn thật kỹ từng ô nhé!',
+  'rubik.pickColor': 'Con chọn một màu ở bên cạnh trước nhé!',
+  'rubik.cellIs.W': 'Ô này màu trắng nhé.', 'rubik.cellIs.Y': 'Ô này màu vàng nhé.', 'rubik.cellIs.G': 'Ô này màu xanh lá nhé.',
+  'rubik.cellIs.B': 'Ô này màu xanh dương nhé.', 'rubik.cellIs.R': 'Ô này màu đỏ nhé.', 'rubik.cellIs.O': 'Ô này màu cam nhé.',
+
+  // R5. Xoay tầng
+  'rubik.move.U': 'Tầng trên quay sang trái.', 'rubik.move.Ui': 'Tầng trên quay sang phải.',
+  'rubik.move.R': 'Mặt phải quay lên.', 'rubik.move.Ri': 'Mặt phải quay xuống.',
+  'rubik.turns.1': 'Con bấm các mũi tên để xoay tầng nhé! Mũi tên ở trên xoay tầng trên, mũi tên bên phải xoay mặt phải. Con thử cả bốn mũi tên nhé!',
+  'rubik.turns.2': 'Bạn Cú xoay một nước, rồi con xoay ngược lại để khối về như cũ nhé!',
+  'rubik.turns.3': 'Bây giờ Cú xoay hai nước. Cái gì làm sau thì gỡ trước nhé!',
+  'rubik.turns.4': 'Con nhìn hình nhỏ, rồi chọn mũi tên để khối giống hình nhé!',
+  'rubik.turns.5': 'Thử thách! Cú xoay ba nước. Con đưa khối về như cũ nhé!',
+  'rubik.watch': 'Con xem Cú xoay nhé!',
+  'rubik.yourTurn': 'Đến lượt con! Con đưa khối về như cũ nhé.',
+  'rubik.solved': 'Khối về như cũ rồi! Giỏi quá!',
+  'rubik.fewest': 'Giỏi quá, con đi ít nước nhất luôn!',
+  'rubik.turnBack': 'Con thử xoay mũi tên đang nhấp nháy nhé!',
+  'rubik.undoTip': 'Cái gì làm sau thì gỡ trước nhé. Con có thể bấm nút lùi một nước.',
+  'rubik.tooMixed': 'Khối rối quá rồi. Mình bấm Chơi lại nhé!',
+  'rubik.notLikePic': 'Chưa giống hình rồi. Cú xoay lại nhé, con thử mũi tên khác.',
+  'rubik.likePic': 'Giống hình rồi!',
 };
 
 /** Các bài Rubik theo thứ tự (SPEC-rubik mục 4). R4, R5 thêm ở mốc R-2. */
@@ -48,4 +77,15 @@ export const RUBIK_COURSE = [
     levels: [{ say: 'rubik.opposite.1' }, { say: 'rubik.opposite.2' }] },
   { id: 'rubik-centers', kind: 'rubik', type: 'centers', name: 'Ô giữa', ready: true,
     levels: [{ say: 'rubik.centers.watch' }, { say: 'rubik.centers.2' }] },
+  { id: 'rubik-paint', kind: 'rubik', type: 'paint', name: 'Tô mặt', ready: true,
+    levels: [
+      { pattern: 'RRRRRRRRR', say: 'rubik.paint.1' },
+      { pattern: 'BBBYYYBBB', say: 'rubik.paint.2' },
+      { pattern: 'WRWRRRWRW', say: 'rubik.paint.3' },
+      { pattern: 'GWGWGWGWG', say: 'rubik.paint.4' },
+      { pattern: 'OOOGGGYYY', say: 'rubik.paint.5' },
+      { pattern: 'YOGRWBGOY', say: 'rubik.paint.6', challenge: true },
+    ] },
+  { id: 'rubik-turns', kind: 'rubik', type: 'turns', name: 'Xoay tầng', ready: true,
+    levels: [{ say: 'rubik.turns.1' }, { say: 'rubik.turns.2' }, { say: 'rubik.turns.3' }, { say: 'rubik.turns.4' }, { say: 'rubik.turns.5', challenge: true }] },
 ];

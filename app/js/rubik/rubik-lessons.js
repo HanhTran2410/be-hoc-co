@@ -1,7 +1,8 @@
 // Điều khiển các màn Rubik R1–R3 (SPEC-rubik mục 4). Cùng giao diện với createLevel ở game.js:
 // createRubikLevel(root, ctx) → { hint(), restart(), destroy() }. ctx: { lesson, level, index, speech, sound, hud, onWin }.
 
-import { solved, moves, centerColor, OPPOSITE, FACES, FACE_AXES } from './rubik-model.js';
+import { solved, move, moves, centerColor, OPPOSITE, FACES, FACE_AXES, KID_MOVES, inverse, isSolved, scramble, shortestSolution } from './rubik-model.js';
+import { createPaintLevel } from './rubik-paint.js';
 import { createCubeView, RUBIK_HEX } from './rubik-view.js';
 import { PRAISE } from '../content.js';
 
@@ -12,8 +13,13 @@ const shuffle = (arr, rand = Math.random) => { const a = arr.slice(); for (let i
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
 const swatch = (c, extra = '') => `<span class="rk-sw ${extra}" data-color="${c}" style="--c:${RUBIK_HEX[c]}"></span>`;
 
+// Tên câu thoại cho 4 nước của bé (mã câu không dùng dấu ').
+const MOVE_LINE = { U: 'rubik.move.U', "U'": 'rubik.move.Ui', R: 'rubik.move.R', "R'": 'rubik.move.Ri' };
+const MOVE_ICON = { U: '◀', "U'": '▶', R: '▲', "R'": '▼' };
+
 export function createRubikLevel(root, ctx) {
   const { lesson, index, speech, sound, hud } = ctx;
+  if (lesson.type === 'paint') return createPaintLevel(root, ctx);
   root.innerHTML = `
     <div class="rk-wrap" id="board" data-level-state="playing">
       <div class="rk-view"></div>
@@ -21,6 +27,10 @@ export function createRubikLevel(root, ctx) {
       <button type="button" class="rk-arrow down" data-dir="down" aria-label="Lật khối xuống">▼</button>
       <button type="button" class="rk-arrow left" data-dir="left" aria-label="Xoay khối sang trái">◀</button>
       <button type="button" class="rk-arrow right" data-dir="right" aria-label="Xoay khối sang phải">▶</button>
+      <button type="button" class="rk-turn u-left" data-move="U" aria-label="Tầng trên quay sang trái">◀</button>
+      <button type="button" class="rk-turn u-right" data-move="U'" aria-label="Tầng trên quay sang phải">▶</button>
+      <button type="button" class="rk-turn r-up" data-move="R" aria-label="Mặt phải quay lên">▲</button>
+      <button type="button" class="rk-turn r-down" data-move="R'" aria-label="Mặt phải quay xuống">▼</button>
     </div>`;
   const wrap = root.querySelector('.rk-wrap');
   const view = createCubeView(wrap.querySelector('.rk-view'), { onTap: (t) => onTap(t) });
@@ -68,8 +78,22 @@ export function createRubikLevel(root, ctx) {
     else show();
   }
   async function busy(fn) { locked = true; setState(); try { await fn(); } finally { locked = false; if (!destroyed) setState(); } }
+  const wait = (ms) => new Promise((r) => later(r, ms));
+  function flashTurn(m) {
+    const b = wrap.querySelector(`.rk-turn[data-move="${m}"]`);
+    wrap.querySelectorAll('.rk-turn.flash').forEach((x) => x.classList.remove('flash'));
+    b?.classList.add('flash');
+    later(() => b?.classList.remove('flash'), T.flash);
+  }
 
   wrap.addEventListener('click', async (e) => {
+    const t = e.target.closest('.rk-turn');
+    if (t) {
+      if (done || locked || view.busy) return; // đang quay thì không nhận thêm (RA09)
+      armIdle();
+      st.turn?.(t.dataset.move);
+      return;
+    }
     const b = e.target.closest('.rk-arrow');
     if (!b || done || locked || view.busy) return;
     sound.click();
@@ -331,12 +355,164 @@ export function createRubikLevel(root, ctx) {
     };
   }
 
-  const MAKERS = { colors: [colorsTour, colorsFind], opposite: [oppositePairs, oppositeQuiz], centers: [centersTap, centersColor] };
+  // ---------- R5. Xoay tầng ----------
+  function turnsTry() {
+    let cube = solved();
+    const tried = new Set();
+    view.render(cube);
+    const draw = () => { hud.innerHTML = `<div class="rk-tried">${KID_MOVES.map((m) => `<span class="rk-mv ${tried.has(m) ? 'on' : ''}" data-move="${m}">${MOVE_ICON[m]}</span>`).join('')}</div>`; };
+    draw();
+    return {
+      async turn(m) {
+        sound.move();
+        say(MOVE_LINE[m]);
+        cube = move(cube, m);
+        await busy(() => view.turn(m, cube));
+        tried.add(m);
+        draw();
+        if (tried.size === KID_MOVES.length) finish();
+      },
+      hint() { flashTurn(KID_MOVES.find((x) => !tried.has(x)) ?? 'U'); },
+    };
+  }
+
+  /** Cú xáo n nước, bé đưa về như cũ; lặp `rounds` lần. strict = màn thử thách (chỉ gợi ý khi bấm 💡). */
+  function turnsRestore(n, rounds, strict) {
+    let r = 0, cube = solved(), roundStart = null, history = [], kidMoves = 0, dist = n;
+    const usedFirst = [];
+    view.render(cube);
+    const drawHud = () => {
+      hud.innerHTML = `<div class="rk-round"><b class="rk-count">${r + 1}/${rounds}</b>
+        <button type="button" class="btn rk-undo" data-pick="undo" ${history.length ? '' : 'disabled'} aria-label="Lùi một nước">↩ Lùi một nước</button></div>`;
+    };
+    drawHud();
+    async function startRound() {
+      await busy(async () => {
+        cube = solved();
+        view.render(cube);
+        history = []; kidMoves = 0;
+        drawHud();
+        let sc = scramble(n);
+        for (let a = 0; a < 30 && usedFirst.includes(sc.seq[0]); a++) sc = scramble(n); // mỗi lần một kiểu xoay khác
+        usedFirst.push(sc.seq[0]);
+        say('rubik.watch');
+        await wait(900);
+        for (const m of sc.seq) {
+          if (destroyed) return;
+          cube = move(cube, m);
+          await view.turn(m, cube);
+          await wait(250);
+        }
+        roundStart = cube;
+        dist = n;
+      });
+      if (destroyed) return;
+      wrap.dataset.round = String(r + 1);
+      say('rubik.yourTurn');
+    }
+    later(startRound, 0);
+    return {
+      async turn(m) {
+        if (!roundStart) return;
+        const prev = cube;
+        cube = move(cube, m);
+        history.push({ cube: prev, m });
+        kidMoves++;
+        sound.move();
+        await busy(() => view.turn(m, cube));
+        drawHud();
+        if (isSolved(cube)) {
+          sound.star();
+          wrong = 0;
+          const fewest = kidMoves === n;
+          r++;
+          roundStart = null;
+          if (r === rounds) { if (fewest) say('rubik.fewest'); finish(); return; }
+          say(fewest ? 'rubik.fewest' : 'rubik.solved');
+          later(startRound, 1300);
+          return;
+        }
+        const sol = shortestSolution(cube, 5);
+        if (!sol) { dist = 99; say('rubik.tooMixed'); return; }
+        if (sol.length < dist) { dist = sol.length; return; } // đang đi đúng hướng
+        dist = sol.length;
+        // Xoay sai: không phạt, chỉ nhắc dần (thử thách thì không tự nhấp nháy mũi tên)
+        wrongStep(() => say('rubik.undoTip'), () => (strict ? say('rubik.undoTip') : (flashTurn(sol[0]), say('rubik.turnBack'))));
+      },
+      async pick(p) {
+        if (p !== 'undo' || !history.length) return;
+        const last = history.pop();
+        await busy(() => view.turn(inverse(last.m), last.cube));
+        cube = last.cube;
+        dist = shortestSolution(cube, 5)?.length ?? 99;
+        drawHud();
+      },
+      restartRound() {
+        if (!roundStart) return;
+        cube = roundStart;
+        view.render(cube);
+        history = []; kidMoves = 0; dist = n; wrong = 0;
+        setState();
+        drawHud();
+        say('common.restart');
+      },
+      hint() {
+        const sol = shortestSolution(cube, 5);
+        if (sol?.length) { flashTurn(sol[0]); say(MOVE_LINE[sol[0]]); } else if (!sol) say('rubik.tooMixed');
+      },
+    };
+  }
+
+  function turnsMatch() {
+    const targets = shuffle(KID_MOVES);
+    let k = 0, cube = solved();
+    hud.innerHTML = '<div class="rk-pic"><span class="rk-cap">Hình</span><div class="rk-mini"></div><b class="rk-count">1/4</b></div>';
+    const mini = createCubeView(hud.querySelector('.rk-mini'));
+    const show = () => {
+      cube = solved();
+      view.render(cube);
+      mini.render(move(solved(), targets[k]));
+      hud.querySelector('.rk-count').textContent = `${k + 1}/4`;
+      wrap.dataset.target = targets[k];
+    };
+    show();
+    return {
+      async turn(m) {
+        cube = move(cube, m);
+        sound.move();
+        await busy(() => view.turn(m, cube));
+        if (m === targets[k]) {
+          sound.star();
+          wrong = 0;
+          k++;
+          if (k === targets.length) { finish(); return; }
+          say(['rubik.likePic']);
+          await busy(() => wait(900));
+          show();
+          return;
+        }
+        wrong++;
+        setState();
+        say('rubik.notLikePic');
+        if (wrong >= 3) flashTurn(targets[k]);
+        await busy(async () => { await wait(500); cube = move(cube, inverse(m)); await view.turn(inverse(m), cube); });
+      },
+      hint() { flashTurn(targets[k]); },
+      cleanup() { mini.destroy(); },
+    };
+  }
+
+  const MAKERS = {
+    colors: [colorsTour, colorsFind], opposite: [oppositePairs, oppositeQuiz], centers: [centersTap, centersColor],
+    turns: [turnsTry, () => turnsRestore(1, 3, false), () => turnsRestore(2, 3, false), turnsMatch, () => turnsRestore(3, 2, true)],
+  };
 
   function reset() {
     timers.forEach(clearTimeout); timers.clear();
+    st?.cleanup?.();
     done = false; locked = false; wrong = 0;
-    showArrows(true);
+    showArrows(lesson.type !== 'turns'); // R5: không xoay hướng nhìn (SPEC-rubik 3.2)
+    wrap.classList.toggle('turns', lesson.type === 'turns');
     view.highlight(null);
     view.resetView();
     introPending = true;
@@ -351,7 +527,7 @@ export function createRubikLevel(root, ctx) {
 
   return {
     hint() { if (done || locked) return; armIdle(); st.hint?.(); },
-    restart() { if (done) return; reset(); },
-    destroy() { destroyed = true; done = true; timers.forEach(clearTimeout); timers.clear(); view.destroy(); },
+    restart() { if (done) return; if (st.restartRound) st.restartRound(); else reset(); },
+    destroy() { destroyed = true; done = true; timers.forEach(clearTimeout); timers.clear(); st?.cleanup?.(); view.destroy(); },
   };
 }
