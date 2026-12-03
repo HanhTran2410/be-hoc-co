@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.6.0';
+export const APP_VERSION = '0.7.0';
 
 import { COURSE, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
@@ -143,12 +143,12 @@ const Screens = {
           ${l.ready ? starsHtml(n, total) : '<span class="soon-tag">Sắp có</span>'}
         </button>`;
     }).join('');
-    const s = store.stats;
+    const wins = store.stats.easy.won + store.stats.medium.won;
     const playCard = `
         <button class="piece-card play-card ${store.game ? 'resume' : ''}" data-id="play">
           <span class="play-ic">${pieceImg('w', 'K')}${pieceImg('b', 'K')}</span>
           <span class="name">Chơi với Cú</span>
-          <span class="soon-tag">${store.game ? 'Chơi tiếp ván dở' : s.won ? `Thắng ${s.won} ván` : 'Ván cờ thật'}</span>
+          <span class="soon-tag">${store.game ? 'Chơi tiếp ván dở' : wins ? `Thắng ${wins} ván` : 'Ván cờ thật'}</span>
         </button>`;
     $screen.innerHTML = `<div class="piece-grid">${cards}${playCard}</div>`;
     $('.play-card').onclick = () => { Sound.click(); go('play'); };
@@ -226,7 +226,7 @@ const Screens = {
     const learnedAll = COURSE.every((l) => store.stars(l.id) >= l.levels.length);
     const game = createPlay($('#level'), {
       speech, sound: Sound, store, hud: $('#hud'), learnedAll,
-      onEnd: (result) => showGameEnd(result, game),
+      onEnd: (result, level) => showGameEnd(result, level, game),
     });
     current = game;
     $('#undo').onclick = () => { Sound.click(); game.undo(); };
@@ -252,7 +252,7 @@ const Screens = {
     $screen.innerHTML = `
       <div class="parents">
         <section><h3>⭐ Tiến độ của bé</h3><table class="progress">${rows}
-          <tr id="play-stats"><td>${pieceImg('w', 'K', 'tiny')} Chơi với Cú</td><td>${store.stats.played} ván: thắng ${store.stats.won}, thua ${store.stats.lost}, hoà ${store.stats.drawn}</td></tr></table>
+          ${['easy', 'medium'].map((lv) => { const st = store.stats[lv]; return `<tr class="play-stats" data-level="${lv}"><td>${pieceImg('w', 'K', 'tiny')} Chơi với ${lv === 'medium' ? '🦉 Cú vừa' : '🐣 Cú dễ'}</td><td>${st.played} ván: thắng ${st.won}, thua ${st.lost}, hoà ${st.drawn}</td></tr>`; }).join('')}</table>
           ${store.checkWritable() ? '' : '<p class="warn" id="no-save">⚠️ Máy này không lưu được tiến độ (có thể đang ở chế độ ẩn danh).</p>'}
         </section>
         <section><h3>📶 Chơi không cần mạng</h3><p id="offline-status">Đang kiểm tra…</p></section>
@@ -326,8 +326,8 @@ function showWin(l, i) {
 }
 
 /** Kết thúc ván với Cú (SPEC 6.3): thắng có pháo hoa; thua / hoà nói nhẹ nhàng, không trừ gì. */
-function showGameEnd(result, game) {
-  store.recordResult(result);
+function showGameEnd(result, level, game) {
+  store.recordResult(result, level);
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.dataset.result = result;
@@ -336,35 +336,43 @@ function showGameEnd(result, game) {
     <div class="win-card game-end" role="dialog" aria-label="${title}">
       <div class="win-star">${result === 'won' ? STAR_SVG : pieceImg(result === 'lost' ? 'b' : 'w', 'K')}</div>
       <h2>${title}</h2>
-      <div class="row">
-        <button class="btn" data-a="look">👀 Xem bàn cờ</button>
-        <button class="btn primary big" data-a="new">🔄 Ván mới</button>
-      </div>
+      <p class="sub-q">Ván mới với:</p>
+      ${levelButtons(level)}
+      <button class="btn ghost" data-a="look">👀 Xem bàn cờ</button>
     </div>`;
   document.body.appendChild(ov);
   once($('[data-a=look]', ov), () => { Sound.click(); ov.remove(); });
-  once($('[data-a=new]', ov), () => { Sound.click(); ov.remove(); game.newGame(); });
+  bindLevelButtons(ov, game);
   if (result === 'won') { confetti(); Sound.win(); }
   speech.say({ won: 'play.win', lost: 'play.lose', drawn: 'play.draw' }[result]);
 }
 
-/** Hỏi lại một lần trước khi bỏ ván đang chơi (SPEC 6.3). */
+/** Hai nút chọn mức Cú cho ván mới (SPEC v0.7); nút của mức đang chơi nổi bật hơn. */
+function levelButtons(current) {
+  return `<div class="row level-pick-row">
+    <button class="btn big level-btn ${current !== 'medium' ? 'primary' : ''}" data-level="easy">🐣 Cú dễ</button>
+    <button class="btn big level-btn ${current === 'medium' ? 'primary' : ''}" data-level="medium">🦉 Cú vừa</button>
+  </div>`;
+}
+function bindLevelButtons(ov, game) {
+  ov.querySelectorAll('[data-level]').forEach((b) => once(b, () => { Sound.click(); ov.remove(); game.newGame(b.dataset.level); }));
+}
+
+/** Ván mới: chọn mức Cú; đang chơi dở thì có nút "Chơi tiếp" (SPEC 6.3, v0.7). */
 function confirmNewGame(game) {
-  if (game.over) { game.newGame(); return; }
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.innerHTML = `
     <div class="win-card" role="dialog" aria-label="Ván mới?">
-      <h2>Chơi ván mới?</h2>
-      <div class="row">
-        <button class="btn" data-a="keep">↩ Chơi tiếp</button>
-        <button class="btn primary big" data-a="new">🔄 Ván mới</button>
-      </div>
+      <h2>Chơi ván mới với…</h2>
+      ${levelButtons(game.level)}
+      ${game.over ? '' : '<button class="btn ghost" data-a="keep">↩ Chơi tiếp ván này</button>'}
     </div>`;
   document.body.appendChild(ov);
-  once($('[data-a=keep]', ov), () => { Sound.click(); ov.remove(); });
-  once($('[data-a=new]', ov), () => { Sound.click(); ov.remove(); game.newGame(); });
-  speech.say('play.confirmNew');
+  const keep = $('[data-a=keep]', ov);
+  if (keep) once(keep, () => { Sound.click(); ov.remove(); });
+  bindLevelButtons(ov, game);
+  speech.say('play.chooseLevel');
 }
 
 // Góc bố mẹ: nhấn giữ 3 giây → câu hỏi phép nhân chọn 1 trong 4 (SPEC mục 7).

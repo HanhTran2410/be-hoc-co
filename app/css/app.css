@@ -278,3 +278,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .voice-pick label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; font-weight: 700; }
 .voice-pick input { width: 24px; height: 24px; flex: none; margin-top: 2px; accent-color: var(--primary); }
 .voice-pick label:has(input:checked) { border-color: var(--primary); background: #eefaf0; }
+
+/* ---------- v0.7: chọn quân phong cấp, mức Cú ---------- */
+.promo-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.promo-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; min-height: 64px; border: 3px solid var(--line); border-radius: 18px; background: #fff; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 var(--line); }
+.promo-pick img { width: 72px; height: 72px; }
+.promo-pick[data-promo="Q"] { border-color: #f2c14e; background: #fff7d6; }
+.level-pick-row { margin-bottom: 8px; }
+.level-btn { min-width: 160px; }
+.sub-q { margin: 0 0 8px; color: var(--muted); }
+.chip.level { font-size: 18px; }
+.chip.level.medium { border-color: #b07a4f; background: #fff3e2; }
+@media (max-width: 599px) { .promo-pick img { width: 52px; height: 52px; } .promo-pick { font-size: 16px; } .level-btn { min-width: 130px; } }

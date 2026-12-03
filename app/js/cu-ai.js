@@ -1,5 +1,6 @@
-// Cú — máy chơi RẤT DỄ (SPEC 6.3): cố tình đi yếu để bé có cơ hội thắng. Các con số chỉnh được sau khi cho bé chơi thử.
-import { legalMoves, makeMove, gameStatus, VALUE } from './chess-full.js';
+// Cú — máy chơi cờ (SPEC 6.3, v0.7): 🐣 Dễ cố tình đi yếu để bé có cơ hội thắng; 🦉 Vừa tính 2 nước.
+// Các con số chỉnh được sau khi cho bé chơi thử.
+import { legalMoves, makeMove, gameStatus, inCheck, VALUE } from './chess-full.js';
 
 export const CU = {
   captureChance: 0.4, // khả năng Cú ăn quân giá trị cao nhất đang ăn được
@@ -34,29 +35,51 @@ function material(pos, color) {
 }
 
 /**
- * Gợi ý cho bé (SPEC 6.3): xét 2 nước — nước của bé, rồi nước đáp lại tốt nhất của đối phương —
- * chọn nước giữ được nhiều quân nhất. Chiếu hết được thì chọn ngay.
+ * Chấm điểm một nước theo 2 nước (nước này + nước đáp lại tốt nhất của đối phương), theo số quân của bên đang đi.
+ * Chiếu hết được = 1000; bị chiếu hết sau nước đáp = -1000; hoà = 0.
  */
-export function hintMove(pos) {
+function twoPlyScore(pos, m) {
   const me = pos.turn;
+  const after = makeMove(pos, m);
+  const st = gameStatus(after);
+  if (st.result === 'checkmate') return 1000;
+  if (st.over) return 0;
+  let worst = Infinity;
+  for (const r of playableMoves(after)) {
+    const reply = makeMove(after, r);
+    const s = inCheck(reply) && gameStatus(reply).result === 'checkmate' ? -1000 : material(reply, me);
+    if (s < worst) worst = s;
+  }
+  return worst;
+}
+
+/** Nước tốt nhất theo twoPlyScore; jitter(m) cộng thêm chút điểm phụ để phân thắng thua khi bằng điểm. */
+function bestByTwoPly(pos, jitter) {
   let best = null, bestScore = -Infinity;
   for (const m of playableMoves(pos)) {
-    const after = makeMove(pos, m);
-    const st = gameStatus(after);
-    if (st.result === 'checkmate') return m;
-    let score;
-    if (st.over) score = 0;
-    else {
-      score = Infinity;
-      for (const r of playableMoves(after)) {
-        const reply = makeMove(after, r);
-        const s = gameStatus(reply).result === 'checkmate' ? -1000 : material(reply, me);
-        if (s < score) score = s;
-      }
-    }
-    // Ưu tiên nhẹ: đưa quân ra giữa bàn (đỡ đi lặp quanh góc).
-    score += (3.5 - Math.abs((m.to % 8) - 3.5)) * 0.01;
+    const s = twoPlyScore(pos, m);
+    if (s >= 1000) return m; // chiếu hết được thì đi ngay
+    const score = s + jitter(m);
     if (score > bestScore) { bestScore = score; best = m; }
   }
   return best;
 }
+
+const centre = (m) => (3.5 - Math.abs((m.to % 8) - 3.5)) * 0.01;
+
+/**
+ * Gợi ý cho bé (SPEC 6.3): xét 2 nước — nước của bé, rồi nước đáp lại tốt nhất của đối phương —
+ * chọn nước giữ được nhiều quân nhất. Chiếu hết được thì chọn ngay. Bằng điểm thì ưu tiên đưa quân ra giữa bàn.
+ */
+export const hintMove = (pos) => bestByTwoPly(pos, centre);
+
+/**
+ * 🦉 Cú vừa (SPEC v0.7): luôn chiếu hết khi có thể; xét 2 nước như gợi ý của bé nên biết ăn quân bị bỏ trống
+ * và không tự dâng quân. Cộng thêm chút ngẫu nhiên (< 0,5 điểm quân) để mỗi ván đi khác nhau một chút.
+ */
+export function cuMoveMedium(pos, rand = Math.random) {
+  return bestByTwoPly(pos, (m) => centre(m) + rand() * 0.45);
+}
+
+/** Cú đi theo mức: 'easy' (mặc định) | 'medium'. */
+export const cuMoveAt = (level, pos, rand) => (level === 'medium' ? cuMoveMedium(pos, rand) : cuMove(pos, rand));

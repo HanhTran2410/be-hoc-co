@@ -3,7 +3,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -108,14 +108,17 @@ const ASSETS = [
   'audio/pawn-level-4.mp3',
   'audio/play-cantGo.mp3',
   'audio/play-check.mp3',
-  'audio/play-confirmNew.mp3',
+  'audio/play-chooseLevel.mp3',
   'audio/play-cuCapture.mp3',
   'audio/play-draw.mp3',
   'audio/play-hint.mp3',
   'audio/play-learnFirst.mp3',
+  'audio/play-levelEasy.mp3',
+  'audio/play-levelMedium.mp3',
   'audio/play-lose.mp3',
   'audio/play-noMove.mp3',
   'audio/play-pickPiece.mp3',
+  'audio/play-promoteAsk.mp3',
   'audio/play-resume.mp3',
   'audio/play-start.mp3',
   'audio/play-undo.mp3',

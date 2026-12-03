@@ -1,15 +1,15 @@
-// "Chơi với Cú" — ván cờ vua đầy đủ luật, Cú chơi rất dễ (SPEC 6.3).
+// "Chơi với Cú" — ván cờ vua đầy đủ luật (SPEC 6.3). Cú có 2 mức: dễ / vừa; bé chọn quân khi phong cấp (v0.7).
 // Bé cầm quân trắng, đi trước: chạm quân → chấm xanh → chạm ô đích. Ván dở được lưu lại.
 
-import { startPosition, fromFEN, toFEN, makeMove, gameStatus, kingSquare, sqName } from './chess-full.js';
-import { cuMove, hintMove, playableMoves } from './cu-ai.js';
+import { startPosition, fromFEN, toFEN, makeMove, legalMoves, gameStatus, kingSquare, sqName } from './chess-full.js';
+import { cuMoveAt, hintMove } from './cu-ai.js';
 import { pieceImg } from './game.js';
 
 export const PLAY_T = { cuThink: 800, flash: 2600 };
 
 /**
- * ctx: { speech, sound, store, hud, onEnd(result: 'won'|'lost'|'drawn') }
- * Trả về { undo(), hint(), newGame(), destroy() }.
+ * ctx: { speech, sound, store, hud, learnedAll, onEnd(result: 'won'|'lost'|'drawn', level) }
+ * Trả về { undo(), hint(), newGame(level?), level, over, destroy() }.
  */
 export function createPlay(root, ctx) {
   const { speech, sound, store, hud } = ctx;
@@ -18,10 +18,11 @@ export function createPlay(root, ctx) {
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
 
-  let history, last, selected, flash, busy, over, destroyed;
+  let history, last, selected, flash, busy, over, destroyed, picking, level;
 
   const pos = () => history[history.length - 1];
-  const movesFrom = (s) => playableMoves(pos()).filter((m) => m.from === s);
+  // Nước của bé: đủ 4 kiểu phong cấp (bé chọn ở bảng phong cấp).
+  const movesFrom = (s) => legalMoves(pos()).filter((m) => m.from === s);
 
   function load() {
     const g = store.game;
@@ -29,16 +30,18 @@ export function createPlay(root, ctx) {
       try {
         history = g.history.map(fromFEN);
         last = g.last;
+        level = g.level === 'medium' ? 'medium' : 'easy';
         return true;
       } catch { /* ván lưu bị hỏng → ván mới */ }
     }
     history = [startPosition()];
     last = null;
+    level = store.cuLevel;
     return false;
   }
 
   function save() {
-    store.saveGame({ history: history.map(toFEN), last });
+    store.saveGame({ history: history.map(toFEN), last, level });
   }
 
   function draw() {
@@ -67,9 +70,10 @@ export function createPlay(root, ctx) {
     board.innerHTML = h;
     board.dataset.state = over ? 'over' : busy ? 'cu' : 'you';
     board.dataset.fen = toFEN(p);
-    hud.innerHTML = over ? '' : busy
-      ? `<span class="chip turn cu">🦉 Cú đang nghĩ…</span>`
-      : `<span class="chip turn you">${pieceImg('w', 'K', 'chip-pc')} Lượt của con</span>`;
+    const lv = `<span class="chip level ${level}" data-level="${level}">${level === 'medium' ? '🦉 Cú vừa' : '🐣 Cú dễ'}</span>`;
+    hud.innerHTML = lv + (over ? '' : busy
+      ? '<span class="chip turn cu">💭 Cú đang nghĩ…</span>'
+      : `<span class="chip turn you">${pieceImg('w', 'K', 'chip-pc')} Lượt của con</span>`);
     document.querySelector('#owl')?.classList.toggle('thinking', busy && !over);
   }
 
@@ -78,7 +82,7 @@ export function createPlay(root, ctx) {
     store.clearGame();
     draw();
     const result = st.winner === 'w' ? 'won' : st.winner === 'b' ? 'lost' : 'drawn';
-    later(() => ctx.onEnd(result), 600);
+    later(() => ctx.onEnd(result, level), 600);
   }
 
   /** Đi một nước (của bé hoặc của Cú), cập nhật lịch sử, nói câu phù hợp. Trả về tình trạng ván sau nước đi. */
@@ -101,7 +105,7 @@ export function createPlay(root, ctx) {
     draw();
     later(() => {
       if (destroyed) return;
-      const m = cuMove(pos());
+      const m = cuMoveAt(level, pos());
       busy = false;
       const st = apply(m, 'cu');
       if (st.over) return finish(st);
@@ -112,19 +116,14 @@ export function createPlay(root, ctx) {
 
   board.addEventListener('click', (e) => {
     const cell = e.target.closest('.sq');
-    if (!cell || busy || over) return;
+    if (!cell || busy || over || picking) return;
     const s = sqIndex(cell.dataset.sq);
     const p = pos();
     const piece = p.board[s];
     if (selected != null) {
-      const m = movesFrom(selected).find((x) => x.to === s);
-      if (m) {
-        const st = apply(m, 'you');
-        if (st.over) return finish(st);
-        draw();
-        cuTurn();
-        return;
-      }
+      const options = movesFrom(selected).filter((x) => x.to === s);
+      if (options.length > 1) { askPromotion(options); return; } // Tốt tới hàng 8: bé chọn quân
+      if (options.length === 1) { youMove(options[0]); return; }
     }
     if (piece && piece[0] === 'w') {
       sound.click();
@@ -141,8 +140,40 @@ export function createPlay(root, ctx) {
     speech.say('play.pickPiece');
   });
 
+  function youMove(m) {
+    const st = apply(m, 'you');
+    if (st.over) return finish(st);
+    draw();
+    cuTurn();
+  }
+
+  /** Bảng chọn quân khi phong cấp (SPEC v0.7): Hậu, Xe, Tượng, Mã; "Thôi" thì Tốt chưa đi. */
+  function askPromotion(options) {
+    picking = true;
+    const ov = document.createElement('div');
+    ov.className = 'overlay promo';
+    ov.innerHTML = `
+      <div class="win-card" role="dialog" aria-label="Chọn quân phong cấp">
+        <h2>Tốt biến thành quân gì?</h2>
+        <div class="promo-row">${['Q', 'R', 'B', 'N'].map((t) =>
+          `<button class="promo-pick" data-promo="${t}" aria-label="${PROMO_NAME[t]}">${pieceImg('w', t, 'pc')}<span>${PROMO_NAME[t]}</span></button>`).join('')}</div>
+        <button class="btn ghost" data-a="cancel">↩ Thôi</button>
+      </div>`;
+    document.body.appendChild(ov);
+    const close = () => { picking = false; ov.remove(); };
+    ov.querySelectorAll('[data-promo]').forEach((b) => b.onclick = () => {
+      if (!picking) return;
+      close();
+      sound.click();
+      youMove(options.find((m) => m.promotion === b.dataset.promo));
+    });
+    ov.querySelector('[data-a=cancel]').onclick = () => { if (!picking) return; close(); sound.click(); selected = null; draw(); };
+    speech.say('play.promoteAsk');
+  }
+
   function start(resumed) {
-    selected = null; flash = null; busy = false; over = false;
+    selected = null; flash = null; busy = false; over = false; picking = false;
+    document.querySelectorAll('.overlay.promo').forEach((o) => o.remove());
     draw();
     if (resumed) speech.say('play.resume');
     else speech.say(ctx.learnedAll ? 'play.start' : ['play.learnFirst', 'play.start']);
@@ -164,7 +195,7 @@ export function createPlay(root, ctx) {
       return true;
     },
     hint() {
-      if (busy || over) return;
+      if (busy || over || picking) return;
       const m = hintMove(pos());
       if (!m) return;
       selected = m.from;
@@ -173,16 +204,22 @@ export function createPlay(root, ctx) {
       speech.say('play.hint');
       later(() => { flash = null; if (!destroyed) draw(); }, PLAY_T.flash);
     },
-    newGame() {
+    /** Ván mới; `lv` = 'easy' | 'medium' (không truyền thì giữ mức hiện tại). Mức được nhớ cho lần sau. */
+    newGame(lv) {
       timers.forEach(clearTimeout); timers.clear();
       store.clearGame();
+      if (lv) { level = lv === 'medium' ? 'medium' : 'easy'; store.cuLevel = level; }
       history = [startPosition()];
       last = null;
       start(false);
+      if (lv) speech.say([level === 'medium' ? 'play.levelMedium' : 'play.levelEasy', 'play.start']);
     },
     get over() { return over; },
-    destroy() { destroyed = true; timers.forEach(clearTimeout); timers.clear(); document.querySelector('#owl')?.classList.remove('thinking'); },
+    get level() { return level; },
+    destroy() { destroyed = true; document.querySelectorAll('.overlay.promo').forEach((o) => o.remove()); timers.forEach(clearTimeout); timers.clear(); document.querySelector('#owl')?.classList.remove('thinking'); },
   };
 }
+
+const PROMO_NAME = { Q: 'Hậu', R: 'Xe', B: 'Tượng', N: 'Mã' };
 
 function sqIndex(n) { return (Number(n[1]) - 1) * 8 + 'abcdefgh'.indexOf(n[0]); }

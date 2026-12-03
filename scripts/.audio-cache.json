@@ -69,7 +69,6 @@
  "play.draw": "5c7694e5843060f57775f5688023a9f7fab12b1c",
  "play.hint": "f4cbf6c17f601d22b36cfe325820b7b978d14140",
  "play.undo": "b3fc6e02b14192812159f0f7da31eed7f7689f53",
- "play.confirmNew": "ae1c78f1fb1a54470d4b12c81443663b6515d714",
  "setup.done": "5eab246fd159fecd77f83961052d4fa448d4b8d2",
  "rook.intro.1": "f41145134b0baef3260a195b90e8f613b9940f71",
  "rook.intro.2": "4f3f13ab99e2adb5b98bf5576e05ab8388060c2b",
@@ -115,5 +114,9 @@
  "pawn.level.1": "8f617595b9527ff5dbdd77cc39559a1e35ee4eb2",
  "pawn.level.2": "16436f1aed1b74e2f6993a4e109393ebcc8995d0",
  "pawn.level.3": "73439b77b91e9393f3826aea0fdd6d3ebd972b34",
- "pawn.level.4": "f31e6b4aa4f6187f596ba8209fa07445d0ab5f60"
+ "pawn.level.4": "f31e6b4aa4f6187f596ba8209fa07445d0ab5f60",
+ "play.chooseLevel": "1a8b808f4c014eba18f114ae523defc01c0d9463",
+ "play.levelEasy": "2f233aa9efe154aaf167125dc922a22c5e3a11d1",
+ "play.levelMedium": "f4526e016a4410f62aa68778731ce223dd8590d6",
+ "play.promoteAsk": "e07aafcbdbb0d317be56cbf092276f526ebab316"
 }

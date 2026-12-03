@@ -68,23 +68,35 @@ test('xoá tiến độ: mất sao, giữ cài đặt âm thanh', () => {
   assert.equal(again.sound, false);
 });
 
-test('Chơi với Cú: lưu ván dở, ghi kết quả, dữ liệu hỏng bỏ qua (SPEC 6.3 — AC24)', () => {
+test('Chơi với Cú: lưu ván dở (kèm mức Cú), ghi kết quả theo mức, dữ liệu hỏng bỏ qua (SPEC 6.3, v0.7 — AC24, AC26)', () => {
   const m = mem();
   const s = createStore(m);
   assert.equal(s.game, null);
-  s.saveGame({ history: ['fen1', 'fen2'], last: { from: 12, to: 28 } });
+  assert.equal(s.cuLevel, 'easy', 'mặc định Cú dễ');
+  s.saveGame({ history: ['fen1', 'fen2'], last: { from: 12, to: 28 }, level: 'medium' });
   const again = createStore(m);
-  assert.deepEqual(again.game, { history: ['fen1', 'fen2'], last: { from: 12, to: 28 } });
-  again.recordResult('won');
-  again.recordResult('drawn');
+  assert.deepEqual(again.game, { history: ['fen1', 'fen2'], last: { from: 12, to: 28 }, level: 'medium' });
+  again.recordResult('won', 'medium');
+  again.recordResult('drawn', 'easy');
+  again.recordResult('lost');
   const third = createStore(m);
   assert.equal(third.game, null, 'xong ván thì xoá ván dở');
-  assert.deepEqual(third.stats, { played: 2, won: 1, lost: 0, drawn: 1 });
-  const bad = migrate({ version: 1, play: { game: { history: [1, 2] }, stats: { won: -3, played: 'x' } } });
+  assert.deepEqual(third.stats, { easy: { played: 2, won: 0, lost: 1, drawn: 1 }, medium: { played: 1, won: 1, lost: 0, drawn: 0 } });
+  third.cuLevel = 'medium';
+  assert.equal(createStore(m).cuLevel, 'medium');
+  const bad = migrate({ version: 1, settings: { cuLevel: 'siêu khó' }, play: { game: { history: [1, 2] }, stats: { medium: { won: -3, played: 'x' } } } });
   assert.equal(bad.play.game, null);
-  assert.deepEqual(bad.play.stats, { played: 0, won: 0, lost: 0, drawn: 0 });
+  assert.equal(bad.settings.cuLevel, 'easy');
+  assert.deepEqual(bad.play.stats.medium, { played: 0, won: 0, lost: 0, drawn: 0 });
   third.resetProgress();
-  assert.deepEqual(createStore(m).stats.played, 0);
+  assert.equal(createStore(m).stats.medium.played, 0);
+});
+
+test('dữ liệu bản 0.5–0.6 (một bộ số ván, ván dở không có mức) → chuyển thành Cú dễ', () => {
+  const d = migrate({ version: 1, play: { game: { history: ['f'], last: null }, stats: { played: 3, won: 2, lost: 1, drawn: 0 } } });
+  assert.deepEqual(d.play.stats.easy, { played: 3, won: 2, lost: 1, drawn: 0 });
+  assert.deepEqual(d.play.stats.medium, { played: 0, won: 0, lost: 0, drawn: 0 });
+  assert.equal(d.play.game.level, 'easy');
 });
 
 test('giọng bạn Cú: mặc định giọng của máy; lưu lựa chọn; giá trị lạ → mặc định (SPEC v0.6)', () => {

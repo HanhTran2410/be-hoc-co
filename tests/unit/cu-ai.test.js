@@ -53,3 +53,43 @@ test('gợi ý: ăn quân không bị ăn lại, không đưa Hậu vào chỗ b
   const pos = fromFEN('4k3/8/2p5/r2p4/1P6/8/8/3QK3 w - - 0 1');
   assert.equal(mv(hintMove(pos)), 'b4a5');
 });
+
+// ---------- 🦉 Cú vừa (SPEC v0.7 — AC26) ----------
+import { cuMoveMedium, cuMoveAt } from '../../app/js/cu-ai.js';
+
+test('Cú vừa: luôn chiếu hết khi có thể (không cần "tung xúc xắc")', () => {
+  const pos = fromFEN('8/8/8/8/8/5k2/7q/7K b - - 0 1');
+  for (const r of [0, 0.5, 0.99]) {
+    assert.equal(gameStatus(makeMove(pos, cuMoveMedium(pos, () => r))).result, 'checkmate');
+  }
+});
+
+test('Cú vừa: ăn quân bị bỏ trống (Hậu trắng d5 không ai bảo vệ, Xe đen d8 ăn được)', () => {
+  const pos = fromFEN('3rk3/8/8/3Q4/8/8/8/4K3 b - - 0 1');
+  for (const r of [0, 0.5, 0.99]) assert.equal(mv(cuMoveMedium(pos, () => r)), 'd8d5');
+});
+
+test('Cú vừa: không tự đưa Hậu vào chỗ bị Tốt ăn', () => {
+  // Hậu đen d8 ăn được Tốt d4 nhưng d4 được Tốt c3 bảo vệ → không ăn.
+  const pos = fromFEN('3qk3/8/8/8/3P4/2P5/8/4K3 b - - 0 1');
+  for (const r of [0, 0.5, 0.99]) assert.notEqual(mv(cuMoveMedium(pos, () => r)), 'd8d4');
+});
+
+test('Cú vừa: không để bị chiếu hết ngay nước sau nếu tránh được', () => {
+  // Xe trắng d1 doạ Xe d8 chiếu hết (Vua đen g8 bị 3 Tốt của mình chặn). Đen phải lo hàng 8.
+  const pos = fromFEN('6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1');
+  for (const r of [0, 0.5, 0.99]) {
+    const after = makeMove(pos, cuMoveMedium(pos, () => r));
+    const mates = playableMoves(after).filter((x) => gameStatus(makeMove(after, x)).result === 'checkmate');
+    assert.deepEqual(mates, []);
+  }
+});
+
+test('cuMoveAt: chọn đúng mức; mặc định là dễ', () => {
+  const pos = fromFEN('3rk3/8/8/3Q4/8/8/8/4K3 b - - 0 1');
+  assert.equal(mv(cuMoveAt('medium', pos, () => 0.5)), 'd8d5');
+  // Cú dễ, xúc xắc 0.9 (không trúng 40% ăn quân) → đi nước đầu tiên trong danh sách, không nhất thiết ăn Hậu.
+  const easy = cuMoveAt('easy', pos, () => 0.9);
+  assert.equal(mv(easy), mv(cuMove(pos, () => 0.9)));
+  assert.equal(mv(cuMoveAt(undefined, pos, () => 0.9)), mv(easy));
+});
