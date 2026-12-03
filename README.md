@@ -19,6 +19,18 @@ npm install       # một lần, để có Playwright
 npx playwright test   # test giao diện (cổng 4175)
 ```
 
+## Giọng bạn Cú
+
+Mặc định app dùng giọng tiếng Việt của máy (iPad, Android, Edge). Máy không có giọng tiếng Việt thì phát file MP3 trong `app/audio/` (tạo bằng Piper, xem `app/audio/CREDITS.md`).
+
+Thêm hoặc sửa câu thoại trong `app/js/content.js` thì tạo lại MP3 (cần Python + `pip install piper-tts lameenc`):
+
+```
+python scripts/gen-audio.py --engine piper
+```
+
+`npm test` sẽ báo lỗi nếu câu thoại nào chưa có MP3.
+
 ## Sửa nội dung bài học
 
 Mọi màn chơi và câu thoại nằm trong `app/js/content.js`. Sửa xong chạy `npm test` để kiểm tra màn vẫn giải được.

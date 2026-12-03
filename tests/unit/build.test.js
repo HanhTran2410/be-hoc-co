@@ -73,9 +73,8 @@ test('giọng đọc: mọi file trong audio/manifest.json đều tồn tại v�
     assert.equal(`audio/${file}`, audioFile(id));
     await access(path.join(app, 'audio', file));
   }
-  // Trước khi phát hành (mốc 4), chạy với STRICT_AUDIO=1: câu thoại nào cũng phải có MP3.
-  if (process.env.STRICT_AUDIO === '1') {
-    const missing = Object.keys(LINES).filter((id) => !manifest[id]);
-    assert.deepEqual(missing, [], 'thiếu MP3');
-  }
+  // Câu thoại nào cũng phải có MP3 (giọng dự phòng khi máy không có giọng tiếng Việt).
+  // Thêm / sửa câu thoại thì chạy: python scripts/gen-audio.py --engine piper
+  const missing = Object.keys(LINES).filter((id) => !manifest[id]);
+  assert.deepEqual(missing, [], 'thiếu MP3 — chạy python scripts/gen-audio.py --engine piper');
 });

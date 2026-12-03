@@ -1,10 +1,18 @@
-# Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.5
+# Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.6
 
-> Trạng thái: **ĐÃ CHỐT v0.5** (2026-12-02). Đã xong: mốc 1, 3, 3b, 3c (bản 0.5.0 — bài Bàn cờ, Xếp quân, Chơi với Cú). Còn: giọng MP3 (chờ cài Python + kiểm tra giấy phép), mốc 2 (cho bé chơi thử), mốc 4 (QA máy thật).
+> Trạng thái: **ĐÃ CHỐT v0.6** (2026-12-03). Đã xong: mốc 1, 3, 3b, 3c và giọng đọc (bản 0.6.0). Còn: mốc 2 (cho bé chơi thử), mốc 4 (QA máy thật).
 
 ---
 
 ## 0. Lịch sử thay đổi
+
+### v0.6 (giọng đọc, 2026-12-03)
+| # | Thay đổi | Lý do |
+|---|---|---|
+| 1 | **Giọng mặc định = giọng tiếng Việt của máy** (iPad "Linh", Android Google, Edge "HoaiMy"…). MP3 có sẵn là **dự phòng**: dùng khi máy không có giọng tiếng Việt, hoặc giọng của máy chỉ chạy khi có mạng mà đang offline | Bạn nghe trên iPad thấy giọng của máy tốt; giọng cài sẵn của iPad chạy được cả khi offline |
+| 2 | MP3 tạo bằng **Piper, giọng `vi_VN-vais1000-medium`** (dữ liệu VAIS-1000, CC BY 4.0), **không dùng `edge-tts`** | Microsoft không công bố quyền phát lại âm thanh tạo bằng `edge-tts`; giọng Piper này được phép phát lại khi ghi công |
+| 3 | Góc bố mẹ có lựa chọn **Giọng của máy** (mặc định) / **Giọng Cú có sẵn** (luôn MP3) và nút Nghe thử | Bố mẹ tự chọn giọng bé thích |
+| 4 | Tắt tiếng: mỗi câu vẫn hiện trong bong bóng đủ lâu để đọc rồi mới sang câu sau | Trước đây các câu lướt qua ngay |
 
 ### v0.5 (bạn đề xuất sau khi xem bản 0.3)
 | # | Thay đổi | Lý do |
@@ -343,8 +351,8 @@ Màn chào (▶ Bắt đầu)
 | Hạng mục | Lựa chọn | Chi phí |
 |---|---|---|
 | Ứng dụng | HTML/CSS/JavaScript thuần, không framework, không bước build | 0đ |
-| **Giọng nói (chính)** | **File MP3 đóng gói sẵn** cho mọi câu thoại, **tạo tự động bằng công cụ TTS miễn phí** (không ghi âm tay). Xem chi tiết bên dưới | 0đ |
-| Giọng nói (dự phòng) | Web Speech API. Chỉ dùng khi thiếu file MP3 của câu đó | 0đ |
+| **Giọng nói (mặc định, v0.6)** | Giọng tiếng Việt **của máy** qua Web Speech API (iPad "Linh", Android Google, Edge "HoaiMy"). Giọng online chỉ dùng khi đang có mạng | 0đ |
+| Giọng nói (dự phòng) | **File MP3 đóng gói sẵn** cho mọi câu thoại, tạo bằng **Piper** (giọng `vi_VN-vais1000-medium`, dữ liệu CC BY 4.0). Dùng khi máy không có giọng tiếng Việt, đang offline mà giọng máy cần mạng, giọng máy báo lỗi, hoặc bố mẹ chọn "Giọng Cú có sẵn" | 0đ |
 | Âm thanh hiệu ứng | Tạo bằng Web Audio API | 0đ |
 | Hình quân cờ | **Bộ SVG "cburnett"** của Colin M.L. Burnett, lấy từ repo Lichess, giấy phép **GPLv2 trở lên**. 12 file đặt trong `app/pieces/`. Không dùng ký tự Unicode nữa vì mỗi máy hiển thị một kiểu | 0đ |
 | Bàn cờ | Vẽ bằng CSS, màu cổ điển kiểu Lichess (ô sáng `#f0d9b5`, ô tối `#b58863`), có chữ a–h và số 1–8 ở mép bàn. Ngôi sao vẽ bằng SVG (không dùng emoji). Chấm xanh to, dễ thấy. Ô có sao mà quân đi tới được thì có vòng xanh bao quanh | 0đ |
@@ -355,12 +363,13 @@ Màn chào (▶ Bắt đầu)
 | Google Play | **Không làm** ở MVP | 0đ |
 
 **Giọng nói, chi tiết:**
-- **Công cụ chính:** `edge-tts` (gói Python miễn phí), giọng `vi-VN-HoaiMyNeural`, đọc chậm hơn một chút (`--rate=-10%`) và cao giọng nhẹ (`--pitch=+10Hz`) cho vui tai.
+- **(v0.6) Đã chọn Piper, không dùng `edge-tts`** vì Microsoft không công bố quyền phát lại âm thanh tạo bằng `edge-tts`. Các dòng dưới đây về `edge-tts` giữ lại để tham khảo; script vẫn tạo được giọng HoaiMy vào thư mục riêng để nghe thử, nhưng không cho ghi vào `app/audio/`.
+- **Công cụ đã cân nhắc:** `edge-tts` (gói Python miễn phí), giọng `vi-VN-HoaiMyNeural`, đọc chậm hơn một chút (`--rate=-10%`) và cao giọng nhẹ (`--pitch=+10Hz`) cho vui tai.
   - Công cụ này gọi dịch vụ đọc online của Microsoft Edge theo cách không chính thức. Chỉ cần có mạng **lúc tạo file**, còn app chạy hoàn toàn offline.
   - **Việc phải làm trước khi đăng công khai:** đọc lại điều khoản về việc phát lại file âm thanh tạo ra. Nếu không ổn thì chuyển sang công cụ dự phòng bên dưới. Chỉ cần chạy lại script, không phải sửa app.
 - **Công cụ dự phòng:** Piper TTS (mã nguồn mở, chạy offline ngay trên máy), dùng một giọng tiếng Việt có sẵn. Giọng kém tự nhiên hơn HoaiMy.
-- **Script `tools/gen-audio.py`:**
-  - Đọc toàn bộ câu thoại trong `data.js` và tạo file MP3 cho mỗi câu.
+- **Script `scripts/gen-audio.py`** (`--engine piper`):
+  - Đọc toàn bộ câu thoại trong `app/js/content.js` (qua Node) và tạo file MP3 cho mỗi câu, cập nhật `manifest.json` và danh sách cache trong `sw.js`.
   - Câu nào chưa đổi nội dung thì bỏ qua, không tạo lại.
   - Sửa câu thoại trong `data.js` thì chạy lại script là xong.
 - **Giấy phép:** chưa commit file MP3 nào lên repo (repo công khai) cho tới khi kiểm tra xong điều khoản phát lại. Nếu chuyển sang Piper thì phải kiểm tra **giấy phép của chính model giọng tiếng Việt** (thường do bộ dữ liệu huấn luyện quyết định), không chỉ giấy phép của phần mềm Piper. Kết quả kiểm tra ghi vào `app/audio/CREDITS.md`: công cụ, tên giọng, giấy phép, ngày tạo file.
@@ -435,7 +444,7 @@ be-hoc-co/
 ├─ scripts/
 │  ├─ serve.mjs            # chạy thử trên máy
 │  ├─ make-icons.mjs       # tạo icon PNG từ icon.svg
-│  └─ gen-audio.py         # (chưa làm) tạo MP3 bằng edge-tts, chạy trên máy, không chạy trong CI
+│  └─ gen-audio.py         # tạo MP3 bằng Piper, chạy trên máy, không chạy trong CI
 └─ tests/
    ├─ unit/                # node --test: luật đi, mọi màn giải được, perft, Cú, storage/migrate
    └─ ui/                  # Playwright: luồng chơi, chạm loạn, offline (cổng 4175)
@@ -514,7 +523,7 @@ Ghi chú về code nháp hiện có (bàn 5x5/6x6, có cả Rubik):
 | Nhân vật dẫn | **Bạn Cú 🦉**: mắt to, màu nâu kem và vàng nhạt, biết chớp mắt, vỗ cánh khi bé làm đúng |
 | Thiết bị chính | **Máy tính bảng** ✅ (bạn đã chọn) |
 | Rubik trong MVP | **Không.** Chuyển sang v2 |
-| Giọng nói | **MP3 tạo bằng TTS miễn phí** (`edge-tts`, giọng HoaiMy) ✅ (bạn đã chọn), không ghi âm tay. Giọng đọc của trình duyệt chỉ để dự phòng |
+| Giọng nói | ✅ (2026-12-03) **Giọng tiếng Việt của máy là mặc định**; MP3 **Piper** (`vais1000`, CC BY 4.0) là dự phòng và là lựa chọn "Giọng Cú có sẵn" ở Góc bố mẹ. Không dùng `edge-tts` (không có giấy phép phát lại) |
 | Google Play | **Chưa làm.** PWA là đủ |
 
 Nếu bạn muốn đổi dòng nào trong bảng trên thì báo mình trước khi bắt đầu mốc 1.

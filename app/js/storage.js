@@ -5,7 +5,7 @@ export const KEY = 'beHocCo';
 export const DATA_VERSION = 1;
 
 const noStats = () => ({ played: 0, won: 0, lost: 0, drawn: 0 });
-export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true }, play: { game: null, stats: noStats() } });
+export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true, voice: 'device' }, play: { game: null, stats: noStats() } });
 
 /** Chuẩn hoá dữ liệu đọc được (mọi phiên bản cũ / hỏng) về đúng định dạng hiện tại. */
 export function migrate(raw) {
@@ -20,6 +20,7 @@ export function migrate(raw) {
     }
   }
   if (raw.settings && typeof raw.settings.sound === 'boolean') d.settings.sound = raw.settings.sound;
+  if (raw.settings && ['device', 'files'].includes(raw.settings.voice)) d.settings.voice = raw.settings.voice;
   // Chơi với Cú (SPEC 6.3): ván dở = danh sách thế cờ (FEN) + nước vừa đi; số ván thắng / thua / hoà.
   const g = raw.play?.game;
   if (g && Array.isArray(g.history) && g.history.length > 0 && g.history.every((x) => typeof x === 'string')) {
@@ -70,6 +71,9 @@ export function createStore(storage) {
     },
     get sound() { return data.settings.sound; },
     set sound(v) { data.settings.sound = !!v; save(); },
+    /** Giọng bạn Cú: 'device' = giọng tiếng Việt của máy (mặc định), 'files' = giọng Cú có sẵn (MP3). */
+    get voice() { return data.settings.voice; },
+    set voice(v) { data.settings.voice = v === 'files' ? 'files' : 'device'; save(); },
     /** Xoá tiến độ (giữ cài đặt âm thanh): sao, ván dở và số ván với Cú. */
     resetProgress() { data.chess = {}; data.play = { game: null, stats: noStats() }; save(); },
     get game() { return data.play.game; },

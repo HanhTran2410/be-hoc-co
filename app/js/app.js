@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.6.0';
 
 import { COURSE, LINES, PRAISE, introLines } from './content.js';
 import { createStore } from './storage.js';
@@ -34,6 +34,7 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 function applySound() {
   Sound.setEnabled(store.sound);
   speech.setEnabled(store.sound);
+  speech.setMode(store.voice);
   $soundBtn.textContent = store.sound ? '🔊' : '🔇';
   $soundBtn.setAttribute('aria-pressed', String(store.sound));
 }
@@ -44,7 +45,8 @@ $soundBtn.onclick = () => {
 };
 applySound();
 
-speech.setOnLine((text, id) => {
+speech.setOnLine((text, id, source) => {
+  $bubble.dataset.source = source;
   $bubble.textContent = text;
   $bubble.dataset.line = id;
   $bubble.classList.add('show');
@@ -237,9 +239,16 @@ const Screens = {
     const rows = COURSE.map((l) => `<tr><td>${lessonIcon(l, 'tiny')} ${l.name}</td>
       <td>${l.ready ? `${store.stars(l.id)}/${l.levels.length} màn` : 'Sắp có'}</td></tr>`).join('');
     const v = speech.voiceInfo();
-    const voice = v.files ? `✅ Dùng ${v.files} file giọng đọc có sẵn (chạy cả khi không có mạng).`
-      : v.ttsVoice ? `⚠️ Chưa có file giọng đọc, đang dùng giọng của trình duyệt: <b>${v.ttsVoice}</b>.`
-        : '⚠️ Chưa có file giọng đọc và máy không có giọng tiếng Việt: bạn Cú chỉ hiện chữ.';
+    const device = v.deviceVoice
+      ? `Máy này có giọng tiếng Việt: <b>${v.deviceVoice}</b>${v.deviceVoiceOnline ? ' (chỉ chạy khi có mạng — lúc không có mạng sẽ dùng giọng Cú có sẵn)' : ''}.`
+      : 'Máy này chưa có giọng tiếng Việt, nên bạn Cú dùng giọng có sẵn trong app.';
+    const voice = `
+      <p>${device}</p>
+      <div class="voice-pick" role="radiogroup" aria-label="Giọng bạn Cú">
+        <label><input type="radio" name="voice" value="device" ${store.voice === 'device' ? 'checked' : ''}> <b>Giọng của máy</b> (mặc định) — nếu máy không có giọng tiếng Việt thì tự dùng giọng Cú có sẵn</label>
+        <label><input type="radio" name="voice" value="files" ${store.voice === 'files' ? 'checked' : ''}> <b>Giọng Cú có sẵn</b> — giống nhau trên mọi máy, luôn chạy được khi không có mạng (${v.files} câu)</label>
+      </div>
+      <button class="btn" id="test-voice">🔊 Nghe thử</button>`;
     $screen.innerHTML = `
       <div class="parents">
         <section><h3>⭐ Tiến độ của bé</h3><table class="progress">${rows}
@@ -267,6 +276,12 @@ const Screens = {
       store.resetProgress();
       render();
     };
+    $$('input[name=voice]').forEach((r) => r.onchange = () => {
+      store.voice = r.value;
+      speech.setMode(store.voice);
+      speech.say('common.welcome');
+    });
+    $('#test-voice').onclick = () => { Sound.click(); speech.say('common.welcome'); };
     checkOffline($('#offline-status'));
   },
 };

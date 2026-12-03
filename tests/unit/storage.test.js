@@ -86,3 +86,12 @@ test('Chơi với Cú: lưu ván dở, ghi kết quả, dữ liệu hỏng bỏ 
   third.resetProgress();
   assert.deepEqual(createStore(m).stats.played, 0);
 });
+
+test('giọng bạn Cú: mặc định giọng của máy; lưu lựa chọn; giá trị lạ → mặc định (SPEC v0.6)', () => {
+  const m = mem();
+  const s = createStore(m);
+  assert.equal(s.voice, 'device');
+  s.voice = 'files';
+  assert.equal(createStore(m).voice, 'files');
+  assert.equal(migrate({ version: 1, settings: { voice: 'robot' } }).settings.voice, 'device');
+});
