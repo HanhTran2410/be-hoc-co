@@ -522,3 +522,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .rk-you { bottom: 54px; font-size: 13px; }
   .rk-steps.real .btn:not(.rk-done):not(.rk-back) { min-height: 52px; font-size: 17px; }
 }
+
+/* Hình nhìn từ trên (tầng 3, SPEC-rubik-that 4.5) */
+.rk-top { display: block; width: 100%; height: 100%; }
+.rk-case.goal { border-color: var(--primary); background: #eefaf0; }
+.rk-topmini { position: absolute; top: 8px; left: 8px; width: 28%; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 3px solid var(--line); border-radius: 14px; padding: 6px; z-index: 2; }
+.rk-topmini .rk-top { width: 100%; height: auto; aspect-ratio: 1; }
+.rk-top-you { font-size: 12px; font-weight: 700; color: var(--muted); }
+.rk-cases[data-n="3"] { grid-template-columns: repeat(2, 1fr); }

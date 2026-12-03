@@ -8,7 +8,8 @@
 import { solved, applyAlg, turn as turnCube, presses, inverse, KID_MOVES, scramble } from './rubik-model.js';
 import { ALGS } from './rubik-solver.js';
 import { CASES, caseById, sampleOf, showMask, untilDo } from './rubik-cases.js';
-import { createCubeView } from './rubik-view.js';
+import { solved as solvedCube } from './rubik-model.js';
+import { createCubeView, RUBIK_HEX } from './rubik-view.js';
 import { BUTTONS, ALG_NAMES } from './rubik-steps.js';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,6 +24,28 @@ const STUCK_CARD = {
 };
 /** Bước làm theo viên (hỏi "được thêm một viên chưa?") hay theo hình (tầng 3: nhìn lại hình). */
 const BY_PIECE = { daisy: true, cross: true, layer1: true, layer2: true };
+/** Tầng 3: nhận ra trường hợp bằng hình NHÌN TỪ TRÊN XUỐNG (mặt trên + hàng trên 4 mặt bên), phía con ở dưới (SPEC 4.5). */
+const TOP_VIEW = { ycross: true, yface: true, ycorners: true, solved: true };
+const GREY = '#d3d7db';
+/** Hình nhìn từ trên (SVG vuông): giữa là mặt trên 3×3, bốn bên là hàng trên của các mặt bên; phía con ở dưới. */
+const TV = (() => { const st = 8, g = 2, cell = (100 - 2 * st - 4 * g) / 3; return { pos: [0, st + g, st + 2 * g + cell, st + 3 * g + 2 * cell, st + 4 * g + 3 * cell], size: [st, cell, cell, cell, st] }; })();
+export function topViewHtml(cube, mask) {
+  let rects = '';
+  for (const st of cube) {
+    if (st.p[1] !== 1) continue;
+    const [x, , z] = st.p;
+    const [nx, ny, nz] = st.n;
+    let r, c;
+    if (ny === 1) { r = z + 2; c = x + 2; }
+    else if (nz === 1) { r = 4; c = x + 2; }
+    else if (nz === -1) { r = 0; c = x + 2; }
+    else if (nx === -1) { r = z + 2; c = 0; }
+    else { r = z + 2; c = 4; }
+    const grey = mask && !mask.has(`${st.p.join(',')}|${st.n.join(',')}`);
+    rects += `<rect x="${TV.pos[c].toFixed(2)}" y="${TV.pos[r].toFixed(2)}" width="${TV.size[c].toFixed(2)}" height="${TV.size[r].toFixed(2)}" rx="2.5" fill="${grey ? GREY : RUBIK_HEX[st.c]}" stroke="#2b2b2b" stroke-width="1.4"/>`;
+  }
+  return `<svg class="rk-top" viewBox="-1 -1 102 102" aria-hidden="true">${rects}</svg>`;
+}
 
 function algGroup(alg, repeat) {
   const moves = presses(rep(alg, repeat));
@@ -49,6 +72,7 @@ export function createRealLevel(root, ctx) {
       <div class="rk-view"></div>
       <div class="rk-cases" hidden></div>
       <div class="rk-you">⬇ Phía con</div>
+      <div class="rk-topmini" hidden></div>
       <div class="rk-replay" hidden>
         <button type="button" class="btn" data-act="replay" aria-label="Xem lại">▶ Xem lại</button>
         <button type="button" class="btn" data-act="slow" aria-label="Quay chậm">🐢</button>
@@ -77,6 +101,14 @@ export function createRealLevel(root, ctx) {
     wrap.dataset.case = kase?.id ?? '';
   }
   async function busy(fn) { busyNow = true; setState(); try { await fn(); } finally { busyNow = false; if (!destroyed) setState(); } }
+  /** Vẽ khối mẫu (và hình nhìn từ trên ở góc nếu là tầng 3). */
+  function drawTop(cube, mask) {
+    const el = wrap.querySelector('.rk-topmini');
+    if (!TOP_VIEW[level.step] || state === 'choose') { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = topViewHtml(cube, mask) + '<span class="rk-top-you">⬇ Phía con</span>';
+  }
+  function model(cube, mask) { view.setMask(mask); view.render(cube); drawTop(cube, mask); }
   function clearMinis() { minis.forEach((m) => m.destroy()); minis = []; casesEl.innerHTML = ''; casesEl.hidden = true; }
   function showMain(on) { wrap.querySelector('.rk-view').hidden = !on; wrap.querySelector('.rk-you').hidden = !on; }
   function finish(line) {
@@ -123,7 +155,7 @@ export function createRealLevel(root, ctx) {
     const my = gen;
     await busy(async () => {
       view.setMask(masks[k]);
-      view.render(states[k]);
+      model(states[k], masks[k]);
       speech.say(c.kind === 'until' ? c.say : BUTTONS[c.move].line);
       await wait(pace(500));
       let cur = states[k];
@@ -131,6 +163,7 @@ export function createRealLevel(root, ctx) {
       for (let i = 0; i < steps && my === gen && !destroyed; i++) {
         cur = turnCube(cur, c.move);
         await view.turn(c.move, cur, level.step ? showMask(level.step, cur, target) : null);
+        drawTop(cur, level.step ? showMask(level.step, cur, target) : null);
         await wait(pace(250));
       }
     });
@@ -156,7 +189,7 @@ export function createRealLevel(root, ctx) {
   function onDone() {
     sound.click();
     k++;
-    if (k >= cards.length) { wrap.querySelector('.rk-replay').hidden = true; view.setMask(masks[k]); view.render(states[k]); onCardsDone?.(); return; }
+    if (k >= cards.length) { wrap.querySelector('.rk-replay').hidden = true; model(states[k], masks[k]); onCardsDone?.(); return; }
     drawDo();
     playCard();
   }
@@ -165,7 +198,7 @@ export function createRealLevel(root, ctx) {
     k--;
     const c = cards[k];
     drawDo();
-    view.setMask(masks[k]); view.render(states[k]);
+    model(states[k], masks[k]);
     // Khối thật: nếu đã xoay rồi thì xoay ngược lại
     if (c.kind === 'move') speech.say(['rubik.real.undo', BUTTONS[inverse(c.move)].line]);
   }
@@ -188,20 +221,30 @@ export function createRealLevel(root, ctx) {
   }
   function choose() {
     clearMinis(); showMain(false);
+    wrap.querySelector('.rk-topmini').hidden = true;
     wrap.querySelector('.rk-replay').hidden = true;
     const list = allowed();
     casesEl.hidden = false;
-    casesEl.dataset.n = String(list.length);
-    casesEl.innerHTML = list.map((x) => `<button type="button" class="rk-case" data-case="${x.id}" aria-label="${x.name}"><span class="rk-case-cube"></span><span class="rk-case-name">${x.name}</span></button>`).join('');
+    const top = TOP_VIEW[level.step];
+    casesEl.dataset.n = String(list.length + (top ? 1 : 0));
+    casesEl.classList.toggle('top', Boolean(top));
+    casesEl.innerHTML = list.map((x) => `<button type="button" class="rk-case" data-case="${x.id}" aria-label="${x.name}"><span class="rk-case-cube"></span><span class="rk-case-name">${x.name}</span></button>`).join('')
+      + (top ? '<button type="button" class="rk-case goal" data-act="stepdone" aria-label="Xong bước này"><span class="rk-case-cube"></span><span class="rk-case-name">🏁 Giống hình này: xong bước!</span></button>' : '');
     list.forEach((x) => {
       const s = sampleOf(level.step, x.id);
-      const v = createCubeView(casesEl.querySelector(`[data-case="${x.id}"] .rk-case-cube`));
-      v.setMask(showMask(level.step, s.cube, s.target));
+      const holder = casesEl.querySelector(`[data-case="${x.id}"] .rk-case-cube`);
+      const mask = showMask(level.step, s.cube, s.target);
+      if (top) { holder.innerHTML = topViewHtml(s.cube, mask); return; }
+      const v = createCubeView(holder);
+      v.setMask(mask);
       v.render(s.cube);
       minis.push(v);
     });
-    hud.innerHTML = `<div class="rk-steps real"><p class="rk-ask">Khối của con giống hình nào?</p>
-      ${BY_PIECE[level.step] ? '' : '<button type="button" class="btn rk-alldone" data-act="stepdone">🏁 Giống hình mục tiêu rồi!</button>'}</div>`;
+    if (top) {
+      const goal = applyAlg(solvedCube(), 'z2');
+      casesEl.querySelector('.goal .rk-case-cube').innerHTML = topViewHtml(goal, showMask(level.step, goal, null));
+    }
+    hud.innerHTML = `<div class="rk-steps real"><p class="rk-ask">${top ? 'Con nhìn mặt trên, phía con ở dưới hình.' : 'Khối của con giống hình nào?'}</p></div>`;
     setState('choose');
     say('rubik.real.ask');
   }
@@ -319,7 +362,7 @@ export function createRealLevel(root, ctx) {
   };
   function onClick(e) {
     if (done) return;
-    const c = e.target.closest('[data-case]');
+    const c = e.target.closest('.rk-case[data-case]');
     if (c && state === 'choose') { pickCase(c.dataset.case); return; }
     const b = e.target.closest('[data-act]');
     if (!b) return;

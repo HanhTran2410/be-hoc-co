@@ -302,5 +302,10 @@
  "rubik.real1.1": "f630cca5270a76cce6f113e60cab0eb7432f6f4b",
  "rubik.real1.2": "5267b6ca8ddd37c4cb87af2d8d3d59707eda3a68",
  "rubik.real1.3": "0576ccd100e4190168aa3b9ea5ed2ab7addda22d",
- "rubik.real1.4": "19a5a3e46ccb1dc56877c55a79885495c2fba59b"
+ "rubik.real1.4": "19a5a3e46ccb1dc56877c55a79885495c2fba59b",
+ "rubik.real2.1": "64e89fd4af0892c14faeb52806721be9b39ca308",
+ "rubik.real3.1": "822687542b7eb37d1a76ccf1740de8c6b37478e1",
+ "rubik.real3.2": "54ed461ead2a9a47070fe89a28f604969801920b",
+ "rubik.real3.3": "a2b99895e688a775a587a95b7e240ea1bf373047",
+ "rubik.real3.4": "52400485ea0f3b803d10449c4344bdfffe738711"
 }

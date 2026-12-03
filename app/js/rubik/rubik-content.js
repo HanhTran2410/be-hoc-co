@@ -186,6 +186,11 @@ export const RUBIK_LINES = {
   'rubik.real1.1': 'Bước một với khối thật: Bông hoa! Nhuỵ vàng ở trên, mình đưa cạnh trắng lên quanh nhuỵ. Hôm nay mình học hai hình dễ nhất.',
   'rubik.real1.2': 'Bông hoa đủ năm hình! Con làm cho đủ bốn cánh nhé.',
   'rubik.real1.3': 'Bước hai: Dấu cộng trắng. Mình lật từng cánh hoa xuống dưới cho khớp màu, làm bốn lần.',
+  'rubik.real2.1': 'Tầng hai với khối thật! Mình đưa từng cạnh ở tầng trên xuống tầng giữa, bằng bài Cạnh sang phải hoặc Cạnh sang trái.',
+  'rubik.real3.1': 'Tầng ba với khối thật! Bước đầu: Dấu cộng vàng. Con nhìn mặt trên, tìm hình giống khối của con nhé.',
+  'rubik.real3.2': 'Mặt vàng: mình hát Bài Mặt Trời cho đến khi cả mặt trên màu vàng.',
+  'rubik.real3.3': 'Đổi chỗ góc vàng: con tìm đèn pha, là hai ô góc cùng màu ở một mặt.',
+  'rubik.real3.4': 'Bước cuối! Đổi chỗ cạnh vàng, rồi khối Rubik về như cũ.',
   'rubik.real1.4': 'Bước ba: Góc trắng. Mình đưa từng góc trắng vào chỗ của nó bằng bài Phải Trên.',
 };
 
@@ -222,6 +227,15 @@ export const RUBIK_COURSE = [
       { mode: 'real', step: 'daisy', say: 'rubik.real1.2' },
       { mode: 'real', step: 'cross', say: 'rubik.real1.3' },
       { mode: 'real', step: 'layer1', say: 'rubik.real1.4' },
+    ] },
+  { id: 'rubik-real2', kind: 'rubik', type: 'real', name: 'Tầng 2 khối thật', ready: true,
+    levels: [{ mode: 'real', step: 'layer2', say: 'rubik.real2.1' }] },
+  { id: 'rubik-real3', kind: 'rubik', type: 'real', name: 'Tầng 3 khối thật', ready: true,
+    levels: [
+      { mode: 'real', step: 'ycross', say: 'rubik.real3.1' },
+      { mode: 'real', step: 'yface', say: 'rubik.real3.2' },
+      { mode: 'real', step: 'ycorners', say: 'rubik.real3.3' },
+      { mode: 'real', step: 'solved', say: 'rubik.real3.4' },
     ] },
   // Giải từng tầng (SPEC-rubik-tang mục 4). mode: watch = xem Cú làm, petal = đưa một cánh lên,
   // follow = làm theo thẻ, self = tự làm. rounds = số viên còn thiếu ở mỗi bài (bài 1 thiếu 1 viên, bài 2 thiếu 2…).

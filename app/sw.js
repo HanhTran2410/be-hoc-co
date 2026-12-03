@@ -4,7 +4,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.13.0';
+const VERSION = '0.14.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -295,6 +295,11 @@ const ASSETS = [
   'audio/rubik-real1-2.mp3',
   'audio/rubik-real1-3.mp3',
   'audio/rubik-real1-4.mp3',
+  'audio/rubik-real2-1.mp3',
+  'audio/rubik-real3-1.mp3',
+  'audio/rubik-real3-2.mp3',
+  'audio/rubik-real3-3.mp3',
+  'audio/rubik-real3-4.mp3',
   'audio/rubik-solved.mp3',
   'audio/rubik-step-again.mp3',
   'audio/rubik-step-goal-cross.mp3',

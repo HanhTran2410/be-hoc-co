@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 const wrap = (page) => page.locator('#board');
 const line = (page) => page.locator('#bubble');
-const TOTAL = { 'rubik-what': 4, 'rubik-real1': 4 };
+const TOTAL = { 'rubik-what': 4, 'rubik-real1': 4, 'rubik-real2': 1, 'rubik-real3': 4 };
 const idle = (page) => expect(wrap(page)).toHaveAttribute('data-level-state', 'playing', { timeout: 20000 });
 
 async function openAt(page, id, levelIdx) {
@@ -135,4 +135,42 @@ test('Bông hoa màn 1 chỉ có 2 hình dễ (A, B), làm 2 cánh là qua màn;
   await done(page);
   await expect(wrap(page)).toHaveAttribute('data-case', 'A');
   await expect(wrap(page)).toHaveAttribute('data-state', 'do');
+});
+
+test('Tầng 2 khối thật: 3 hình (sang phải / sang trái / kẹt), Cạnh sang phải 8 thẻ, "Đủ tầng giữa" thì qua màn', async ({ page }) => {
+  await openAt(page, 'rubik-real2', 0);
+  await page.click('[data-act=prepped]');
+  await expect(page.locator('.rk-case')).toHaveCount(3);
+  await page.click('.rk-case[data-case=A]');
+  await expect(page.locator('.rk-grp-name')).toHaveText('Cạnh sang phải');
+  await expect(page.locator('.rk-strip .rk-card')).toHaveCount(8);
+  for (let i = 0; i < 8; i++) await done(page);
+  await expect(wrap(page)).toHaveAttribute('data-state', 'check');
+  await page.click('[data-act=stepdone]');
+  await expect(page.locator('.win-card')).toBeVisible();
+});
+
+test('Tầng 3 khối thật: hình nhìn từ trên + ô "xong bước"; làm xong thì nhìn lại hình; chạm ô mục tiêu là qua màn', async ({ page }) => {
+  await openAt(page, 'rubik-real3', 1); // Mặt vàng
+  await expect(wrap(page)).toHaveAttribute('data-state', 'choose'); // tầng 3 không có bước đặt khối đầu viên
+  await expect(page.locator('.rk-case[data-case]')).toHaveCount(3);
+  await expect(page.locator('.rk-case svg.rk-top')).toHaveCount(4);
+  await page.click('.rk-case[data-case=A]');
+  await expect(page.locator('.rk-topmini svg.rk-top')).toBeVisible();
+  await expect(page.locator('.rk-card.until')).toHaveCount(1); // xoay tầng trên đến khi con cá ở trước-trái
+  const n = await page.locator('.rk-strip .rk-card').count();
+  expect(n).toBe(9); // 1 thẻ đặt khối + Bài Mặt Trời 8 lần bấm
+  for (let i = 0; i < n; i++) await done(page);
+  await expect(wrap(page)).toHaveAttribute('data-state', 'check');
+  await page.click('[data-act=again]');
+  await expect(wrap(page)).toHaveAttribute('data-state', 'choose');
+  await page.click('.rk-case.goal');
+  await expect(page.locator('.win-card')).toBeVisible();
+
+  await openAt(page, 'rubik-real3', 3); // Đổi cạnh: có bước khớp góc đầu tiên
+  await expect(wrap(page)).toHaveAttribute('data-state', 'prep');
+  await page.click('[data-act=prepped]');
+  await expect(page.locator('.rk-case[data-case]')).toHaveCount(2);
+  await page.click('.rk-case[data-case=A]');
+  await expect(page.locator('.rk-grp-name').last()).toHaveText('Bài đổi cạnh');
 });
