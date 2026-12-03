@@ -1,10 +1,16 @@
-# Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.6
+# Bé Học Cờ — Ý tưởng & Đặc tả (Spec) v0.7
 
-> Trạng thái: **ĐÃ CHỐT v0.6** (2026-12-03). Đã xong: mốc 1, 3, 3b, 3c và giọng đọc (bản 0.6.0). Còn: mốc 2 (cho bé chơi thử), mốc 4 (QA máy thật).
+> Trạng thái: **ĐÃ CHỐT v0.7** (2026-12-03). Đã xong: mốc 1, 3, 3b, 3c, giọng đọc (0.6.0). Đang làm: chọn quân khi phong cấp + Cú mức "vừa" (mục 6.3, bản 0.7.0). Còn: mốc 2 (cho bé chơi thử), mốc 4 (QA máy thật).
 
 ---
 
 ## 0. Lịch sử thay đổi
+
+### v0.7 (bạn chọn từ danh sách v2, 2026-12-03)
+| # | Thay đổi | Lý do |
+|---|---|---|
+| 1 | Chơi với Cú: **bé chọn quân khi phong cấp** (Hậu, Xe, Tượng, Mã). Bài "Lấy ngôi sao" Tốt 4 vẫn tự thành Hậu | Đúng luật thật; chuyển từ v2 lên |
+| 2 | **Cú có 2 mức: 🐣 Dễ (như cũ) và 🦉 Vừa.** Chọn khi bấm "Ván mới"; số ván thắng / thua / hoà tính riêng từng mức | Bé học xong cần đối thủ khó hơn; chuyển từ v2 lên |
 
 ### v0.6 (giọng đọc, 2026-12-03)
 | # | Thay đổi | Lý do |
@@ -111,7 +117,7 @@ Rubik được dời sang v2 (xem mục 10).
 
 ### 4.2. Phiên bản 2
 - Tên hàng và cột (a–h, 1–8).
-- Chọn quân khi phong cấp; Cú chơi nhiều mức (dễ / vừa).
+- Cú mức "khó".
 - **Rubik – học màu và quan sát:** nhận biết 6 màu, tô mặt Rubik giống mẫu. Dùng mặt 2D, không cần khối 3D xoay được.
 - Mini game: "Chỉ có Tốt", "Ô nào đang bị tấn công?".
 - Câu đố "Chiếu hết trong 1 nước" ở mức dễ.
@@ -298,7 +304,7 @@ Thẻ đứng sau 6 quân. 1 màn, 1 sao.
 Thẻ "Chơi với Cú" trên trang chủ, luôn mở. Nếu bé chưa học xong 6 quân, Cú vẫn cho chơi nhưng nói: "Con học xong các quân cờ thì chơi sẽ dễ hơn đấy!".
 
 **Luật:** đúng luật cờ vua chuẩn: chiếu, không được đi nước làm Vua mình bị chiếu, **chiếu hết**, **hết nước đi = hoà**, **nhập thành**, **bắt tốt qua đường**, **phong cấp**. Hoà khi chỉ còn hai Vua (hoặc Vua + một Mã / một Tượng). Không xét hoà do lặp 3 lần hay luật 50 nước (ván của bé ngắn; có nút "Ván mới").
-- Phong cấp: tự động thành **Hậu** (như bài Tốt). Chọn quân khác để v2.
+- Phong cấp (từ v0.7): khi Tốt của bé tới hàng 8, hiện bảng **4 quân to: Hậu, Xe, Tượng, Mã** (Hậu đứng đầu, có viền nổi bật). Cú nói: "Tốt lên tới cuối bàn rồi! Con muốn Tốt biến thành quân gì?". Chạm một quân thì đi nước đó; chạm "↩ Thôi" thì huỷ, Tốt chưa đi. Cú (máy) luôn phong Hậu.
 
 **Thao tác:**
 - Bé cầm quân trắng, đi trước. Chạm quân của mình → chấm xanh các ô đi được → chạm ô đích. Chạm quân khác của mình để đổi quân. Chạm ô không đi được thì quân lắc nhẹ, không có âm báo lỗi.
@@ -306,7 +312,11 @@ Thẻ "Chơi với Cú" trên trang chủ, luôn mở. Nếu bé chưa học xon
 - Bị chiếu: ô Vua tô đỏ, Cú nói "Chiếu! Con phải cứu Vua nhé." Lúc đó chỉ những nước cứu Vua mới có chấm xanh.
 - Nút: **↩ Đi lại** (lùi một lượt: nước của Cú và nước của bé), **💡 Gợi ý** (nhấp nháy quân nên đi và ô nên đến), **🔄 Ván mới** (hỏi lại một lần).
 
-**Cú (máy) chơi rất dễ** — cố tình đi yếu để bé có cơ hội thắng:
+**Mức của Cú (từ v0.7):** khi bấm **🔄 Ván mới**, bảng hỏi hiện 2 nút to **🐣 Cú dễ** và **🦉 Cú vừa** (và "↩ Chơi tiếp"). Mức được ghi nhớ cho lần sau và lưu cùng ván dở; mặc định là Dễ. Ô trạng thái bên cạnh bàn cờ ghi "Cú dễ" / "Cú vừa".
+
+**🦉 Cú vừa:** luôn chiếu hết khi có thể; với mỗi nước, xét luôn nước bé đáp lại tốt nhất (2 nước), chọn nước giữ được nhiều quân nhất, có thêm chút ngẫu nhiên để không đi giống nhau mọi ván. Vì vậy Cú vừa biết ăn quân bị bỏ trống và không tự dâng quân, nhưng không tính xa hơn.
+
+**🐣 Cú dễ** — cố tình đi yếu để bé có cơ hội thắng:
 - Mỗi nước, Cú chọn ngẫu nhiên trong các nước hợp lệ. Có ~40% khả năng Cú ăn quân giá trị cao nhất đang ăn được.
 - Cú chỉ đi nước chiếu hết với khả năng ~30% (để ván vẫn có lúc kết thúc).
 - Cú suy nghĩ 0,6–1 giây (có hoạt ảnh Cú nghiêng đầu) rồi mới đi. Các con số này nằm trong code, chỉnh được sau khi cho bé chơi thử.
@@ -316,7 +326,7 @@ Thẻ "Chơi với Cú" trên trang chủ, luôn mở. Nếu bé chưa học xon
 - Bé chiếu hết: pháo hoa, "Con thắng rồi! Giỏi quá!", +1 ván thắng.
 - Cú chiếu hết: "Cú thắng ván này rồi. Mình chơi ván mới nhé!" — không buồn, không trừ gì.
 - Hoà: "Hoà rồi! Hai bạn đều giỏi."
-- Góc bố mẹ hiện số ván đã chơi / thắng / hoà.
+- Góc bố mẹ hiện số ván đã chơi / thắng / thua / hoà, **riêng cho Cú dễ và Cú vừa**.
 - Ván đang chơi dở được lưu lại (localStorage); mở lại app thì chơi tiếp được.
 
 **Bộ luật đầy đủ** nằm ở file riêng `chess-full.js` (hàm thuần), không đụng tới bộ luật "Lấy ngôi sao". Kiểm tra bằng **perft** (đếm số nước đi theo độ sâu, kết quả chuẩn đã được công nhận):
@@ -491,6 +501,8 @@ be-hoc-co/
 | AC22 | Bộ luật đầy đủ đạt perft ở bảng mục 6.3 và các test chiếu hết / hoà / nhập thành / qua đường / phong cấp | Must |
 | AC23 | Chơi với Cú: chỉ có chấm xanh ở nước hợp lệ; bị chiếu thì Vua tô đỏ; Cú đi trong 1,5 giây; Đi lại, Gợi ý, Ván mới hoạt động | Must |
 | AC24 | Ván với Cú kết thúc đúng (bé thắng / Cú thắng / hoà) và ván dở được lưu, mở lại chơi tiếp được | Must |
+| AC25 | Phong cấp trong ván với Cú: hiện bảng 4 quân, chọn quân nào thành quân đó; "Thôi" thì Tốt chưa đi | Must |
+| AC26 | Cú vừa: luôn chiếu hết khi có thể, ăn quân bị bỏ trống, không đi quân vào chỗ bị ăn không lời; mức được nhớ và lưu cùng ván dở; thống kê tách theo mức | Must |
 
 ---
 
@@ -503,6 +515,7 @@ be-hoc-co/
 | 3 | Thêm 5 quân còn lại (24 màn chơi), Góc bố mẹ, tạo MP3 cho toàn bộ câu thoại | Toàn bộ test unit + UI đạt. ✅ Đã mở đủ 6 quân (0.2.0) và thêm quân bạn (0.3.0); còn MP3 |
 | 3b | Bài Bàn cờ + bài Xếp quân (mục 6.1, 6.2) | AC20, AC21. ✅ Bản 0.4.0 |
 | 3c | Bộ luật đầy đủ + Chơi với Cú (mục 6.3) | AC22–AC24. ✅ Bản 0.5.0 |
+| 3d | Chọn quân khi phong cấp + Cú mức vừa (mục 6.3) | AC25, AC26 |
 | 4 | QA trên máy thật (iPad, iPad mini, Android tablet, máy tính): offline, xoay màn hình, âm thanh (giọng máy + MP3), lưu tiến độ, chơi với Cú | AC01–AC24 |
 | 5 | Công bố link cho nhóm phụ huynh | Phát hành |
 | 6 | Phiên bản 2 | Sau khi có phản hồi |
