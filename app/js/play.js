@@ -6,7 +6,10 @@ import { cuMoveAt, hintMove } from './cu-ai.js';
 import { pieceImg } from './game.js';
 import { boardHtml, askPromotion, closePromotion, sqIndex, ruleLine } from './board-view.js';
 
-export const PLAY_T = { cuThink: 800, flash: 2600 };
+export const PLAY_T = { cuThink: 800, hardThink: 300, flash: 2600 };
+const LEVEL_NAME = { easy: '🐣 Cú dễ', medium: '🦉 Cú vừa', hard: '🦅 Cú giỏi' };
+const LEVEL_LINE = { easy: 'play.levelEasy', medium: 'play.levelMedium', hard: 'play.levelHard' };
+const normLevel = (x) => (LEVEL_NAME[x] ? x : 'easy');
 
 /**
  * ctx: { speech, sound, store, hud, learnedAll, onEnd(result: 'won'|'lost'|'drawn', level) }
@@ -31,7 +34,7 @@ export function createPlay(root, ctx) {
       try {
         history = g.history.map(fromFEN);
         last = g.last;
-        level = g.level === 'medium' ? 'medium' : 'easy';
+        level = normLevel(g.level);
         return true;
       } catch { /* ván lưu bị hỏng → ván mới */ }
     }
@@ -50,7 +53,7 @@ export function createPlay(root, ctx) {
     board.innerHTML = boardHtml(p, { selected, last, flash });
     board.dataset.state = over ? 'over' : busy ? 'cu' : 'you';
     board.dataset.fen = toFEN(p);
-    const lv = `<span class="chip level ${level}" data-level="${level}">${level === 'medium' ? '🦉 Cú vừa' : '🐣 Cú dễ'}</span>`;
+    const lv = `<span class="chip level ${level}" data-level="${level}">${LEVEL_NAME[level]}</span>`;
     hud.innerHTML = lv + (over ? '' : busy
       ? '<span class="chip turn cu">💭 Cú đang nghĩ…</span>'
       : `<span class="chip turn you">${pieceImg('w', 'K', 'chip-pc')} Lượt của con</span>`);
@@ -93,7 +96,7 @@ export function createPlay(root, ctx) {
       if (st.over) return finish(st);
       save();
       draw();
-    }, PLAY_T.cuThink);
+    }, level === 'hard' ? PLAY_T.hardThink : PLAY_T.cuThink);
   }
 
   board.addEventListener('click', (e) => {
@@ -173,15 +176,15 @@ export function createPlay(root, ctx) {
       speech.say('play.hint');
       later(() => { flash = null; if (!destroyed) draw(); }, PLAY_T.flash);
     },
-    /** Ván mới; `lv` = 'easy' | 'medium' (không truyền thì giữ mức hiện tại). Mức được nhớ cho lần sau. */
+    /** Ván mới; `lv` = 'easy' | 'medium' | 'hard' (không truyền thì giữ mức hiện tại). Mức được nhớ cho lần sau. */
     newGame(lv) {
       timers.forEach(clearTimeout); timers.clear();
       store.clearGame();
-      if (lv) { level = lv === 'medium' ? 'medium' : 'easy'; store.cuLevel = level; }
+      if (lv) { level = normLevel(lv); store.cuLevel = level; }
       history = [startPosition()];
       last = null;
       start(false);
-      if (lv) speech.say([level === 'medium' ? 'play.levelMedium' : 'play.levelEasy', 'play.start']);
+      if (lv) speech.say([LEVEL_LINE[level], 'play.start']);
     },
     get over() { return over; },
     get level() { return level; },

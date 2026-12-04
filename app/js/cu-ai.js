@@ -1,10 +1,12 @@
 // Cú — máy chơi cờ (SPEC 6.3, v0.7): 🐣 Dễ cố tình đi yếu để bé có cơ hội thắng; 🦉 Vừa tính 2 nước.
 // Các con số chỉnh được sau khi cho bé chơi thử.
 import { legalMoves, makeMove, gameStatus, inCheck, VALUE } from './chess-full.js';
+import { cuMoveHard } from './cu-hard.js';
 
 export const CU = {
   captureChance: 0.4, // khả năng Cú ăn quân giá trị cao nhất đang ăn được
   mateChance: 0.3, // khả năng Cú đi nước chiếu hết khi có
+  hardMs: 1000, // 🦅 Cú giỏi: thời gian nghĩ mỗi nước (ms)
 };
 
 /** Nước đi chỉ có phong cấp thành Hậu (SPEC 6.3: phong cấp tự động thành Hậu). */
@@ -81,5 +83,6 @@ export function cuMoveMedium(pos, rand = Math.random) {
   return bestByTwoPly(pos, (m) => centre(m) + rand() * 0.45);
 }
 
-/** Cú đi theo mức: 'easy' (mặc định) | 'medium'. */
-export const cuMoveAt = (level, pos, rand) => (level === 'medium' ? cuMoveMedium(pos, rand) : cuMove(pos, rand));
+/** Cú đi theo mức: 'easy' (mặc định) | 'medium' | 'hard' (🦅 Cú giỏi, SPEC-cu-gioi: nghĩ ~1 giây). */
+export const cuMoveAt = (level, pos, rand) => (level === 'hard' ? cuMoveHard(pos, { timeMs: CU.hardMs, ...(rand ? { rand } : {}) })
+  : level === 'medium' ? cuMoveMedium(pos, rand) : cuMove(pos, rand));

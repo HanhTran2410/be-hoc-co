@@ -4,7 +4,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.19.0';
+const VERSION = '0.20.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -34,6 +34,7 @@ const ASSETS = [
   'js/play.js',
   'js/board-view.js',
   'js/two.js',
+  'js/cu-hard.js',
   'js/rule-content.js',
   'js/rule-lessons.js',
   'js/rubik/rubik-content.js',
@@ -130,6 +131,7 @@ const ASSETS = [
   'audio/play-hint.mp3',
   'audio/play-learnFirst.mp3',
   'audio/play-levelEasy.mp3',
+  'audio/play-levelHard.mp3',
   'audio/play-levelMedium.mp3',
   'audio/play-lose.mp3',
   'audio/play-noMove.mp3',

@@ -115,7 +115,7 @@
  "pawn.level.2": "16436f1aed1b74e2f6993a4e109393ebcc8995d0",
  "pawn.level.3": "73439b77b91e9393f3826aea0fdd6d3ebd972b34",
  "pawn.level.4": "f31e6b4aa4f6187f596ba8209fa07445d0ab5f60",
- "play.chooseLevel": "1a8b808f4c014eba18f114ae523defc01c0d9463",
+ "play.chooseLevel": "e4e64270cd6d55d884cef413c8803da1080fe241",
  "play.levelEasy": "2f233aa9efe154aaf167125dc922a22c5e3a11d1",
  "play.levelMedium": "f4526e016a4410f62aa68778731ce223dd8590d6",
  "play.promoteAsk": "e07aafcbdbb0d317be56cbf092276f526ebab316",
@@ -380,5 +380,6 @@
  "rule.draw.1": "c966667054ffcd8e5e1306ca25815935af263c56",
  "rule.draw.stalemate": "5b71ccd48d58e06d694b522852756b309301da22",
  "rule.draw.hint": "971765c174c2626a8da9cb18386d30059c25bb13",
- "rule.draw.done": "a8d09501d653788109d3b5405b2139ffbb85dafb"
+ "rule.draw.done": "a8d09501d653788109d3b5405b2139ffbb85dafb",
+ "play.levelHard": "a2589c882574b30baf69ee618b0c238ca2de4b7e"
 }

@@ -93,7 +93,7 @@ test('bé chiếu hết → "Con thắng rồi!", có pháo hoa, +1 ván thắng
   const play = await page.evaluate(() => JSON.parse(localStorage.getItem('beHocCo')).play);
   expect(play.game).toBeNull();
   expect(play.stats.easy).toMatchObject({ played: 1, won: 1 });
-  await expect(page.locator('.overlay [data-level]')).toHaveCount(2);
+  await expect(page.locator('.overlay [data-level]')).toHaveCount(3);
   await page.click('.overlay [data-a=look]');
   await expect(page.locator('#board .sq.check')).toHaveAttribute('data-sq', 'g8');
   await page.click('#new-game');

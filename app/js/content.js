@@ -80,7 +80,7 @@ export const LINES = {
   'play.draw': 'Hoà rồi! Hai bạn đều giỏi.',
   'play.hint': 'Bạn Cú gợi ý nhé: con đi quân đang nhấp nháy, tới ô đang nhấp nháy.',
   'play.undo': 'Mình đi lại nhé!',
-  'play.chooseLevel': 'Con muốn chơi ván mới với Cú dễ hay Cú vừa?',
+  'play.chooseLevel': 'Con muốn chơi ván mới với Cú dễ, Cú vừa hay Cú giỏi?',
   'play.levelEasy': 'Cú chơi dễ nhé!',
   'play.levelMedium': 'Cú chơi vừa nhé! Cú sẽ tính kỹ hơn đấy, con cẩn thận nha.',
   'two.start': 'Hai bạn cùng chơi nhé! Bạn Trắng đi trước. Chạm vào quân của mình, rồi chạm vào chấm xanh.',
@@ -103,6 +103,7 @@ export const LINES = {
   'two.facing': 'Bạn Đen ngồi phía bên kia nhé! Quân đen đã quay về phía bạn.',
   'rule.castled': 'Vừa nhập thành đấy! Vua đi hai ô, Xe nhảy qua đứng cạnh Vua.',
   'rule.enPassant': 'Vừa ăn qua đường đấy! Tốt ăn vào ô mà Tốt kia vừa đi qua.',
+  'play.levelHard': 'Cú chơi giỏi nhé! Cú sẽ tính rất kỹ, con cố gắng lên nha!',
   'play.promoteAsk': 'Tốt lên tới cuối bàn rồi! Con muốn Tốt biến thành quân gì?',
   'setup.done': 'Giỏi quá! Giờ con đã biết bày bàn cờ rồi! Mình chơi một ván với bạn Cú nhé?',
 

@@ -81,7 +81,7 @@ test('Chơi với Cú: lưu ván dở (kèm mức Cú), ghi kết quả theo m�
   again.recordResult('lost');
   const third = createStore(m);
   assert.equal(third.game, null, 'xong ván thì xoá ván dở');
-  assert.deepEqual(third.stats, { easy: { played: 2, won: 0, lost: 1, drawn: 1 }, medium: { played: 1, won: 1, lost: 0, drawn: 0 } });
+  assert.deepEqual(third.stats, { easy: { played: 2, won: 0, lost: 1, drawn: 1 }, medium: { played: 1, won: 1, lost: 0, drawn: 0 }, hard: { played: 0, won: 0, lost: 0, drawn: 0 } });
   third.cuLevel = 'medium';
   assert.equal(createStore(m).cuLevel, 'medium');
   const bad = migrate({ version: 1, settings: { cuLevel: 'siêu khó' }, play: { game: { history: [1, 2] }, stats: { medium: { won: -3, played: 'x' } } } });

@@ -334,6 +334,7 @@
  "two.facing": "two-facing.mp3",
  "rule.castled": "rule-castled.mp3",
  "rule.enPassant": "rule-enPassant.mp3",
+ "play.levelHard": "play-levelHard.mp3",
  "play.promoteAsk": "play-promoteAsk.mp3",
  "setup.done": "setup-done.mp3",
  "rook.intro.1": "rook-intro-1.mp3",

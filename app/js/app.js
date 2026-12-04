@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.19.0';
+export const APP_VERSION = '0.20.0';
 
 import { COURSE, BASIC_COURSE, RUBIK_COURSE, LINES, PRAISE, introLines, rubikParentGuide, rulesParentGuide } from './content.js';
 import { createStore } from './storage.js';
@@ -175,7 +175,7 @@ const Screens = {
           ${l.ready ? starsHtml(n, total) : '<span class="soon-tag">Sắp có</span>'}
         </button>`;
     }).join('');
-    const wins = store.stats.easy.won + store.stats.medium.won;
+    const wins = store.stats.easy.won + store.stats.medium.won + store.stats.hard.won;
     const playCard = `
         <button class="piece-card play-card ${store.game ? 'resume' : ''}" data-id="play">
           <span class="play-ic">${pieceImg('w', 'K')}${pieceImg('b', 'K')}</span>
@@ -328,7 +328,7 @@ const Screens = {
       <div class="parents">
         <section><h3>⭐ Tiến độ của bé</h3><table class="progress">${rows}
           ${(() => { const t = store.twoStats; return `<tr class="two-stats"><td>👫 Hai bạn chơi</td><td>${t.played} ván: Trắng thắng ${t.w}, Đen thắng ${t.b}, hoà ${t.drawn}</td></tr>`; })()}
-          ${['easy', 'medium'].map((lv) => { const st = store.stats[lv]; return `<tr class="play-stats" data-level="${lv}"><td>${pieceImg('w', 'K', 'tiny')} Chơi với ${lv === 'medium' ? '🦉 Cú vừa' : '🐣 Cú dễ'}</td><td>${st.played} ván: thắng ${st.won}, thua ${st.lost}, hoà ${st.drawn}</td></tr>`; }).join('')}</table>
+          ${['easy', 'medium', 'hard'].map((lv) => { const st = store.stats[lv]; return `<tr class="play-stats" data-level="${lv}"><td>${pieceImg('w', 'K', 'tiny')} Chơi với ${{ easy: '🐣 Cú dễ', medium: '🦉 Cú vừa', hard: '🦅 Cú giỏi' }[lv]}</td><td>${st.played} ván: thắng ${st.won}, thua ${st.lost}, hoà ${st.drawn}</td></tr>`; }).join('')}</table>
           ${store.checkWritable() ? '' : '<p class="warn" id="no-save">⚠️ Máy này không lưu được tiến độ (có thể đang ở chế độ ẩn danh).</p>'}
         </section>
         <section><h3>📶 Chơi không cần mạng</h3><p id="offline-status">Đang kiểm tra…</p></section>
@@ -489,8 +489,9 @@ function showTwoEnd(r, game) {
 /** Hai nút chọn mức Cú cho ván mới (SPEC v0.7); nút của mức đang chơi nổi bật hơn. */
 function levelButtons(current) {
   return `<div class="row level-pick-row">
-    <button class="btn big level-btn ${current !== 'medium' ? 'primary' : ''}" data-level="easy">🐣 Cú dễ</button>
+    <button class="btn big level-btn ${current !== 'medium' && current !== 'hard' ? 'primary' : ''}" data-level="easy">🐣 Cú dễ</button>
     <button class="btn big level-btn ${current === 'medium' ? 'primary' : ''}" data-level="medium">🦉 Cú vừa</button>
+    <button class="btn big level-btn ${current === 'hard' ? 'primary' : ''}" data-level="hard">🦅 Cú giỏi</button>
   </div>`;
 }
 function bindLevelButtons(ov, game) {

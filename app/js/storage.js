@@ -4,9 +4,9 @@
 export const KEY = 'beHocCo';
 export const DATA_VERSION = 1;
 
-export const CU_LEVELS = ['easy', 'medium'];
+export const CU_LEVELS = ['easy', 'medium', 'hard'];
 const noStats = () => ({ played: 0, won: 0, lost: 0, drawn: 0 });
-const noLevelStats = () => ({ easy: noStats(), medium: noStats() });
+const noLevelStats = () => ({ easy: noStats(), medium: noStats(), hard: noStats() });
 const noTwoStats = () => ({ played: 0, w: 0, b: 0, drawn: 0 });
 const noTwo = () => ({ game: null, stats: noTwoStats(), facing: false });
 export const defaults = () => ({ version: DATA_VERSION, chess: {}, settings: { sound: true, voice: 'device', cuLevel: 'easy', tab: 'chess' }, play: { game: null, stats: noLevelStats() }, rubik: { real: null }, two: noTwo() });

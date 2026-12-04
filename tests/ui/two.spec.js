@@ -162,7 +162,7 @@ test('LA12: hết nước đi trong ván 2 người → câu hoà hết nước'
 });
 
 test('LA13: chơi hết một ván 2 người — ván dở và thống kê với Cú không đổi', async ({ page }) => {
-  const cu = { game: { history: ['rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1'], last: null, level: 'medium' }, stats: { easy: { played: 2, won: 1, lost: 1, drawn: 0 }, medium: { played: 0, won: 0, lost: 0, drawn: 0 } } };
+  const cu = { game: { history: ['rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1'], last: null, level: 'medium' }, stats: { easy: { played: 2, won: 1, lost: 1, drawn: 0 }, medium: { played: 0, won: 0, lost: 0, drawn: 0 }, hard: { played: 0, won: 0, lost: 0, drawn: 0 } } };
   await openTwo(page, { play: cu });
   await scholar(page);
   await expect(page.locator('.overlay.two-end')).toHaveAttribute('data-result', 'w');

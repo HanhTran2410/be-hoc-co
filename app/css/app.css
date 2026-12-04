@@ -290,7 +290,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .sub-q { margin: 0 0 8px; color: var(--muted); }
 .chip.level { font-size: 18px; }
 .chip.level.medium { border-color: #b07a4f; background: #fff3e2; }
-@media (max-width: 599px) { .promo-pick img { width: 52px; height: 52px; } .promo-pick { font-size: 16px; } .level-btn { min-width: 130px; } }
+.chip.level.hard { border-color: #7a5cc2; background: #efe8ff; }
+.level-pick-row { flex-wrap: wrap; justify-content: center; }
+@media (max-width: 599px) { .promo-pick img { width: 52px; height: 52px; } .promo-pick { font-size: 16px; } .level-pick-row { flex-direction: column; align-items: stretch; } .level-btn { min-width: 0; width: 100%; } }
 
 /* ---------- Rubik (SPEC-rubik 6.4: kiểu C "Giấy phẳng", CSS 3D) ---------- */
 .home { display: flex; flex-direction: column; gap: var(--gap); width: min(100%, 720px); }
