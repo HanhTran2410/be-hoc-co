@@ -94,7 +94,7 @@ Tab Cờ vua giữ thứ tự hiện có, chèn bài luật trước các thẻ 
 | 1 | `4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1` | d7 → d5 | `e5d6` (qua đường) |
 | 2 | `4k3/5p2/8/4P3/8/8/8/4K3 b - - 0 1` | f7 → f5 | `e5f6` (qua đường) |
 
-- Trình tự mỗi màn: (1) Tốt đen đi 2 ô (hoạt ảnh); (2) Tốt trắng cạnh đó nhấp nhẹ; (3) mũi tên từ Tốt trắng tới ô Tốt đen vừa đi qua; (4) bé ăn; (5) Tốt đen mờ dần rồi biến mất (để bé thấy quân bị ăn không nằm ở ô đích).
+- Trình tự mỗi màn: (1) Tốt đen đi 2 ô (hoạt ảnh); (2) Tốt trắng cạnh đó nhấp nhẹ; (3) ô Tốt đen vừa đi qua có vòng tròn đứt nét màu cam (thay cho mũi tên — gọn hơn trên bàn nhỏ); (4) bé ăn; (5) Tốt đen mờ dần rồi biến mất (để bé thấy quân bị ăn không nằm ở ô đích).
 - Đi nước khác (vd. Tốt e6, nước Vua) → lùi lại, Cú nói: "Nếu con không ăn **ngay lượt này**, cơ hội ăn qua đường sẽ **hết** đấy!"
 
 **🤝 Hoà**
@@ -217,7 +217,7 @@ Thẻ **"👫 Hai bạn chơi"** ngay sau thẻ "Chơi với Cú", luôn mở. C
 | H-1 ✅ | Hai bạn chơi: `board-view.js`, chế độ `two`, lưu riêng, phong cấp 2 bên, đi lại kể cả sau kết thúc, hướng bàn, câu nhắc luật 2.4 | L5–L9, LA06–LA14 (phần 2 người) |
 | L-1 ✅ | Kiểu màn "thế cờ" + bài Chiếu (gồm màn ôn), Chiếu hết | L1, L2, LA01, LA02 |
 | L-2 ✅ | Bài Nhập thành (tô 3 ô) | L4, LA03 |
-| L-3 | Bài Qua đường, Hoà + mục Góc bố mẹ 2.5 | L3, LA04, LA05, LA14 (phần bài luật) |
+| L-3 ✅ | Bài Qua đường, Hoà + mục Góc bố mẹ 2.5 | L3, LA04, LA05, LA14 (phần bài luật) |
 
 Mỗi mốc: test đạt → nâng phiên bản → commit & đẩy lên như các mốc trước.
 

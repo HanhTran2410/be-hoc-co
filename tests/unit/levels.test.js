@@ -112,5 +112,5 @@ test('Xếp quân: các nhóm phủ đúng 16 ô quân trắng của thế ban �
   assert.equal(Object.keys(START_POSITION).length, 32);
   assert.equal(START_POSITION.d1, 'wQ', 'Hậu trắng đứng ô sáng d1');
   assert.equal(START_POSITION.d8, 'bQ');
-  assert.deepEqual(COURSE.map((l) => l.id), ['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'check', 'mate', 'castle']);
+  assert.deepEqual(COURSE.map((l) => l.id), ['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'check', 'mate', 'castle', 'enpassant', 'draw']);
 });

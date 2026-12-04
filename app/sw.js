@@ -4,7 +4,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.18.0';
+const VERSION = '0.19.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -373,7 +373,17 @@ const ASSETS = [
   'audio/rule-check-5.mp3',
   'audio/rule-check-done.mp3',
   'audio/rule-check-notCheck.mp3',
+  'audio/rule-draw-1.mp3',
+  'audio/rule-draw-done.mp3',
+  'audio/rule-draw-hint.mp3',
+  'audio/rule-draw-stalemate.mp3',
   'audio/rule-enPassant.mp3',
+  'audio/rule-ep-1.mp3',
+  'audio/rule-ep-2.mp3',
+  'audio/rule-ep-done.mp3',
+  'audio/rule-ep-end.mp3',
+  'audio/rule-ep-hint.mp3',
+  'audio/rule-ep-miss.mp3',
   'audio/rule-learnFirst.mp3',
   'audio/rule-mate-1-hint.mp3',
   'audio/rule-mate-1.mp3',

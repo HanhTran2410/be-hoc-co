@@ -3,7 +3,7 @@
 // Toạ độ ghi theo ký hiệu cờ vua: a1 là góc dưới bên trái, phía quân trắng.
 
 import { RUBIK_LINES, RUBIK_COURSE, rubikParentGuide } from './rubik/rubik-content.js';
-import { RULE_LINES, RULE_LESSONS } from './rule-content.js';
+import { RULE_LINES, RULE_LESSONS, rulesParentGuide } from './rule-content.js';
 
 export { RUBIK_COURSE, rubikParentGuide };
 
@@ -233,7 +233,7 @@ export const BASIC_COURSE = [BOARD_LESSON, ...LESSONS, SETUP_LESSON];
 
 /** Thứ tự học trên trang chủ: phần cơ bản → các bài Luật đặc biệt (SPEC-luat-2nguoi 2.1). */
 export const COURSE = [...BASIC_COURSE, ...RULE_LESSONS];
-export { RULE_LESSONS };
+export { RULE_LESSONS, rulesParentGuide };
 
 /** Bài xếp quân: thứ tự các nhóm và ô đúng của quân trắng (SPEC 6.2). */
 export const SETUP_GROUPS = [

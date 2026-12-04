@@ -24,7 +24,7 @@ test('trang chủ: Bàn cờ → 6 quân → Xếp quân → bài luật, tất 
   await page.click('#start');
   await expect(page.locator('.piece-card')).toHaveCount(COURSE.length + 2);
   expect(await page.locator('.piece-card').evaluateAll((els) => els.map((e) => e.dataset.id)))
-    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'check', 'mate', 'castle', 'play', 'two']);
+    .toEqual(['board', 'rook', 'bishop', 'queen', 'king', 'knight', 'pawn', 'setup', 'check', 'mate', 'castle', 'enpassant', 'draw', 'play', 'two']);
   await expect(page.locator('.piece-card.soon')).toHaveCount(0);
 });
 
@@ -36,7 +36,7 @@ function taps(l, i, lv) {
   return solve(initialState({ ...lv, piece: l.piece })).map(name);
 }
 
-test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → Xếp quân → Chiếu, Chiếu hết, Nhập thành, rồi "học xong hết" (AC11, AC20, AC21)', async ({ page }) => {
+test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → Xếp quân → 5 bài luật, rồi "học xong hết" (AC11, AC20, AC21)', async ({ page }) => {
   test.setTimeout(300_000);
   await page.goto('./');
   await page.click('#start');
@@ -68,7 +68,7 @@ test('chơi liên tục cả lộ trình: Bàn cờ → 6 quân (24 màn) → X�
       }
     }
   }
-  expect(played).toBe(38);
+  expect(played).toBe(41);
   // Học xong hết → sang "Chơi với Cú"; nút ⬅ quay về trang chủ.
   await expect(page.locator('#title')).toHaveText('Chơi với Cú');
   await page.click('#btn-back');

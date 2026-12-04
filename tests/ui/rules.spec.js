@@ -27,7 +27,7 @@ test('LA01: trang chủ có bài Chiếu, Chiếu hết sau Xếp quân, trướ
   await page.goto('./');
   await page.click('#start');
   const ids = await page.locator('.piece-card').evaluateAll((els) => els.map((e) => e.dataset.id));
-  expect(ids.slice(7)).toEqual(['setup', 'check', 'mate', 'castle', 'play', 'two']);
+  expect(ids.slice(7)).toEqual(['setup', 'check', 'mate', 'castle', 'enpassant', 'draw', 'play', 'two']);
   await expect(page.locator('.piece-card[data-id=check] .rule-ic')).toHaveText('⚠️');
   await page.click('.piece-card[data-id=mate]');
   await expect(page.locator('#title')).toContainText('Chiếu hết · Màn 1/3');
@@ -152,4 +152,76 @@ test('LA03: Nhập thành màn 3 — chạm Vua: ô f1 đỏ, không có chấm 
   await expect(page.locator('#board .sq[data-sq=d1] img[src*="wR"]')).toHaveCount(1);
   await expect(line(page)).toHaveAttribute('data-line', 'rule.castle.end');
   await expect(page.locator('.overlay .win-card')).toBeVisible({ timeout: 8000 });
+});
+
+test('LA04: Qua đường màn 1 — Cú đi d7-d5 trước; đi Tốt e6 → lùi lại + "ngay lượt này"; e5×d6 → Tốt d5 biến mất, thắng', async ({ page }) => {
+  await open(page, 'enpassant', done(BASICS));
+  await expect(board(page)).toHaveAttribute('data-fen', /^4k3\/3p4\//); // thế trước nước của Cú
+  await expect(board(page)).toHaveAttribute('data-level-state', 'playing');
+  await expect(board(page)).toHaveAttribute('data-fen', /^4k3\/8\/8\/3pP3\/8\/8\/8\/4K3 w - d6/);
+  await expect(page.locator('#board .sq.last')).toHaveCount(2);
+  await expect(page.locator('#board .sq[data-sq=e5]')).toHaveClass(/ep-from/);
+  await expect(page.locator('#board .sq[data-sq=d6]')).toHaveClass(/ep-to/);
+  await tap(page, 'e5'); await tap(page, 'e6');
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.ep.miss');
+  await expect(board(page)).toHaveAttribute('data-level-state', 'playing');
+  await tap(page, 'e5');
+  await expect(page.locator('#board .sq[data-sq=d6]')).toHaveClass(/eat/);
+  await tap(page, 'd6');
+  await expect(page.locator('#board .sq[data-sq=d5] img.ghost')).toHaveCount(1);
+  await expect(page.locator('#board .sq[data-sq=d6] img[src*="wP"]')).toHaveCount(1);
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.ep.done');
+  await expect(page.locator('.overlay .win-card')).toBeVisible({ timeout: 8000 });
+});
+
+test('LA05: Hoà — Hậu f7 → câu hoà, Vua đen nhấp nháy, dấu ✕, bàn lùi lại; Hậu f8 → thắng', async ({ page }) => {
+  await open(page, 'draw', done(BASICS));
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.draw.1');
+  await tap(page, 'f1'); await tap(page, 'f7');
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.draw.stalemate');
+  await expect(page.locator('#board .sq[data-sq=h8]')).toHaveClass(/flash/);
+  await expect(page.locator('#board .sq.nogo')).toHaveCount(3);
+  await expect(board(page)).toHaveAttribute('data-level-state', 'playing', { timeout: 4000 });
+  await expect(board(page)).toHaveAttribute('data-fen', /^7k\/8\/6K1\/8\/8\/8\/8\/5Q2 w/);
+  await expect(page.locator('#board .sq.nogo')).toHaveCount(0);
+  await tap(page, 'f1'); await tap(page, 'f8');
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.draw.done');
+  await expect(page.locator('.overlay .win-card')).toBeVisible({ timeout: 8000 });
+});
+
+test('Góc bố mẹ: có mục "Các luật đặc biệt" nói đủ nhập thành, qua đường và 3 kiểu hoà', async ({ page }) => {
+  await page.goto('./');
+  await page.click('#start');
+  await page.waitForSelector('body[data-ready=true]');
+  const box = await page.locator('#parents').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(3200);
+  await page.mouse.up();
+  const ans = await page.locator('.overlay').getAttribute('data-answer');
+  await page.locator(`.overlay [data-n="${ans}"]`).click();
+  const g = page.locator('#rules-guide');
+  await expect(g).toBeVisible({ timeout: 5000 });
+  await expect(g).toContainText('không đi qua và không đến ô bị tấn công');
+  await expect(g).toContainText('Chỉ được ngay nước sau');
+  await expect(g).toContainText('hết nước đi');
+  await expect(g).toContainText('không đủ quân chiếu hết');
+  await expect(g).toContainText('hai bạn đồng ý');
+});
+
+test('LA14: offline — tải app một lần, tắt mạng, tải lại → mở được bài luật và chơi được', async ({ page, context }) => {
+  const { readFileSync } = await import('node:fs');
+  const ready = `__ready-${JSON.parse(readFileSync('package.json', 'utf8')).version}`;
+  await page.goto('./');
+  await page.evaluate(async (r) => {
+    await navigator.serviceWorker.ready;
+    for (let i = 0; i < 100 && !(await caches.match(r)); i++) await new Promise((res) => setTimeout(res, 100));
+  }, ready);
+  await page.reload();
+  await context.setOffline(true);
+  await page.reload();
+  await page.click('#start');
+  await page.click('.piece-card[data-id=castle]');
+  await tap(page, 'e1'); await tap(page, 'g1');
+  await expect(page.locator('#board .sq[data-sq=f1] img[src*="wR"]')).toHaveCount(1);
 });

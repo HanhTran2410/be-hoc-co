@@ -81,3 +81,28 @@ test('castleMarks: 3 ô mỗi phía; màn 3 ô f1 đỏ, các ô khác xanh', as
   assert.deepEqual(castleMarks(startOf(lv[1])), { e1: 'path-ok', d1: 'path-ok', c1: 'path-ok' });
   assert.deepEqual(castleMarks(startOf(lv[2])), { e1: 'path-ok', f1: 'path-bad', g1: 'path-ok', d1: 'path-ok', c1: 'path-ok' });
 });
+
+test('L3: màn Hoà — đúng các nước hết nước f7, c4 (danh sách stalemate) và nước chiếu hết f8', () => {
+  const lv = RULE_LESSONS.find((l) => l.id === 'draw').levels[0];
+  const p = startOf(lv);
+  const stale = legalMoves(p).filter((m) => gameStatus(makeMove(p, m)).result === 'stalemate').map(uci).sort();
+  assert.deepEqual(stale, [...lv.stalemate].sort());
+  assert.deepEqual(lv.win, ['f1f8']);
+});
+
+test('L4: qua đường — sau nước của Cú, e5×d6 / e5×f6 là ăn qua đường và Tốt đen biến khỏi d5 / f5', () => {
+  for (const [i, mv, gone] of [[0, 'e5d6', 35], [1, 'e5f6', 37]]) {
+    const lv = RULE_LESSONS.find((l) => l.id === 'enpassant').levels[i];
+    const p = startOf(lv);
+    assert.equal(p.board[gone], 'bP');
+    const m = legalMoves(p).find((x) => uci(x) === mv);
+    assert.ok(m.ep);
+    assert.equal(makeMove(p, m).board[gone], null);
+  }
+});
+
+test('stalemateMarks: Vua đen nhấp nháy, ô trống quanh Vua có dấu ✕', async () => {
+  const { stalemateMarks } = await import('../../app/js/rule-lessons.js');
+  const { fromFEN } = await import('../../app/js/chess-full.js');
+  assert.deepEqual(stalemateMarks(fromFEN('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')), { h8: 'flash', g8: 'nogo', g7: 'nogo', h7: 'nogo' });
+});

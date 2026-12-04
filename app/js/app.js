@@ -1,8 +1,8 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.18.0';
+export const APP_VERSION = '0.19.0';
 
-import { COURSE, BASIC_COURSE, RUBIK_COURSE, LINES, PRAISE, introLines, rubikParentGuide } from './content.js';
+import { COURSE, BASIC_COURSE, RUBIK_COURSE, LINES, PRAISE, introLines, rubikParentGuide, rulesParentGuide } from './content.js';
 import { createStore } from './storage.js';
 import * as speech from './speech.js';
 import { Sound } from './sound.js';
@@ -340,6 +340,7 @@ const Screens = {
           <li>Các bài học chỉ luyện cách đi quân. Học xong, bé chơi ván cờ đầy đủ với bạn Cú — Cú cố tình chơi rất dễ.</li>
           <li>Khi chơi với Cú: phong cấp luôn thành Hậu; không tính hoà do lặp nước hay luật 50 nước.</li>
         </ul></section>
+        <section id="rules-guide"><h3>♟️ Các luật đặc biệt của cờ vua</h3>${rulesParentGuide()}</section>
         <section id="rubik-guide"><h3>🧊 Giải Rubik — tóm tắt 7 bước</h3>${rubikParentGuide()}
           <button class="btn" id="print-guide">🖨️ In bảng này</button></section>
         <section><h3>♻️ Xoá tiến độ</h3><button class="btn danger" id="reset">Xoá toàn bộ sao, ván dở và số ván với Cú</button></section>

@@ -586,3 +586,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Nhập thành: 3 ô trên đường đi của Vua (SPEC-luat-2nguoi 2.3) */
 .sq.path-ok { box-shadow: inset 0 0 0 5px #3aa655; }
 .sq.path-bad { box-shadow: inset 0 0 0 5px #e23b3b; background: #f6b3a8 !important; }
+
+/* Qua đường + Hoà (SPEC-luat-2nguoi 2.3) */
+.sq.ep-from img.pc { animation: nudge .8s ease-in-out infinite alternate; }
+@keyframes nudge { from { transform: translateY(0); } to { transform: translateY(-8%); } }
+.sq.ep-to::after { content: ""; position: absolute; z-index: 3; inset: 12%; border-radius: 50%; border: 5px dashed #f08a24; pointer-events: none; }
+.sq img.ghost { position: absolute; inset: 6%; width: 88%; height: 88%; z-index: 4; pointer-events: none; animation: ghost 1.2s ease forwards; }
+@keyframes ghost { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.6); } }
+.sq.nogo::before { content: "✕"; position: absolute; z-index: 3; color: #e23b3b; font-weight: 900; font-size: calc(var(--bw) / 14); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .sq.ep-from img.pc { animation: none; } .sq img.ghost { animation-duration: .01s; } }

@@ -5,9 +5,10 @@
 
 import { fromFEN, toFEN, legalMoves, makeMove, gameStatus, sqName, sqOf, isAttacked } from './chess-full.js';
 import { boardHtml, sqIndex } from './board-view.js';
+import { pieceImg } from './game.js';
 import { REVIEW_NAME } from './rule-content.js';
 
-export const RULE_T = { back: 1100, done: 900, longDone: 5000, flash: 2600 };
+export const RULE_T = { back: 1100, stale: 2200, pre: 900, done: 900, longDone: 5000, flash: 2600 };
 
 export const uci = (m) => sqName(m.from) + sqName(m.to) + (m.promotion ?? '');
 
@@ -51,12 +52,23 @@ export function castleMarks(pos) {
   return marks;
 }
 
+/** Hết nước (bẫy hoà): Vua đen nhấp nháy, các ô quanh Vua đen có dấu ✕ (không đi được). */
+export function stalemateMarks(p) {
+  const k = p.board.indexOf('bK');
+  const marks = { [sqName(k)]: 'flash' };
+  for (let dr = -1; dr <= 1; dr++) for (let df = -1; df <= 1; df++) {
+    const r = Math.floor(k / 8) + dr, c = (k % 8) + df;
+    if ((dr || df) && r >= 0 && r < 8 && c >= 0 && c < 8 && !p.board[r * 8 + c]) marks[sqName(r * 8 + c)] = 'nogo';
+  }
+  return marks;
+}
+
 export function createRuleLevel(root, ctx) {
   const { lesson, level, speech, sound, hud } = ctx;
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const clear = () => { timers.forEach(clearTimeout); timers.clear(); };
-  let pos, shown, selected, last, flash, wrong, busy, done, seen, dead = false;
+  let pos, shown, selected, last, flash, wrong, busy, done, seen, dead = false, ghost = null, extra = null;
 
   const intro = () => (ctx.learnFirst ? ['rule.learnFirst', level.say] : level.say);
 
@@ -102,8 +114,12 @@ export function createRuleLevel(root, ctx) {
 
   function draw() {
     const kingPicked = level.castlePath && selected != null && pos.board[selected] === 'wK' && shown === pos;
-    const marks = kingPicked ? { ...castleMarks(pos), ...level.mark } : level.mark;
+    // Dấu của màn (quân đang chiếu, mũi tên qua đường…) chỉ hiện khi bàn đang ở thế bé cần đi.
+    const base = shown === pos && !done ? level.mark : level.mark && !level.pre ? level.mark : null;
+    const marks = { ...(kingPicked ? castleMarks(pos) : {}), ...base, ...extra };
     board.innerHTML = boardHtml(shown, { selected, last, flash, marks });
+    // Quân bị ăn qua đường: vẽ mờ dần ở ô cũ của nó (không phải ô Tốt trắng đến).
+    if (ghost) board.querySelector(`.sq[data-sq=${ghost.sq}]`)?.insertAdjacentHTML('beforeend', pieceImg(ghost.piece[0], ghost.piece[1], 'pc ghost'));
     board.dataset.levelState = done ? 'won' : busy ? 'busy' : 'playing';
     board.dataset.wrong = String(wrong);
     board.dataset.fen = toFEN(shown);
@@ -114,8 +130,16 @@ export function createRuleLevel(root, ctx) {
     clear();
     pos = startOf(level);
     shown = pos;
-    selected = null; flash = null; wrong = 0; busy = false; done = false;
-    last = level.pre ? (() => { const m = legalMoves(fromFEN(level.fen)).find((x) => uci(x) === level.pre); return { from: m.from, to: m.to }; })() : null;
+    selected = null; flash = null; wrong = 0; busy = false; done = false; ghost = null; extra = null; last = null;
+    if (level.pre) {
+      // Nước của Cú trước: bày thế cũ, một lúc sau Tốt đen đi 2 ô rồi mới tới lượt bé.
+      const before = fromFEN(level.fen);
+      const m = legalMoves(before).find((x) => uci(x) === level.pre);
+      shown = before; busy = true;
+      draw();
+      later(() => { shown = pos; busy = false; last = { from: m.from, to: m.to }; sound.move(); draw(); }, RULE_T.pre);
+      return;
+    }
     draw();
   }
 
@@ -153,14 +177,19 @@ export function createRuleLevel(root, ctx) {
     last = { from: m.from, to: m.to };
     selected = null;
     if (m.captured || m.ep) sound.capture(); else sound.move();
+    if (m.ep) { const s2 = m.to + (pos.turn === 'w' ? -8 : 8); ghost = { sq: sqName(s2), piece: pos.board[s2] }; }
     if (level.win.includes(uci(m))) { draw(); finish(); return; }
     // Chưa đúng: để bé thấy nước vừa đi, rồi tự lùi lại.
     wrong++;
     busy = true;
-    draw();
+    ghost = null;
     const st = gameStatus(after);
+    const stale = st.result === 'stalemate';
+    if (stale) extra = stalemateMarks(after);
+    draw();
     let line;
-    if (wrong >= 3) line = 'common.lookHint';
+    if (stale) line = 'rule.draw.stalemate';
+    else if (wrong >= 3) line = 'common.lookHint';
     else if (wrong === 2) line = level.hint;
     else if (level.goal === 'mate') line = st.check ? 'rule.mate.notYet' : 'rule.mate.noCheck';
     else line = level.wrong ?? 'rule.tryAgain';
@@ -169,8 +198,9 @@ export function createRuleLevel(root, ctx) {
       busy = false;
       shown = pos;
       last = null;
+      extra = null;
       if (wrong >= 3) showHint(); else draw();
-    }, RULE_T.back);
+    }, stale ? RULE_T.stale : RULE_T.back);
   }
 
   board.addEventListener('click', (e) => {
