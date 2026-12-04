@@ -27,7 +27,7 @@ test('LA01: trang chủ có bài Chiếu, Chiếu hết sau Xếp quân, trướ
   await page.goto('./');
   await page.click('#start');
   const ids = await page.locator('.piece-card').evaluateAll((els) => els.map((e) => e.dataset.id));
-  expect(ids.slice(7)).toEqual(['setup', 'check', 'mate', 'play', 'two']);
+  expect(ids.slice(7)).toEqual(['setup', 'check', 'mate', 'castle', 'play', 'two']);
   await expect(page.locator('.piece-card[data-id=check] .rule-ic')).toHaveText('⚠️');
   await page.click('.piece-card[data-id=mate]');
   await expect(page.locator('#title')).toContainText('Chiếu hết · Màn 1/3');
@@ -119,3 +119,37 @@ for (const [label, w, h] of [['điện thoại', 390, 844], ['iPad dọc', 820, 
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   });
 }
+
+test('LA03: Nhập thành màn 1 — chạm Vua thấy chấm ở g1 + 3 ô viền xanh; đi → Vua g1, Xe f1, thắng màn', async ({ page }) => {
+  await open(page, 'castle', done(BASICS));
+  await expect(page.locator('#title')).toContainText('Nhập thành · Màn 1/3');
+  await expect(page.locator('#board .sq.path-ok')).toHaveCount(0);
+  await tap(page, 'e1');
+  await expect(page.locator('#board .sq[data-sq=g1]')).toHaveClass(/dot/);
+  await expect(page.locator('#board .sq.path-ok')).toHaveCount(3);
+  await tap(page, 'f1');
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.castle.notYet');
+  await expect(board(page)).toHaveAttribute('data-level-state', 'playing');
+  await tap(page, 'e1'); await tap(page, 'g1');
+  await expect(page.locator('#board .sq[data-sq=g1] img[src*="wK"]')).toHaveCount(1);
+  await expect(page.locator('#board .sq[data-sq=f1] img[src*="wR"]')).toHaveCount(1);
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.castle.done.K');
+  await expect(page.locator('.overlay .win-card')).toBeVisible({ timeout: 8000 });
+});
+
+test('LA03: Nhập thành màn 3 — chạm Vua: ô f1 đỏ, không có chấm ở g1, Cú giải thích; nhập thành xa → thắng', async ({ page }) => {
+  await open(page, 'castle', { ...done(BASICS), castle: { levelsDone: [true, true], stars: 2 } });
+  await expect(page.locator('#title')).toContainText('Màn 3/3');
+  await expect(page.locator('#board .sq[data-sq=f8]')).toHaveClass(/attacker/);
+  await tap(page, 'e1');
+  await expect(page.locator('#board .sq[data-sq=f1]')).toHaveClass(/path-bad/);
+  await expect(page.locator('#board .sq.path-ok')).toHaveCount(4);
+  await expect(page.locator('#board .sq[data-sq=g1]')).not.toHaveClass(/dot/);
+  await expect(page.locator('#board .sq[data-sq=c1]')).toHaveClass(/dot/);
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.castle.3.blocked');
+  await tap(page, 'c1');
+  await expect(page.locator('#board .sq[data-sq=c1] img[src*="wK"]')).toHaveCount(1);
+  await expect(page.locator('#board .sq[data-sq=d1] img[src*="wR"]')).toHaveCount(1);
+  await expect(line(page)).toHaveAttribute('data-line', 'rule.castle.end');
+  await expect(page.locator('.overlay .win-card')).toBeVisible({ timeout: 8000 });
+});

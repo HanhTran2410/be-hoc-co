@@ -4,7 +4,7 @@
 // Thêm/bớt file trong app/ thì cập nhật ASSETS (test sw.test.js sẽ báo nếu thiếu hoặc thừa).
 // Mọi đường dẫn đều TƯƠNG ĐỐI để chạy được dưới https://hanhtran2410.github.io/be-hoc-co/.
 
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 const PREFIX = 'be-hoc-co-';
 const CACHE = `${PREFIX}${VERSION}`;
 const READY = `__ready-${VERSION}`; // đánh dấu: đã tải xong TẤT CẢ tài nguyên
@@ -350,6 +350,17 @@ const ASSETS = [
   'audio/rubik-watch.mp3',
   'audio/rubik-whichColor.mp3',
   'audio/rubik-yourTurn.mp3',
+  'audio/rule-castle-1-hint.mp3',
+  'audio/rule-castle-1.mp3',
+  'audio/rule-castle-2-hint.mp3',
+  'audio/rule-castle-2.mp3',
+  'audio/rule-castle-3-blocked.mp3',
+  'audio/rule-castle-3-hint.mp3',
+  'audio/rule-castle-3.mp3',
+  'audio/rule-castle-done-K.mp3',
+  'audio/rule-castle-done-Q.mp3',
+  'audio/rule-castle-end.mp3',
+  'audio/rule-castle-notYet.mp3',
   'audio/rule-castled.mp3',
   'audio/rule-check-1-hint.mp3',
   'audio/rule-check-1.mp3',

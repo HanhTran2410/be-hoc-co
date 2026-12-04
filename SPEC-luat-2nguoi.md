@@ -216,7 +216,7 @@ Thẻ **"👫 Hai bạn chơi"** ngay sau thẻ "Chơi với Cú", luôn mở. C
 |---|---|---|
 | H-1 ✅ | Hai bạn chơi: `board-view.js`, chế độ `two`, lưu riêng, phong cấp 2 bên, đi lại kể cả sau kết thúc, hướng bàn, câu nhắc luật 2.4 | L5–L9, LA06–LA14 (phần 2 người) |
 | L-1 ✅ | Kiểu màn "thế cờ" + bài Chiếu (gồm màn ôn), Chiếu hết | L1, L2, LA01, LA02 |
-| L-2 | Bài Nhập thành (tô 3 ô) | L4, LA03 |
+| L-2 ✅ | Bài Nhập thành (tô 3 ô) | L4, LA03 |
 | L-3 | Bài Qua đường, Hoà + mục Góc bố mẹ 2.5 | L3, LA04, LA05, LA14 (phần bài luật) |
 
 Mỗi mốc: test đạt → nâng phiên bản → commit & đẩy lên như các mốc trước.

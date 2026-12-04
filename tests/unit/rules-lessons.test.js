@@ -60,3 +60,24 @@ test('mọi câu nói của bài luật đều có trong LINES', () => {
   for (const k of Object.keys(RULE_LINES)) assert.ok(LINES[k], k);
   for (const k of ['run', 'eat', 'block']) assert.ok(LINES[`rule.review.${k}`]);
 });
+
+test('L4: nhập thành — Xe sang f1 / d1 sau nước đi; màn 3 không có e1g1', async () => {
+  const { makeMove } = await import('../../app/js/chess-full.js');
+  const lv = RULE_LESSONS.find((l) => l.id === 'castle').levels;
+  const after = (i, mv) => { const p = startOf(lv[i]); return makeMove(p, legalMoves(p).find((m) => uci(m) === mv)); };
+  const a = after(0, 'e1g1');
+  assert.equal(a.board[6], 'wK'); assert.equal(a.board[5], 'wR'); assert.equal(a.board[7], null);
+  const b = after(1, 'e1c1');
+  assert.equal(b.board[2], 'wK'); assert.equal(b.board[3], 'wR'); assert.equal(b.board[0], null);
+  const p3 = startOf(lv[2]);
+  assert.ok(!legalMoves(p3).some((m) => uci(m) === 'e1g1'));
+  assert.ok(legalMoves(p3).some((m) => uci(m) === 'e1c1'));
+});
+
+test('castleMarks: 3 ô mỗi phía; màn 3 ô f1 đỏ, các ô khác xanh', async () => {
+  const { castleMarks } = await import('../../app/js/rule-lessons.js');
+  const lv = RULE_LESSONS.find((l) => l.id === 'castle').levels;
+  assert.deepEqual(castleMarks(startOf(lv[0])), { e1: 'path-ok', f1: 'path-ok', g1: 'path-ok' });
+  assert.deepEqual(castleMarks(startOf(lv[1])), { e1: 'path-ok', d1: 'path-ok', c1: 'path-ok' });
+  assert.deepEqual(castleMarks(startOf(lv[2])), { e1: 'path-ok', f1: 'path-bad', g1: 'path-ok', d1: 'path-ok', c1: 'path-ok' });
+});

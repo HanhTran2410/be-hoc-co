@@ -359,5 +359,16 @@
  "rule.mate.2.hint": "5f829adfa794187e941080b15d3f04927104672a",
  "rule.mate.3": "9f92334cc98c34766878a722a8654f21a5c6a426",
  "rule.mate.3.hint": "73314294418d9f8a459515096ee598e74bc7d9c2",
- "rule.mate.end": "376f41ef5d66b8a0223369c3faa302e03bc04b10"
+ "rule.mate.end": "376f41ef5d66b8a0223369c3faa302e03bc04b10",
+ "rule.castle.1": "b5e7c1b80787710910682f1d9197434416504cf2",
+ "rule.castle.notYet": "6038bd097341b1ee8caab4022b2cb81101b46fa4",
+ "rule.castle.1.hint": "35d5a9eae740e485df2809a8ba220bc4ce3230a9",
+ "rule.castle.done.K": "a84fbc6d50af5bb9c8cfe3cb9fe6b4132d573518",
+ "rule.castle.2": "06b55e54a84e030e3c11b8536d46b6ae4e921990",
+ "rule.castle.2.hint": "3d260f33f10a19d2286092b8daff7f58aad309ec",
+ "rule.castle.done.Q": "b5799424a2837216d5c07128fd79748a289923e3",
+ "rule.castle.3": "e807e4d9c6ddcb87862d75b794c9a5e55ae37636",
+ "rule.castle.3.blocked": "70d23f04f1d0df2daa304c075acb4265348a9ced",
+ "rule.castle.3.hint": "bb837b6ce70a17655ba56ca40f86dea67e8d014f",
+ "rule.castle.end": "527d1e6c97b231cc624a4dc80ca041a980f4dd4e"
 }

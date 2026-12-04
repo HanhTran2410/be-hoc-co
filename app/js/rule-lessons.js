@@ -3,7 +3,7 @@
 // gợi ý tăng dần (lần 1 câu của màn, lần 2 câu rõ hơn, lần 3 nhấp nháy quân + ô đúng).
 // Cùng giao diện với createLevel: trả về { hint(), restart(), destroy() }.
 
-import { fromFEN, toFEN, legalMoves, makeMove, gameStatus, sqName } from './chess-full.js';
+import { fromFEN, toFEN, legalMoves, makeMove, gameStatus, sqName, sqOf, isAttacked } from './chess-full.js';
 import { boardHtml, sqIndex } from './board-view.js';
 import { REVIEW_NAME } from './rule-content.js';
 
@@ -34,6 +34,22 @@ export function startOf(level) {
 
 /** Bàn thu nhỏ nằm trong một nút: đổi ô <button> thành <span> (không lồng nút trong nút). */
 const staticBoard = (html) => html.replaceAll('<button type="button"', '<span').replaceAll('</button>', '</span>');
+
+/**
+ * Đường nhập thành (SPEC-luat-2nguoi 2.3): với mỗi phía Trắng còn quyền nhập thành, 3 ô Vua đứng / đi qua / đến
+ * → 'path-ok' (an toàn) hoặc 'path-bad' (quân đen đang tấn công).
+ */
+export function castleMarks(pos) {
+  const marks = {};
+  for (const [right, path] of [['K', ['e1', 'f1', 'g1']], ['Q', ['e1', 'd1', 'c1']]]) {
+    if (!pos.castling.includes(right)) continue;
+    for (const n of path) {
+      const bad = isAttacked(pos, sqOf(n), 'b');
+      if (bad || marks[n] !== 'path-bad') marks[n] = bad ? 'path-bad' : 'path-ok';
+    }
+  }
+  return marks;
+}
 
 export function createRuleLevel(root, ctx) {
   const { lesson, level, speech, sound, hud } = ctx;
@@ -85,7 +101,9 @@ export function createRuleLevel(root, ctx) {
   const board = root.querySelector('#board');
 
   function draw() {
-    board.innerHTML = boardHtml(shown, { selected, last, flash, marks: level.mark });
+    const kingPicked = level.castlePath && selected != null && pos.board[selected] === 'wK' && shown === pos;
+    const marks = kingPicked ? { ...castleMarks(pos), ...level.mark } : level.mark;
+    board.innerHTML = boardHtml(shown, { selected, last, flash, marks });
     board.dataset.levelState = done ? 'won' : busy ? 'busy' : 'playing';
     board.dataset.wrong = String(wrong);
     board.dataset.fen = toFEN(shown);
@@ -168,6 +186,7 @@ export function createRuleLevel(root, ctx) {
       sound.click();
       selected = s;
       if (!legalMoves(pos).some((x) => x.from === s)) speech.say(gameStatus(pos).check ? 'play.check' : 'play.noMove');
+      else if (level.kingSay && piece === 'wK') speech.say(level.kingSay);
       draw();
       return;
     }

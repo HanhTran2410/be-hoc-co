@@ -31,6 +31,19 @@ export const RULE_LESSONS = [
         say: 'rule.mate.3', hint: 'rule.mate.3.hint', done: 'rule.mate.end', long: true },
     ],
   },
+  {
+    // castlePath: chạm Vua thì tô 3 ô mỗi phía nhập thành (đứng / đi qua / đến): xanh = an toàn, đỏ = bị tấn công.
+    id: 'castle', kind: 'rule', icon: '🏰', name: 'Nhập thành', ready: true,
+    levels: [
+      { fen: '4k3/8/8/8/8/8/PPPPPPPP/RNBQK2R w K - 0 1', goal: 'castleK', win: ['e1g1'], castlePath: true,
+        say: 'rule.castle.1', wrong: 'rule.castle.notYet', hint: 'rule.castle.1.hint', done: 'rule.castle.done.K', long: true },
+      { fen: '4k3/8/8/8/8/8/PPPPPPPP/R3KBNR w Q - 0 1', goal: 'castleQ', win: ['e1c1'], castlePath: true,
+        say: 'rule.castle.2', wrong: 'rule.castle.notYet', hint: 'rule.castle.2.hint', done: 'rule.castle.done.Q' },
+      { fen: '4kr2/8/8/8/8/8/PPPPP1PP/R3K2R w KQ - 0 1', goal: 'castleQ', win: ['e1c1'], castlePath: true, mark: { f8: 'attacker' },
+        kingSay: 'rule.castle.3.blocked',
+        say: 'rule.castle.3', wrong: 'rule.castle.notYet', hint: 'rule.castle.3.hint', done: 'rule.castle.end', long: true },
+    ],
+  },
 ];
 
 export const REVIEW_NAME = { run: '🏃 Chạy', eat: '🍽️ Ăn', block: '🛡️ Chắn' };
@@ -68,5 +81,16 @@ export const RULE_LINES = {
   'rule.mate.2.hint': 'Con đưa Xe ở dưới lên hàng cuối cùng, hàng có Vua đen.',
   'rule.mate.3': 'Hậu và Vua trắng cùng giúp nhau! Con tìm nước chiếu hết bằng Hậu nhé.',
   'rule.mate.3.hint': 'Hậu đi thẳng và đi chéo được. Con đưa Hậu lên hàng cuối cùng nhé!',
+  'rule.castle.1': 'Nhập thành là nước đặc biệt: Vua đi 2 ô về phía Xe, Xe nhảy qua đứng cạnh Vua. Để Vua trốn vào góc an toàn! Con chạm vào Vua, rồi cho Vua đi 2 ô về phía Xe nhé.',
+  'rule.castle.notYet': 'Đó chưa phải nhập thành. Con chạm vào Vua, rồi cho Vua đi 2 ô về phía Xe nhé!',
+  'rule.castle.1.hint': 'Vua đi 2 ô sang phải, tới chấm xanh ở cạnh Xe.',
+  'rule.castle.done.K': 'Nhập thành rồi! Vua đi 2 ô, Xe nhảy qua đứng cạnh Vua. Vua đã trốn vào góc an toàn.',
+  'rule.castle.2': 'Bên này Xe ở xa hơn. Vua vẫn chỉ đi 2 ô về phía Xe, rồi Xe nhảy qua. Con nhập thành bên trái nhé!',
+  'rule.castle.2.hint': 'Vua đi 2 ô sang trái, Xe sẽ tự nhảy qua đứng cạnh Vua.',
+  'rule.castle.done.Q': 'Giỏi quá! Đó là nhập thành bên xa.',
+  'rule.castle.3': 'Con nhìn kỹ nhé: Xe đen đang tấn công một ô trên đường đi của Vua. Con hãy nhập thành ở bên được phép.',
+  'rule.castle.3.blocked': 'Xe đen đang tấn công ô màu đỏ, Vua không được đi qua. Nhưng phía bên kia thì được!',
+  'rule.castle.3.hint': 'Bên phải có ô đỏ, Vua không đi qua được. Con cho Vua đi 2 ô sang trái nhé!',
+  'rule.castle.end': 'Đúng rồi! Nhớ nhé: muốn nhập thành, Vua và Xe chưa đi lần nào, ở giữa không có quân. Vua không đang bị chiếu, không đi qua ô bị tấn công và không đến ô bị tấn công nhé!',
   'rule.mate.end': 'Chiếu hết! Nhớ nhé: có chiếu chưa chắc đã thắng. Chỉ khi Vua không cứu được nữa mới là chiếu hết.',
 };

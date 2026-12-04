@@ -1,6 +1,6 @@
 // Điều hướng màn hình, tiến độ, Góc bố mẹ (SPEC mục 7).
 // Số phiên bản ghi ở 3 chỗ: đây, sw.js, package.json (test version.test.js kiểm tra).
-export const APP_VERSION = '0.17.0';
+export const APP_VERSION = '0.18.0';
 
 import { COURSE, BASIC_COURSE, RUBIK_COURSE, LINES, PRAISE, introLines, rubikParentGuide } from './content.js';
 import { createStore } from './storage.js';
